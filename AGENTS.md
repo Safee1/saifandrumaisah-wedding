@@ -37,6 +37,7 @@ A small wedding website for Saif & Rumaisah.
   - `js/family-lines.js` — draws the SVG connector lines (marriage/spine/children bar) between rendered boxes. Pure DOM measurement, no data knowledge.
   - `js/tree-data.js`, `js/rsvp-data.js`, `js/blessings-data.js` — Supabase REST access.
   - `js/countdown.js` — countdown logic.
+  - `js/rsvp-copy.js` — the "Copy my reply" panel on rsvp.html, shown when a reply will not send. It stores nothing on the device (a reply can hold health details).
   - `js/config.js` — **the site's settings**: wedding `date` and the abroad `travel` switch (`show`, `destination`, `country`). Read by index.html and rsvp.html; never hard-code them in a page (`tests/config.test.js` enforces this).
   - `js/travel.js` — travel checklist logic (reply-by = date − 3 months, passport-until = date + 2 weeks + 6 months, checklist copy, localStorage ticks). Guests book and pay their own travel — no copy may imply otherwise (tested).
   - `js/addressee.js` — cleans the `?to=` envelope name and picks its size.
