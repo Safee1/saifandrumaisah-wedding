@@ -9,7 +9,7 @@ A small wedding website for Saif & Rumaisah.
 - **Domain:** saifandrumaisah.com (Namecheap; DNS points at GitHub Pages)
 - **Repo:** github.com/Safee1/saifandrumaisah-wedding (**public** — never commit secrets or passwords; admin passwords live only in Supabase RPCs)
 - **Hosting:** GitHub Pages, deployed from `main` (static site, no build step)
-- **Live pages:** `/` (invitation story + box-chart family tree, locked behind an "unlock our families" gate + blessings wall), `add-to-tree.html` (open submit form: anyone can add family, still pending approval), `tree-admin.html` (password-gated approvals for people/relationships **and** blessings moderation), `rsvp.html` (public RSVP), `rsvp-admin.html` (password-gated RSVP list + CSV), `404.html`
+- **Live pages:** `/` (invitation story + box-chart family tree, behind a "see our family tree" button + blessings wall), `add-to-tree.html` (open submit form: anyone can add family, still pending approval), `tree-admin.html` (password-gated approvals for people/relationships **and** blessings moderation), `rsvp.html` (public RSVP), `rsvp-admin.html` (password-gated RSVP list + CSV), `404.html`
 - **Data source:** Supabase (project `rfopieelzxvnmfhdvqqf`), reached from the browser with the public anon key via REST — see `js/tree-data.js`, `js/rsvp-data.js`, `js/blessings-data.js`
 
 ## Data model (Supabase)
@@ -33,22 +33,23 @@ A small wedding website for Saif & Rumaisah.
 - Static HTML + vanilla ES5-style JS + plain CSS. No dependencies, no build.
 - **Shared logic** lives in `js/` as UMD modules so the same file works in a browser `<script>` tag and in node tests:
   - `js/family-plan.js` — pure tree planning (graph, crown couple, side layout). No DOM.
-  - `js/family-folds.js` — how a tucked-away family opens and closes (attachFoldToggle, KEEP_OPEN, floating vs in-page placement, full-view mode).
+  - `js/family-folds.js` — how a tucked-away family opens and closes (attachFoldToggle, KEEP_OPEN, floating vs in-page placement, full-view mode). About 380 lines.
   - `js/family-tree.js` — DOM rendering of the box-chart tree and its cards (buildMiniFold/buildSiblingFold, exports setFullView); depends on FamilyPlan and FamilyFolds. The unlock gate itself is `js/tree-gate.js` (behaviour) and `index.html` (markup and `.unlock-btn` styles), not here.
-  - `js/tree-gate.js` — the home page's wiring for the tree: unlock button, hint and whole-family button, return visit, family code. Loaded after `js/family-tree.js`; uses `revealOnScroll` from `index.html`'s inline script.
+  - `js/tree-gate.js` — the home page's wiring for the tree: unlock button, hint and whole-family button, return visit, family code. Loaded after `js/family-tree.js`; uses `revealOnScroll` from `index.html`'s inline script. About 190 lines.
   - `js/family-lines.js` — draws the SVG connector lines (marriage/spine/children bar) between rendered boxes. Pure DOM measurement, no data knowledge.
   - `js/tree-data.js`, `js/rsvp-data.js`, `js/blessings-data.js` — Supabase REST access.
   - `js/countdown.js` — countdown logic.
-  - `js/rsvp-copy.js` — the "Copy my reply" panel on rsvp.html, shown when a reply will not send. It stores nothing on the device (a reply can hold health details).
+  - `js/rsvp-copy.js` — the "Copy my reply" panel on rsvp.html, shown when a reply will not send. It stores nothing on the device (a reply can hold health details). About 95 lines.
+  - `js/add-to-tree.js` — the add-to-tree.html form: loading and retrying the "Connected to" list (children left out), field checks, the time gate and sending. About 200 lines.
   - `js/config.js` — **the site's settings**: wedding `date` and the abroad `travel` switch (`show`, `destination`, `country`). Read by index.html and rsvp.html; never hard-code them in a page (`tests/config.test.js` enforces this).
   - `js/travel.js` — travel checklist logic (reply-by = date − 3 months, passport-until = date + 2 weeks + 6 months, checklist copy, localStorage ticks). Guests book and pay their own travel — no copy may imply otherwise (tested).
   - `js/addressee.js` — cleans the `?to=` envelope name and picks its size.
-  - `js/opening.js` — when the intro plays (first visit, or a new `?to=` name), keeping the page behind it out of reach, fitting the envelope name under the seal, and clearing the hidden scene away afterwards.
-  - `css/family-tree.css` — the close button on an in-page family card, the phone stem under the couple, and smaller long names on very small screens.
+  - `js/opening.js` — when the intro plays (first visit, or a new `?to=` name), keeping the page behind it out of reach, fitting the envelope name under the seal, and clearing the hidden scene away afterwards. About 95 lines.
+  - `css/family-tree.css` — the close button on an in-page family card, the phone stem under the couple, and smaller long names on very small screens. About 25 lines.
   - `css/envelope.css` — the intro envelope, its liner and the wax seal (moved out of `index.html`'s inline `<style>`; the rest of the intro's CSS is still inline). Decorative textures are inline SVG data URIs, no image files.
   - `css/story-figures.css` — the two walking figures in the intro story: silhouette styles, the walk to the centre and the walk cycle (legs, arms, coat, gown, veil). Limb and cloth pivots are user-unit `transform-origin`s that match the SVG in `index.html`; change the art and the pivots together. The two `url(#...)` gradient fills stay inline in `index.html` on purpose (`tests/story-figures.test.js`).
-  - `css/facts-closing.css` — the "Good to know" lines and the closing picture. The picture's coat and gown are painted with the `#g-coat` / `#g-gown` gradients defined in the opening's SVG in `index.html`; do not remove or rename them.
-  - `css/print.css` — printing the invitation (linked with `media="print"`, after the inline `<style>`): the card, the facts and the closing picture only.
+  - `css/facts-closing.css` — the "Good to know" lines and the closing picture. The picture's coat and gown are painted with the `#g-coat` / `#g-gown` gradients defined in the opening's SVG in `index.html`; do not remove or rename them. About 30 lines.
+  - `css/print.css` — printing the invitation (linked with `media="print"`, after the inline `<style>`): the card, the facts and the closing picture only. About 17 lines.
 - **No files over ~400 lines.** Approaching that → split (pure logic module + DOM sibling, like family-plan/family-tree). `index.html` is also well past this (~2,080 lines, mostly inline `<style>` and `<script>`, the rest markup) — next non-trivial change to it should start pulling the inline CSS/JS into their own files instead of growing the inline blocks.
 - Remote data is always inserted into the DOM via `textContent`, never `innerHTML`.
 
