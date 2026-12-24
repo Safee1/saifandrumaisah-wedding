@@ -72,7 +72,7 @@
         ? "You seem to be offline. Tap Try again when you're connected."
         : "Couldn't load the tree right now — please try again shortly.";
       say("err", message);
-      placeholder("Couldn't load the tree — refresh the page to try again");
+      placeholder("Couldn't load the tree");
       retryBtn.hidden = false;
       // the status line is far below the button, so say it beside the button too
       loadErr.textContent = message;

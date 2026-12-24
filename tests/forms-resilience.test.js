@@ -32,5 +32,6 @@ test("both forms show a noscript notice and a timeout-specific message", () => {
 });
 
 test("add-to-tree: a failed tree load replaces the 'Loading' option", () => {
-  assert.match(tree, /Couldn't load the tree — refresh the page to try again/);
+  assert.match(tree, /placeholder\("Couldn't load the tree"\);/);
+  assert.doesNotMatch(tree, /refresh the page/);
 });

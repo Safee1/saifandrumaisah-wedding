@@ -270,6 +270,8 @@ test.describe("add-to-tree.html — clearer form, retry and several relatives", 
     });
     await page.goto("/add-to-tree.html");
     await expect(page.locator("#retryBtn")).toBeVisible();
+    // the list must not tell them to refresh: that would lose what they typed
+    await expect(page.locator("#linkTo option:checked")).toHaveText("Couldn't load the tree");
     await page.locator("#name").fill("Typed Already");
     await page.locator("#note").fill("Me");
     fail = false;
