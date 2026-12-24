@@ -82,7 +82,11 @@
     return {
       show: function () { box.hidden = false; result.textContent = ""; text.hidden = true; },
       hide: function () { box.hidden = true; },
-      refresh: function () { if (!text.hidden) { fill(); } }
+      // after an edit: the shown text follows the boxes; "Copied" goes, because
+      // the clipboard still holds the old answers
+      refresh: function () {
+        if (text.hidden) { result.textContent = ""; } else { fill(); }
+      }
     };
   }
 

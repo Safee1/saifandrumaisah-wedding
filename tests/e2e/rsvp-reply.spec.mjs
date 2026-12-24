@@ -45,6 +45,40 @@ test("send, change the adults, send again: a second reply with a new id and numb
   expect(sent[1].id).not.toBe(sent[0].id);
 });
 
+test("after a failed try then a send, Change my reply shows no help panel and the time-gate starts again", async ({ page }) => {
+  let posts = 0;
+  await open(page, { "POST /rest/v1/rsvps": (route) => {
+    posts++;
+    if (posts === 1) { route.fulfill({ status: 500, body: "down" }); } else { saved(route); }
+  } });
+  await fill(page);
+  await send(page);
+  await expect(page.locator("#helpPanel")).toBeVisible();
+  await send(page);
+  await expect(page.locator("#confirmBox")).toBeVisible();
+  // hold the clock so a slow machine cannot run past the 2 second gate
+  await page.evaluate(() => { const t = Date.now(); Date.now = () => t; });
+  await page.locator("#changeBtn").click();
+  await expect(page.locator("#submitBtn")).toBeVisible();
+  await expect(page.locator("#helpPanel")).toBeHidden();
+  await send(page);
+  await expect(page.locator("#statusMsg")).toHaveText("Please wait a moment and try again.");
+  expect(posts).toBe(2);
+});
+
+test("short screen: a confirmation that lands off screen is scrolled into view", async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 280 });
+  await open(page, { "POST /rest/v1/rsvps": saved });
+  await fill(page);
+  await send(page);
+  await expect(page.locator("#confirmBox")).toBeFocused();
+  // its top, where the thank you starts, is on the screen
+  await expect.poll(() => page.locator("#confirmBox").evaluate((el) => {
+    const top = el.getBoundingClientRect().top;
+    return top >= -1 && top < innerHeight;
+  })).toBe(true);
+});
+
 test("the honeypot confirmation takes focus and offers no change button", async ({ page }) => {
   await open(page);
   await page.locator("#fx_extra").fill("spam");
@@ -113,6 +147,13 @@ test("500: the new message, and Copy my reply copies everything typed", async ({
     expect(text).toContain(part);
   }
   await expect(page.locator("#copyText")).toBeHidden();
+  // the clipboard now holds old answers, so "Copied" must not stay
+  await page.locator("#note").fill("See you all there");
+  await expect(page.locator("#copyResult")).toHaveText("");
+  await page.locator("#copyBtn").click();
+  await expect(page.locator("#copyResult")).toHaveText("Copied. Paste it in a message to Saif or Rumaisah.");
+  await page.locator('label[for="likVeryLikely"]').click();
+  await expect(page.locator("#copyResult")).toHaveText("");
 });
 
 test("clipboard refused: the reply is shown in a read-only box", async ({ page }) => {
@@ -130,6 +171,8 @@ test("clipboard refused: the reply is shown in a read-only box", async ({ page }
   expect(await page.locator("#copyText").evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   await page.locator("#name").fill("Sana A");
   await expect(page.locator("#copyText")).toHaveValue(/Name: Sana A\n/);
+  // the box follows the edit, so the line that says what to do with it stays
+  await expect(page.locator("#copyResult")).toHaveText("Press and hold the text below to copy it.");
 });
 
 test("tap a number box and type: the old number is replaced", async ({ page, hasTouch }) => {
@@ -230,6 +273,16 @@ test("no country in the settings: no gap is left for the date line", async ({ pa
   }));
   await open(page);
   await expect(page.locator("#whenWhere")).toHaveCSS("display", "none");
+});
+
+test.describe("JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+  test("no gap is held for the date line", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mockSupabase(page);
+    await page.goto("/rsvp.html");
+    await expect(page.locator("#whenWhere")).toHaveCSS("display", "none");
+  });
 });
 
 test("a late headcount does not move the form", async ({ page }) => {
