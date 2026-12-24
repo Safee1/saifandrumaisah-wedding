@@ -31,6 +31,7 @@
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="preload" as="script" fetchpriority="low" href="js/addressee.js?v=64">
+<link rel="preload" as="script" fetchpriority="low" href="js/opening.js?v=64">
 <link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=64">
 <link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=64">
 <link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=64">
@@ -84,6 +85,7 @@
   }
   .opened .story { animation: storyOut 1s ease 3s forwards; }
   .no-intro .story { display: none; }
+  .no-intro #dove-shape .swing, .story-done #dove-shape .swing { animation: none; }
   @keyframes storyOut { to { opacity: 0; visibility: hidden; } }
 
   /* soft sun low on the horizon */
@@ -274,24 +276,18 @@
   }
   .cdove {
     position: absolute;
-    top: -44px;
-    width: 74px;
+    top: -32px;
+    width: 64px;
   }
   .cdove svg { width: 100%; height: auto; overflow: visible; }
   .cdove path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .cdove .body-fill { fill: rgba(125,149,181,0.13); stroke-width: 1.5; }
-  .cdove-l { left: -46px; }
-  .cdove-r { right: -46px; transform: scaleX(-1); }
-  /* ribbons from doves to envelope */
-  .ribbon {
-    position: absolute;
-    top: -14px;
-    width: 1px; height: 26px;
-    background: var(--gold);
-    opacity: 0.6;
-  }
-  .ribbon.rl { left: 22%; transform: rotate(18deg); }
-  .ribbon.rr { right: 22%; transform: rotate(-18deg); }
+  .cdove-l { left: -28px; }
+  .cdove-r { right: -28px; transform: scaleX(-1); }
+  /* a gold ribbon from each beak to the envelope corner, drawn in the dove's
+     own units: the offsets above must stay 28/64 and 32/64 of the width */
+  .cdove .ribbon { position: absolute; left: 0; top: 0; width: 100%; height: auto; overflow: visible; animation: none; }
+  .cdove .ribbon path { fill: none; stroke: var(--gold); stroke-width: 1.7; opacity: 0.85; }
   /* doves let go once landed */
   .opened .cdove { animation: letgo 1.2s ease forwards; }
   .cdove-l { --lg-x: -60vw; }
@@ -332,6 +328,7 @@
   .cap4 .ask { font-style: italic; color: var(--muted); display: block; margin-bottom: 0.5rem; }
   .cap4 .tap {
     display: block;
+    text-wrap: balance;
     margin-top: 0.7rem;
     font-size: 0.9rem;
     font-weight: 700;
@@ -344,10 +341,13 @@
   @keyframes capShow { from { visibility: visible; } to { opacity: 1; visibility: visible; } }
   @keyframes capOut { to { opacity: 0; } }
 
+  /* bottom corner; the word sits at the foot of its 44px tap area, under the
+     ground line, so it covers none of the scene */
   .skip {
     position: absolute;
-    bottom: 0.6rem; left: 0; right: 0;
-    min-height: 44px;
+    bottom: max(2px, env(safe-area-inset-bottom)); right: 4px;
+    height: 44px; min-width: 64px; padding: 24px 0.5rem 2px 0.8rem; line-height: 1;
+    border-radius: 8px;
     font-size: 0.82rem;
     letter-spacing: 0.3em;
     text-transform: uppercase;
@@ -460,6 +460,7 @@
 
   .pre { font-size: 0.75rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--muted); margin: 0 0 2.2rem; font-weight: 500; }
   .names { margin: 0; font-weight: 300; }
+  .names:focus { outline: none; }
   .name { display: block; font-size: clamp(2.9rem, 12vw, 4rem); font-weight: 300; line-height: 1.05; }
   .amp { display: block; font-family: 'Pinyon Script', cursive; color: var(--accent); font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1; margin: 0.35rem 0; }
   .invite-line { font-style: italic; font-size: 1.06rem; color: var(--muted); margin: 2rem 0 0; }
@@ -1196,11 +1197,8 @@
     <!-- doves deliver the envelope -->
     <div class="stage">
       <div class="carrier" id="carrier">
-        <div class="cdove cdove-l" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
-        <div class="cdove cdove-r" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
-        <span class="ribbon rl" aria-hidden="true"></span>
-        <span class="ribbon rr" aria-hidden="true"></span>
-
+        <div class="cdove cdove-l" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg><svg class="ribbon" viewBox="0 0 100 60"><path d="M93 22.5 C 97 42, 60 34, 45 51"/></svg></div>
+        <div class="cdove cdove-r" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg><svg class="ribbon" viewBox="0 0 100 60"><path d="M93 22.5 C 97 42, 60 34, 45 51"/></svg></div>
         <div class="env-wrap">
           <div class="env-glow" aria-hidden="true"></div>
           <div class="env-core" aria-hidden="true"></div>
@@ -1463,12 +1461,14 @@
   <footer><p class="footer">more details coming soon &middot; <a href="privacy.html">privacy</a></p><p class="replay-wrap"><button type="button" class="replay" id="replayIntro">Replay the opening</button></p></footer>
 
   <script src="js/addressee.js?v=64"></script>
+  <script src="js/opening.js?v=64"></script>
   <script>
     (function () {
       var root = document.documentElement;
       // personalised address: ?to=Ammi+%26+Abu → "for Ammi & Abu"
+      var to = null;
       try {
-        var to = Addressee.clean(new URLSearchParams(location.search).get("to"));
+        to = Addressee.clean(new URLSearchParams(location.search).get("to"));
         if (to) {
           var envTo = document.getElementById("envTo");
           envTo.textContent = "for " + to;
@@ -1488,14 +1488,21 @@
       });
       var seen = false;
       try { seen = localStorage.getItem("introSeen") === "1"; } catch (e) {}
-      if (seen || /^#(family|travel|blessings)$/.test(location.hash)) {
+      // a new name on the link plays it again (js/opening.js); if that file did
+      // not load, the old rule still works
+      var O = window.Opening;
+      var play = O ? O.shouldPlay(seen, to, O.lastName(), location.hash)
+        : !(seen || /^#(family|travel|blessings)$/.test(location.hash));
+      if (!play) {
         root.classList.add("no-intro");
         return;
       }
       function markIntroSeen() {
         try { localStorage.setItem("introSeen", "1"); } catch (e) {}
+        if (O) { O.rememberName(to); }
       }
       var story = document.getElementById("story");
+      var storyGone = O ? O.guard(document, story) : function () {};
       var STORY_END = 13400;  // every caption and the envelope are in place (ms)
       var LANDED = 11800;     // the doves have set the envelope down
       function storyAnimations() {
@@ -1536,6 +1543,7 @@
       document.getElementById("skip").addEventListener("click", function () {
         root.classList.add("no-intro");
         markIntroSeen();
+        storyGone();
       });
     })();
   </script>

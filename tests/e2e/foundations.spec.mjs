@@ -73,7 +73,8 @@ test("keyboard focus: a solid 2px ring on a tick box and a select", async ({ pag
 });
 
 test("keyboard focus: the blessing box on the invitation has the ring too", async ({ page }) => {
-  await open(page, "/index.html");
+  // the section link skips the story, which keeps the page behind it out of reach
+  await open(page, "/index.html#blessings");
   await page.locator("#bfName").evaluate((el) => el.focus());
   await page.keyboard.press("Shift");
   await expectRing(page.locator("#bfName"));
