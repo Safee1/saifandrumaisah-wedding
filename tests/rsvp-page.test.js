@@ -51,3 +51,19 @@ test("contact must look like an email or a phone number", () => {
   }
   assert.match(html, /Please give an email or phone number we can reach you on/);
 });
+
+// Skipped once the reveal is on: the static description is rewritten then.
+test("the page descriptions match the where-and-when line built from config", () => {
+  const r = require("../js/config.js").reveal;
+  if (r.show === true) { return; }
+  const line = r.country + ", " + r.month + ". The exact day and venue are coming soon.";
+  for (const name of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    const m = html.match(new RegExp("<meta " + name + ' content="([^"]*)">'));
+    assert.ok(m && m[1].endsWith(line), name + " should end with: " + line);
+  }
+});
+
+test("the adults box says it includes the guest, and the choices are a labelled group", () => {
+  assert.match(html, /<label for="adults">Adults \(including you\)<\/label>/);
+  assert.match(html, /<fieldset class="field" id="likelihoodField" role="radiogroup">\s*<legend>Can you come\?<\/legend>/);
+});
