@@ -179,7 +179,9 @@
       var wrap = folds[i];
       if (!wrap.foldOwner) { continue; }
       var id = wrap.foldOwner.getAttribute("data-person-id");
-      if (!wrap.hidden && wrap.getAttribute("data-pinned") === "1") { state.open.push(id); }
+      // a family that starts open counts, even before its first frame
+      if ((!wrap.hidden && wrap.getAttribute("data-pinned") === "1") ||
+          (wrap.getAttribute("data-keep-open") && !wrap.foldTouched)) { state.open.push(id); }
       if (active && (wrap.foldOwner === active || wrap.contains(active))) { state.focus = id; }
     }
     return state;

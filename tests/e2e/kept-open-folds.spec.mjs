@@ -27,7 +27,8 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
       await page.locator("#unlockFamily").click();
       if (state === "full-view-on") {
         const toggle = page.locator("#viewToggle");
-        if (await toggle.isVisible()) { await toggle.click(); }
+        await expect(toggle).toBeVisible();   // the mock tree has a closed family
+      await toggle.click();
       }
       await page.waitForTimeout(250);
 
@@ -74,7 +75,8 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
     await page.goto("/index.html#family");
     await page.locator("#unlockFamily").click();
     const toggle = page.locator("#viewToggle");
-    if (await toggle.isVisible()) { await toggle.click(); }
+    await expect(toggle).toBeVisible();   // the mock tree has a closed family
+      await toggle.click();
     await page.waitForTimeout(250);
 
     const caption = page.locator(".loners-cap");

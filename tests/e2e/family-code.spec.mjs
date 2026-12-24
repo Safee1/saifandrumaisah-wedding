@@ -53,7 +53,7 @@ test("the right code redraws the tree with real names and sends the code", async
   await page.locator("#familyCodeGo").click();
   await expect(page.locator("#treeContainer")).toContainText("Armani");
   expect(body).toEqual({ code: "the family code" });
-  await expect(page.locator("#familyCodeStatus")).toContainText("Showing everyone");
+  await expect(page.locator("#familyCodeStatus")).toHaveText("The children’s names are now showing.");
   await expect(page.locator("#familyCodeForm")).toBeHidden();
 });
 

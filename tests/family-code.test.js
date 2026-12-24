@@ -114,5 +114,5 @@ test("a locked answer reaches the page as a 429 with a friendly wait message", a
   await assert.rejects(T.fetchFamilyTree("x"), (e) => e.status === 429);
   T = loadTreeData(async () => ok({ error: "wrong_code" }));
   await assert.rejects(T.fetchFamilyTree("x"), (e) => e.status === 400);
-  assert.match(rd("index.html"), /err\.status === 429[\s\S]{0,80}wait 15 minutes/);
+  assert.match(rd("index.html"), /err\.status === 429[\s\S]{0,80}resting for a few minutes after some wrong tries\. Your code may be fine\. Please try again in 15 minutes\./);
 });
