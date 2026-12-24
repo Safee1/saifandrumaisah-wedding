@@ -65,8 +65,16 @@ test("blessing form: anti-bot gate starts at first input and shows a friendly me
 });
 
 test("tryCode forgets the saved family code only on a wrong-code (400) answer", () => {
+  const html = fs.readFileSync(path.join(root, "js", "tree-gate.js"), "utf8");
   assert.match(html, /if \(quiet && err && err\.status === 400\) \{ try \{ sessionStorage\.removeItem\("familyCode"\)/);
   assert.doesNotMatch(html, /if \(quiet\) \{ try \{ sessionStorage\.removeItem/);
+});
+
+test("the family tree wiring is in js/tree-gate.js, loaded after the tree it drives, not inline", () => {
+  const at = (name) => html.indexOf('<script src="js/' + name + '?v=');
+  assert.ok(at("family-tree.js") > -1 && at("tree-gate.js") > at("family-tree.js"), "tree-gate.js must follow family-tree.js");
+  assert.ok(html.indexOf("function revealOnScroll") < at("tree-gate.js"), "revealOnScroll must exist before tree-gate.js runs");
+  assert.doesNotMatch(html, /function tryCode|function unlock\(/);
 });
 
 test("invitation card: complete sealed sentence, and the venue label keeps its space", () => {

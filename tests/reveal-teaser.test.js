@@ -52,7 +52,7 @@ test("index.html reveal markup never hard-codes an exact day or a venue/city/res
 });
 
 test("no source file mentions the destination the couple haven't announced (venue/city, not country)", () => {
-  const files = ["index.html", "js/config.js", "rsvp.html", "add-to-tree.html"];
+  const files = ["index.html", "js/config.js", "js/tree-gate.js", "rsvp.html", "add-to-tree.html"];
   for (const f of files) {
     const text = fs.readFileSync(path.join(root, f), "utf8");
     assert.doesNotMatch(text, FORBIDDEN_VENUE_WORDS, f + " leaks the venue/city");

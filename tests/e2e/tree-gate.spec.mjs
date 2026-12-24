@@ -3,6 +3,7 @@
 // is announced and focused along the way.
 import { test, expect } from "@playwright/test";
 import { mockSupabase, mockTreeFetch, watchConsole, TREE_PEOPLE, TREE_RELATIONSHIPS } from "./helpers.mjs";
+import { BIG_PEOPLE, BIG_RELATIONSHIPS } from "./big-family.mjs";
 
 // without Zahra the only two tappable names are the ones that start open
 const ALL_OPEN = {
@@ -233,3 +234,53 @@ test("under the chart: legend, main button, then quiet links evenly spaced", asy
     expect(Math.abs(gaps.mainToLinks - gaps.linksToCode)).toBeLessThan(2);
   }
 });
+
+// Safari dropped the smooth scroll when the redraw landed in the middle of it,
+// leaving the top of the tree hundreds of pixels above the screen
+for (const [label, tree] of [["ordinary", null], ["big", { people: BIG_PEOPLE, relationships: BIG_RELATIONSHIPS }]]) {
+  for (const [width, height] of [[768, 1024], [1280, 800]]) {
+    test(`whole family and back both end at the top of the tree (${label}, ${width} wide)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await mockTreeFetch(page, tree ? { "POST /rest/v1/rpc/public_tree": tree } : {});
+      await page.goto("/index.html#family");
+      await page.locator("#unlockFamily").click();
+      await expect(page.locator("#treeContainer .sides")).toBeVisible();
+      await page.waitForTimeout(1500);
+      const top = () => page.locator("#treeContainer").evaluate((el) => Math.abs(el.getBoundingClientRect().top));
+      for (const next of ["back to the picture", "see the whole family"]) {
+        await page.locator("#viewToggle").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(600);
+        expect(await top()).toBeGreaterThan(100);
+        await page.locator("#viewToggle").click();
+        await expect(page.locator("#viewToggle")).toHaveText(next);
+        await expect.poll(top, { timeout: 6000 }).toBeLessThan(5);
+      }
+    });
+  }
+}
+
+// the button is disabled while the code is checked, which drops its focus
+for (const [answer, message] of [
+  [{ error: "wrong_code" }, "That code isn\u2019t right. Please check it with the family."],
+  [{ error: "locked" }, "The family code is resting"]
+]) {
+  test(`a ${answer.error} answer to the show names button keeps the focus on it`, async ({ page }) => {
+    await mockTreeFetch(page, {
+      "POST /rest/v1/rpc/family_tree": async (route) => {
+        await new Promise((r) => setTimeout(r, 300));
+        return route.fulfill(json(answer));
+      }
+    });
+    await unlock(page);
+    await page.locator("#familyCodeOpen").click();
+    await page.locator("#familyCodeInput").fill("made-up code for tests");
+    await page.locator("#familyCodeGo").focus();
+    await page.locator("#familyCodeGo").press("Enter");
+    await expect(page.locator("#familyCodeStatus")).toContainText(message);
+    await expect(page.locator("#familyCodeGo")).toBeFocused();
+    // from inside the box, the focus stays in the box
+    await page.locator("#familyCodeInput").press("Enter");
+    await expect(page.locator("#familyCodeGo")).toBeEnabled();
+    await expect(page.locator("#familyCodeInput")).toBeFocused();
+  });
+}
