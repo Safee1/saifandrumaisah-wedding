@@ -11,19 +11,119 @@ test.describe("index.html — envelope intro", () => {
     await expect(page.locator("#family")).toBeInViewport({ ratio: 0 }).catch(() => {});
   });
 
+  // jump every animation in the page to the moment the envelope has landed
+  const land = (page) => page.evaluate(() => {
+    document.getAnimations().forEach((a) => { if (a.currentTime < 13400) { a.currentTime = 13400; } });
+  });
+  const opened = (page) => expect(page.locator("html")).toHaveClass(/opened/);
+  const notOpened = (page) => expect(page.locator("html")).not.toHaveClass(/opened/);
+  const carrierTime = (page) => page.evaluate(() =>
+    document.getElementById("carrier").getAnimations()[0].currentTime);
+
   test("breaking the seal opens the envelope", async ({ page }) => {
     await mockTreeFetch(page);
     await page.goto("/index.html");
-    await page.locator("#seal").click();
-    await expect(page.locator("html")).toHaveClass(/opened/);
+    await land(page);
+    await page.locator("#seal").click({ force: true }); // it pulses for ever
+    await opened(page);
   });
 
-  test("introSeen in sessionStorage skips the intro on reload", async ({ page }) => {
+  test("a tap during the story jumps to the envelope without opening it", async ({ page }) => {
+    await mockTreeFetch(page);
+    await page.goto("/index.html");
+    await page.locator("#story").click({ position: { x: 20, y: 200 } });
+    expect(await carrierTime(page)).toBeGreaterThanOrEqual(11800);
+    await notOpened(page);
+    await expect(page.locator("#openCaption")).toBeVisible();
+    // a tap on the bare sky still does not open it
+    await page.locator("#story").click({ position: { x: 20, y: 200 } });
+    await notOpened(page);
+  });
+
+  for (const [what, selector, position] of [
+    ["the envelope itself", ".env-wrap", { x: 14, y: 100 }],
+    ["the name on the envelope", "#envTo", undefined],
+    ["the instruction", "#openCaption", undefined]
+  ]) {
+    test(`tapping ${what} opens it`, async ({ page }) => {
+      await mockTreeFetch(page);
+      await page.goto("/index.html");
+      await land(page);
+      await page.locator(selector).click({ position, force: true });
+      await opened(page);
+    });
+  }
+
+  for (const [selector, key] of [["#seal", "Enter"], ["#openCaption", "Enter"], ["#openCaption", " "]]) {
+    test(`keyboard: ${key === " " ? "Space" : key} on ${selector} opens it`, async ({ page }) => {
+      await mockTreeFetch(page);
+      await page.goto("/index.html");
+      await land(page);
+      await page.locator(selector).focus();
+      await page.keyboard.press(key);
+      await opened(page);
+    });
+  }
+
+  test("the instruction is reachable by screen readers and says what to do", async ({ page }) => {
+    await mockTreeFetch(page);
+    await page.goto("/index.html");
+    await land(page);
+    await expect(page.locator("#story")).not.toHaveAttribute("aria-hidden", /.*/);
+    await expect(page.getByRole("button", { name: /Tap the red seal to open/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Break the wax seal/ })).toBeVisible();
+  });
+
+  for (const [width, height] of [[375, 548], [375, 667], [320, 568], [1280, 800]]) {
+    test(`the instruction is clear of the couple, heart and envelope at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await mockTreeFetch(page);
+      await page.goto("/index.html?to=Ammi%20%26%20Abu");
+      await land(page);
+      const hits = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect();
+        const cap = box("#openCaption");
+        return [".fig-l svg", ".fig-r svg", ".meet-heart", ".env-wrap"].filter((s) => {
+          const r = box(s);
+          return r.left < cap.right && r.right > cap.left && r.top < cap.bottom && r.bottom > cap.top;
+        });
+      });
+      expect(hits).toEqual([]);
+    });
+  }
+
+  test("a long name wraps on the envelope, below the seal and inside the paper", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await mockTreeFetch(page);
+    await page.goto("/index.html?to=" + encodeURIComponent("Uncle Muhammad & Aunty Khadijah Rahman"));
+    await land(page);
+    const [name, env, seal] = await Promise.all(["#envTo", ".env-wrap", "#seal"].map((s) => page.locator(s).boundingBox()));
+    expect(name.x).toBeGreaterThanOrEqual(env.x);
+    expect(name.x + name.width).toBeLessThanOrEqual(env.x + env.width + 0.5);
+    expect(name.y + name.height).toBeLessThanOrEqual(env.y + env.height + 0.5);
+    expect(name.y).toBeGreaterThanOrEqual(seal.y + seal.height - 4);
+  });
+
+  test("the intro is remembered on this device and can be replayed", async ({ page }) => {
     await mockTreeFetch(page);
     await page.goto("/index.html");
     await page.locator("#skip").click();
+    expect(await page.evaluate(() => localStorage.getItem("introSeen"))).toBe("1");
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/no-intro/);
+    await page.getByRole("button", { name: "Replay the opening" }).click();
+    await expect(page.locator("html")).not.toHaveClass(/no-intro/);
+    await expect(page.locator("#seal")).toBeAttached();
+    await expect(page.locator(".story")).toBeVisible();
+  });
+
+  test("replay also works from a #section link, keeping the guest's name", async ({ page }) => {
+    await mockTreeFetch(page);
+    await page.goto("/index.html?to=Ammi#blessings");
+    await page.getByRole("button", { name: "Replay the opening" }).click();
+    await expect(page).toHaveURL(/index\.html\?to=Ammi$/);
+    await expect(page.locator(".story")).toBeVisible();
+    await expect(page.locator("#envTo")).toHaveText("for Ammi");
   });
 
   test("#family hash deep-link skips the intro", async ({ page }) => {

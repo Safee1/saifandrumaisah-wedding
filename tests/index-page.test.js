@@ -73,3 +73,12 @@ test("invitation card: complete sealed sentence, and the venue label keeps its s
   assert.match(html, /id="revealText">The rest is still sealed<\/p>/);
   assert.match(html, /content: "venue \\2014\\00a0revealing soon"/);
 });
+
+test("the intro: remembered in localStorage, replayable, and not hidden from screen readers", () => {
+  assert.match(html, /localStorage\.setItem\("introSeen", "1"\)/);
+  assert.doesNotMatch(html, /sessionStorage\.\w+\("introSeen"/);
+  assert.match(html, /<div class="story" id="story">/);
+  assert.match(html, /id="replayIntro">Replay the opening<\/button>/);
+  assert.match(html, /<button type="button" class="cap cap4" id="openCaption">/);
+  assert.match(html, /Tap the red seal to open/);
+});

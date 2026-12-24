@@ -11,7 +11,7 @@ async function open(page, cfg, url) {
   await mockSupabase(page, { "POST /rest/v1/rpc/rsvp_headcount": 5, "GET /rest/v1/blessings": [] });
   await page.route("**/js/config.js*", (route) =>
     route.fulfill({ contentType: "application/javascript", body: configJs(cfg) }));
-  await page.addInitScript(() => { try { sessionStorage.setItem("introSeen", "1"); } catch (e) {} });
+  await page.addInitScript(() => { try { localStorage.setItem("introSeen", "1"); } catch (e) {} });
   await page.goto(url || "/index.html");
 }
 

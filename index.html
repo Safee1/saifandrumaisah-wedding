@@ -26,20 +26,20 @@
 <style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="preload" as="script" fetchpriority="low" href="js/addressee.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-lines.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-tree.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/blessings-data.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/countdown.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=59">
-<link rel="stylesheet" href="css/envelope.css?v=59">
-<link rel="stylesheet" href="css/story-figures.css?v=59">
-<link rel="stylesheet" media="(min-width: 1100px)" href="css/story-figures-wide.css?v=59">
-<link rel="stylesheet" href="css/travel.css?v=59">
+<link rel="preload" as="script" fetchpriority="low" href="js/addressee.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-lines.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-tree.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/blessings-data.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/countdown.js?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=60">
+<link rel="stylesheet" href="css/envelope.css?v=60">
+<link rel="stylesheet" href="css/story-figures.css?v=60">
+<link rel="stylesheet" media="(min-width: 1100px)" href="css/story-figures-wide.css?v=60">
+<link rel="stylesheet" href="css/travel.css?v=60">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -75,7 +75,7 @@
     z-index: 10;
     overflow: hidden;
     background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 62%, var(--sky3) 100%);
-    cursor: default;
+    cursor: pointer;
   }
   .opened .story { animation: storyOut 1s ease 3s forwards; }
   .no-intro .story { display: none; }
@@ -310,13 +310,20 @@
   .cap1 { animation: capIn 1.2s ease 1.2s forwards, capOut 0.8s ease 4.4s forwards; }
   .cap2 { animation: capIn 1.2s ease 4.9s forwards, capOut 0.8s ease 8.2s forwards; }
   .cap3 { animation: capIn 1.2s ease 8.8s forwards, capOut 0.8s ease 11.4s forwards; }
+  /* the instruction sits where the other captions did, above the envelope,
+     well clear of the two figures and their heart. A real button, so it
+     stays out of the tab order until it can be seen. */
   .cap4 {
-    top: auto; bottom: 16vh;
+    width: calc(100% - 3rem);
+    font-family: inherit;
     font-style: normal;
     font-size: clamp(0.95rem, 4vw, 1.15rem);
     color: var(--ink);
-    animation: capIn 1.4s ease 12s forwards;
+    background: none; border: 0; padding: 0.25rem; cursor: pointer;
+    visibility: hidden;
+    animation: capShow 1.4s ease 12s forwards;
   }
+  .cap4:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; border-radius: 8px; }
   .cap4 .ask { font-style: italic; color: var(--muted); display: block; margin-bottom: 0.5rem; }
   .cap4 .tap {
     display: block;
@@ -329,6 +336,7 @@
   }
   .opened .cap4 { animation: capOut 0.5s ease forwards; }
   @keyframes capIn  { to { opacity: 1; } }
+  @keyframes capShow { from { visibility: visible; } to { opacity: 1; visibility: visible; } }
   @keyframes capOut { to { opacity: 0; } }
 
   .skip {
@@ -847,6 +855,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; }
     .story { display: none; }
+    .replay-wrap { display: none; } /* there is no opening to replay */
     .card, .st, .floral, .floral .bud, .petal { opacity: 1 !important; animation: none !important; }
     .divider-line { transform: scaleX(1); }
     .border-svg rect { stroke-dashoffset: 0; }
@@ -902,6 +911,10 @@
   @media (hover: hover) { .bless-card:hover { box-shadow: inset 0 0 0 1px rgba(185,150,104,0.5), 0 16px 32px rgba(90,70,60,0.13); } }
   .footer { letter-spacing: 0.32em; color: var(--muted); }
   .footer a { color: var(--side); text-decoration: underline; }
+  .footer { padding-bottom: 0; }
+  .replay-wrap { margin: 0; padding: 0.4rem 0 3rem; }
+  .replay { font-family: inherit; font-size: 0.9rem; font-style: italic; color: var(--muted); background: none; border: 0; min-height: 44px; padding: 0 0.8rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .replay:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; border-radius: 8px; }
 
   /* short phones: tighten the card so the RSVP button is on the first screen */
   @media (max-height: 750px) {
@@ -927,6 +940,7 @@
 <noscript><style>
   /* no JavaScript: skip the intro and show the invitation as it ends up */
   .story, .dim { display: none !important; }
+  .replay-wrap { display: none !important; }
   .card, .st, .name, .amp, .floral, .floral path, .floral circle, .divider-line, .heart, .rv, .rv-draw { opacity: 1 !important; animation: none !important; stroke-dashoffset: 0 !important; transform: none !important; }
   .border-svg rect { stroke-dashoffset: 0 !important; animation: none !important; }
   .petal { display: none; }
@@ -1003,13 +1017,13 @@
   </svg>
 
   <!-- ============ THE STORY ============ -->
-  <div class="story" id="story" aria-hidden="true">
-    <div class="sun"></div>
-    <span class="star" style="left:12%; top:12%; animation-delay:0.4s;"></span>
-    <span class="star" style="left:28%; top:7%;  animation-delay:1.3s;"></span>
-    <span class="star" style="left:64%; top:9%;  animation-delay:0.9s;"></span>
-    <span class="star" style="left:82%; top:15%; animation-delay:1.8s;"></span>
-    <span class="star" style="left:47%; top:5%;  animation-delay:2.3s;"></span>
+  <div class="story" id="story">
+    <div class="sun" aria-hidden="true"></div>
+    <span class="star" aria-hidden="true" style="left:12%; top:12%; animation-delay:0.4s;"></span>
+    <span class="star" aria-hidden="true" style="left:28%; top:7%;  animation-delay:1.3s;"></span>
+    <span class="star" aria-hidden="true" style="left:64%; top:9%;  animation-delay:0.9s;"></span>
+    <span class="star" aria-hidden="true" style="left:82%; top:15%; animation-delay:1.8s;"></span>
+    <span class="star" aria-hidden="true" style="left:47%; top:5%;  animation-delay:2.3s;"></span>
 
     <!-- skyline: horizon line + storybook cottages either side -->
     <div class="skyline" aria-hidden="true">
@@ -1083,7 +1097,7 @@
     </svg></div>
 
     <!-- the couple -->
-    <div class="figure fig-l"><div class="fig-bob"><svg viewBox="0 0 60 92.6">
+    <div class="figure fig-l"><div class="fig-bob" aria-hidden="true"><svg viewBox="0 0 60 92.6">
       <!-- back to front: swinging arm, legs and coat tail sit behind the coat -->
       <g class="arm arm-swing">
         <path class="coat" d="M28.6 23 L 31.6 23.4 L 30.5 44 L 27.5 44 Z"/>
@@ -1118,7 +1132,7 @@
         <path class="coat" d="M38.5 29 C 44 32.5, 49 37.5, 53.5 44 L 50.6 46.6 C 46.5 41, 41.8 37, 36.8 34.2 Z"/>
       </g>
     </svg></div></div>
-    <div class="figure fig-r"><div class="fig-bob"><svg viewBox="0 0 60 92.6">
+    <div class="figure fig-r"><div class="fig-bob" aria-hidden="true"><svg viewBox="0 0 60 92.6">
       <g class="veil-sway"><path class="veil" d="M26 6 C 30 -0.5, 39 0, 41 8 C 44 20, 48 46, 56 78 C 47 70, 42 48, 38.6 26 Z"/></g>
       <ellipse class="sil" cx="33" cy="12" rx="6.8" ry="7.4"/>
       <path class="hair" d="M26.3 11.5 C 26 5.5, 29.8 4, 33.2 4 C 37.2 4.1, 40 6.8, 39.8 11 C 37.4 8, 33 7.6, 29.4 8.6 C 28 9.2, 27 10.2, 26.3 11.5 Z"/>
@@ -1147,35 +1161,34 @@
     </svg>
 
     <!-- watching doves take off -->
-    <div class="sdove sdove-l"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
-    <div class="sdove sdove-r"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
+    <div class="sdove sdove-l" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
+    <div class="sdove sdove-r" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
 
     <div class="dim" aria-hidden="true"></div>
 
     <!-- doves deliver the envelope -->
     <div class="stage">
       <div class="carrier" id="carrier">
-        <div class="cdove cdove-l"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
-        <div class="cdove cdove-r"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
-        <span class="ribbon rl"></span>
-        <span class="ribbon rr"></span>
+        <div class="cdove cdove-l" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
+        <div class="cdove cdove-r" aria-hidden="true"><svg viewBox="0 0 100 60"><use href="#dove-shape"></use></svg></div>
+        <span class="ribbon rl" aria-hidden="true"></span>
+        <span class="ribbon rr" aria-hidden="true"></span>
 
         <div class="env-wrap">
           <div class="env-glow" aria-hidden="true"></div>
           <div class="env-core" aria-hidden="true"></div>
-          <div class="env-back"></div>
+          <div class="env-back" aria-hidden="true"></div>
           <div class="env-seam" aria-hidden="true"></div>
-          <div class="mini-card">
+          <div class="mini-card" aria-hidden="true">
             <div class="mini-names">Saif &amp; Rumaisah</div>
             <div class="mini-sub">are getting married</div>
           </div>
-          <div class="env-pocket"></div>
+          <div class="env-pocket" aria-hidden="true"></div>
           <div class="env-flap" aria-hidden="true">
             <div class="flap-face"></div>
             <div class="flap-liner"></div>
           </div>
           <p class="env-to" id="envTo">for you</p>
-          <p class="env-req" aria-hidden="true">the pleasure of your company</p>
           <button class="seal" id="seal" aria-label="Break the wax seal and open the invitation">
             <span class="wax wax-l" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#seal-art"/></svg></span>
             <span class="wax wax-r" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#seal-art"/></svg></span>
@@ -1188,10 +1201,10 @@
     <p class="cap cap1">two people found each other&hellip;</p>
     <p class="cap cap2">and even the doves noticed.</p>
     <p class="cap cap3">now they have something for you &mdash; delivered by wing.</p>
-    <p class="cap cap4">
+    <button type="button" class="cap cap4" id="openCaption">
       <span class="ask">Saif &amp; Rumaisah are asking you something&hellip;</span>
-      <span class="tap">break the seal</span>
-    </p>
+      <span class="tap">Tap the red seal to open</span>
+    </button>
 
     <button class="skip" id="skip">skip</button>
   </div>
@@ -1418,9 +1431,9 @@
 
   </main>
 
-  <footer><p class="footer">more details coming soon &middot; <a href="privacy.html">privacy</a></p></footer>
+  <footer><p class="footer">more details coming soon &middot; <a href="privacy.html">privacy</a></p><p class="replay-wrap"><button type="button" class="replay" id="replayIntro">Replay the opening</button></p></footer>
 
-  <script src="js/addressee.js?v=59"></script>
+  <script src="js/addressee.js?v=60"></script>
   <script>
     (function () {
       var root = document.documentElement;
@@ -1434,20 +1447,62 @@
           if (size) { envTo.classList.add(size); }
         }
       } catch (e) {}
+      // play the opening again: forget it was seen and load the page fresh
+      // (without any #section, which would skip it)
+      document.addEventListener("click", function (e) {
+        if (!e.target || e.target.id !== "replayIntro") { return; }
+        try { localStorage.removeItem("introSeen"); } catch (err) {}
+        try { history.scrollRestoration = "manual"; } catch (err) {}
+        window.scrollTo(0, 0);
+        if (location.hash) { location.replace(location.pathname + location.search); }
+        else { location.reload(); }
+      });
       var seen = false;
-      try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
+      try { seen = localStorage.getItem("introSeen") === "1"; } catch (e) {}
       if (seen || /^#(family|travel|blessings)$/.test(location.hash)) {
         root.classList.add("no-intro");
         return;
       }
       function markIntroSeen() {
-        try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+        try { localStorage.setItem("introSeen", "1"); } catch (e) {}
       }
-      document.getElementById("seal").addEventListener("click", function () {
+      var story = document.getElementById("story");
+      var STORY_END = 13400;  // every caption and the envelope are in place (ms)
+      var LANDED = 11800;     // the doves have set the envelope down
+      function storyAnimations() {
+        if (!document.getAnimations) { return []; }
+        return document.getAnimations().filter(function (a) {
+          return a.effect && a.effect.target && story.contains(a.effect.target);
+        });
+      }
+      function landed() {
+        return !storyAnimations().some(function (a) {
+          return a.effect.target.id === "carrier" && a.currentTime < LANDED;
+        });
+      }
+      function jumpToEnvelope() {
+        storyAnimations().forEach(function (a) {
+          if (a.currentTime < STORY_END) { a.currentTime = STORY_END; }
+        });
+      }
+      function open() {
+        if (root.classList.contains("opened")) { return; }
+        jumpToEnvelope();
         root.classList.add("opened");
         markIntroSeen();
         // a tiny click under the thumb as the wax gives way (phones that support it)
         try { if (navigator.vibrate) { navigator.vibrate(12); } } catch (e) {}
+      }
+      // A tap during the story jumps to the envelope; once it has landed, a
+      // tap on the envelope or the instruction opens it. The seal and the
+      // instruction are buttons, so Enter and Space (a click with no tap
+      // count) open straight away.
+      story.addEventListener("click", function (e) {
+        if (e.target.closest("#skip") || root.classList.contains("opened")) { return; }
+        var control = e.target.closest("#seal, #openCaption");
+        if (control && e.detail === 0) { open(); return; }
+        if (!landed()) { jumpToEnvelope(); return; }
+        if (control || e.target.closest(".env-wrap")) { open(); }
       });
       document.getElementById("skip").addEventListener("click", function () {
         root.classList.add("no-intro");
@@ -1455,12 +1510,12 @@
       });
     })();
   </script>
-  <script src="js/net.js?v=59"></script>
-  <script src="js/tree-data.js?v=59"></script>
-  <script src="js/family-plan.js?v=59"></script>
-  <script src="js/family-lines.js?v=59"></script>
-  <script src="js/family-tree.js?v=59"></script>
-  <script src="js/blessings-data.js?v=59"></script>
+  <script src="js/net.js?v=60"></script>
+  <script src="js/tree-data.js?v=60"></script>
+  <script src="js/family-plan.js?v=60"></script>
+  <script src="js/family-lines.js?v=60"></script>
+  <script src="js/family-tree.js?v=60"></script>
+  <script src="js/blessings-data.js?v=60"></script>
   <script>
     // shared: content grows in as each part reaches the viewport
     function revealOnScroll(scope) {
@@ -1750,9 +1805,9 @@
       });
     })();
   </script>
-  <script src="js/config.js?v=59"></script>
-  <script src="js/countdown.js?v=59"></script>
-  <script src="js/travel.js?v=59"></script>
+  <script src="js/config.js?v=60"></script>
+  <script src="js/countdown.js?v=60"></script>
+  <script src="js/travel.js?v=60"></script>
   <script>
     // the wedding date and travel switch live in js/config.js
     // a missing or blocked js/config.js must not take the teaser and RSVP button with it

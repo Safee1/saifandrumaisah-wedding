@@ -6,7 +6,7 @@ for (const height of [548, 667]) {
   test(`RSVP button is visible without scrolling at 375x${height}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height });
     await mockTreeFetch(page);
-    await page.addInitScript(() => { try { localStorage.setItem("introSeen", "1"); sessionStorage.setItem("introSeen", "1"); } catch (e) {} });
+    await page.addInitScript(() => { try { localStorage.setItem("introSeen", "1"); } catch (e) {} });
     await page.goto("/index.html");
     // wait out the card's rise-in, then measure where the button rests
     await expect.poll(async () => {
