@@ -12,7 +12,7 @@ function page(name) {
   return fs.readFileSync(path.join(__dirname, "..", name), "utf8").replace(/\r\n/g, "\n");
 }
 const rsvp = page("rsvp.html");
-const tree = page("add-to-tree.html");
+const tree = page("add-to-tree.html") + page("js/add-to-tree.js");
 
 test("rsvp: submit goes through a promise and the form has novalidate", () => {
   assert.match(rsvp, /Promise\.resolve\(\)\.then\(function \(\) \{ return RsvpData\.submitInterest\(/);

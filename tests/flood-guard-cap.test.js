@@ -48,7 +48,7 @@ test("rollback body is the live definition (threshold 300 for all)", () => {
 });
 
 test("front-ends show a friendly message and re-enable the button on the flood error", () => {
-  for (const f of ["rsvp.html", "add-to-tree.html", "index.html"]) {
+  for (const f of ["rsvp.html", "js/add-to-tree.js", "index.html"]) {
     const s = rd(f);
     assert.match(s, /Too many submissions/, f);
     assert.match(s, /lot of replies right now/, f);
