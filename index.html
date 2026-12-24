@@ -30,22 +30,22 @@
 <style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="preload" as="script" fetchpriority="low" href="js/addressee.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/opening.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-lines.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-tree.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/blessings-data.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/countdown.js?v=68">
-<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=68">
-<link rel="stylesheet" href="css/envelope.css?v=68">
-<link rel="stylesheet" href="css/story-figures.css?v=68">
-<link rel="stylesheet" media="(min-width: 1100px)" href="css/story-figures-wide.css?v=68">
-<link rel="stylesheet" href="css/travel.css?v=68">
-<link rel="stylesheet" href="css/facts-closing.css?v=68">
+<link rel="preload" as="script" fetchpriority="low" href="js/addressee.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/opening.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-lines.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-tree.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/blessings-data.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/countdown.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=69">
+<link rel="stylesheet" href="css/envelope.css?v=69">
+<link rel="stylesheet" href="css/story-figures.css?v=69">
+<link rel="stylesheet" media="(min-width: 1100px)" href="css/story-figures-wide.css?v=69">
+<link rel="stylesheet" href="css/travel.css?v=69">
+<link rel="stylesheet" href="css/facts-closing.css?v=69">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -818,7 +818,7 @@
   }
   .bless-form::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(185,150,104,0.18); border-radius: 12px; pointer-events: none; }
   .bf-cap { text-align: center; font-style: italic; color: var(--side); font-size: 1.02rem; margin: 0 0 1.1rem; }
-  .bf-field { margin-bottom: 1rem; }
+  .bf-field { margin-bottom: 1rem; scroll-margin-top: 0.75rem; }
   .bf-field label { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 700; margin-bottom: 0.4rem; }
   .rsvp-cta-wrap { text-align: center; margin: 1.2rem 0 0.4rem; }
   .rsvp-cta { display: inline-block; min-height: 48px; box-sizing: border-box; padding: 0.85rem min(3.2rem, 16vw); border-radius: 999px; background: linear-gradient(180deg, #4a6388, #3f5679); color: #fff; text-decoration: none; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 0 6px 18px rgba(63,86,121,0.25); }
@@ -961,7 +961,7 @@
   /* keyboard focus: a solid ring that also survives forced-colours mode; last so no outline:none beats it */
   input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--seal) !important; outline-offset: 2px; }
 </style>
-<link rel="stylesheet" media="print" href="css/print.css?v=68">
+<link rel="stylesheet" media="print" href="css/print.css?v=69">
 <noscript><style>
   /* no JavaScript: skip the intro and show the invitation as it ends up */
   .story, .dim { display: none !important; }
@@ -1464,8 +1464,8 @@
 
   <footer><p class="footer">more details coming soon <span class="foot-dot" aria-hidden="true">&middot; </span><a href="privacy.html">privacy</a></p><p class="replay-wrap"><button type="button" class="replay" id="replayIntro">Replay the opening</button></p></footer>
 
-  <script src="js/addressee.js?v=68"></script>
-  <script src="js/opening.js?v=68"></script>
+  <script src="js/addressee.js?v=69"></script>
+  <script src="js/opening.js?v=69"></script>
   <script>
     (function () {
       var root = document.documentElement;
@@ -1553,12 +1553,12 @@
       });
     })();
   </script>
-  <script src="js/net.js?v=68"></script>
-  <script src="js/tree-data.js?v=68"></script>
-  <script src="js/family-plan.js?v=68"></script>
-  <script src="js/family-lines.js?v=68"></script>
-  <script src="js/family-tree.js?v=68"></script>
-  <script src="js/blessings-data.js?v=68"></script>
+  <script src="js/net.js?v=69"></script>
+  <script src="js/tree-data.js?v=69"></script>
+  <script src="js/family-plan.js?v=69"></script>
+  <script src="js/family-lines.js?v=69"></script>
+  <script src="js/family-tree.js?v=69"></script>
+  <script src="js/blessings-data.js?v=69"></script>
   <script>
     // shared: content grows in as each part reaches the viewport
     function revealOnScroll(scope) {
@@ -1844,14 +1844,27 @@
         });
       }
 
+      // The card the guest is reading: the first one still on screen, if it
+      // starts in the top half (lower down, they are reading what is above).
+      function readingCard() {
+        var cards = wall.querySelectorAll(".bless-card");
+        for (var i = 0; i < cards.length; i++) {
+          var box = cards[i].getBoundingClientRect();
+          if (box.bottom > 0) { return box.top < window.innerHeight / 2 ? cards[i] : null; }
+        }
+        return null;
+      }
+
       // Cards go in above the form: keep what the guest is reading still.
       function keepPlace(change) {
         var root = document.documentElement;
-        var before = form.getBoundingClientRect().top;
+        var anchor = form.getBoundingClientRect().top < window.innerHeight ? form : readingCard();
+        // offsetTop, so a card's tilt and fade-in do not count as movement
+        var before = anchor ? anchor.offsetTop : 0;
         root.style.overflowAnchor = "none";
         change();
-        var moved = form.getBoundingClientRect().top - before;
-        if (moved && before < window.innerHeight) { window.scrollBy({ top: moved, behavior: "instant" }); }
+        var moved = anchor ? anchor.offsetTop - before : 0;
+        if (moved) { window.scrollBy({ top: moved, behavior: "instant" }); }
         requestAnimationFrame(function () { root.style.overflowAnchor = ""; });
       }
 
@@ -1952,6 +1965,8 @@
             wrong.setAttribute("aria-invalid", "true");
             wrong.setAttribute("aria-describedby", "bfStatus");
             wrong.focus();
+            // short phones: the box can land at the very top, label out of view
+            wrong.parentNode.scrollIntoView({ block: "nearest", behavior: "instant" });
           }
           return;
         }
@@ -1985,9 +2000,9 @@
       });
     })();
   </script>
-  <script src="js/config.js?v=68"></script>
-  <script src="js/countdown.js?v=68"></script>
-  <script src="js/travel.js?v=68"></script>
+  <script src="js/config.js?v=69"></script>
+  <script src="js/countdown.js?v=69"></script>
+  <script src="js/travel.js?v=69"></script>
   <script>
     // the wedding date and travel switch live in js/config.js
     // a missing or blocked js/config.js must not take the teaser and RSVP button with it

@@ -79,20 +79,41 @@
   // What the wall calls someone. A plain name shows the first word only.
   // A family word keeps the word after it ("Auntie Nasreen"). A formal title
   // keeps the next word only when a further name follows ("Dr Ahmed Khan" is
-  // "Dr Ahmed"), so a surname is never added to what was shown before.
+  // "Dr Ahmed", "Dr Khan, Leeds" is "Dr"), also after a family word ("Uncle
+  // Dr Ahmed"). It goes by the words alone, so "Dr Khan Leeds" still passes.
   // Words that can also be first names (Nana, Mama, Taya) are left off.
   var FAMILY_WORD = /^(auntie|aunty|aunt|uncle|khala|khalu|khalo|chacha|chachu|chachi|mamu|mamoo|mumani|phupho|phupo|phuppo|phupha|phuppa|tayi|masi|massi|mausi|baji|bhabi|bhabhi|cousin)$/i;
+  // the same in Arabic and Urdu script, compared without vowel marks
+  var FAMILY_WORD_ARABIC = /^(خالة|خاله|خالہ|خالتو|خالو|خال|عمة|عمه|عمتو|عمو|عم|آنٹی|انکل|چچا|چاچا|چاچو|چچی|چاچی|ماموں|مامو|مامی|ممانی|پھوپھو|پھوپھی|پھپھو|پھوپھا|تایا|تائی|ماسی|باجی|بھابھی|بھابی)$/;
+  var MARKS = /[\u0640\u064b-\u065f\u0670]/g;
   var TITLE = /^(dr|mr|mrs|ms|miss|prof)\.?$/i;
-  var JOINER = /^(&.*|\+.*|and|family|\(.*)$/i;
+  var JOINER = /^(&.*|\+.*|and|family|\(.*|و|اور)$/i;
+  // words that follow a name but are not one
+  var NOT_A_NAME = /^(from|in|of|at|on|the|with|for|to|wife|husband|kids|children|jr|jnr|sr|snr|junior|senior)\b/i;
+  function looksLikeName(word) {
+    // not a joiner, and not starting with a digit, punctuation or an emoji
+    return !!word && !JOINER.test(word) && !NOT_A_NAME.test(word) &&
+      !/^[!-@\[-`{-~\u2000-\u2bff\ud800-\udfff\u060c]/.test(word);
+  }
+  function isFamilyWord(word) {
+    return FAMILY_WORD.test(word) || FAMILY_WORD_ARABIC.test(word.replace(MARKS, ""));
+  }
+  // a comma, dash or full stop (not after an initial) closes the name there
+  function endsName(word) { return /([,;:\u060c\u06d4\-\u2013\u2014\/|]|..\.)$/.test(word); }
+  function bare(word) { return word.replace(/[,;:.\u060c\u06d4\-\u2013\u2014\/|]+$/, ""); }
   function displayName(fullName) {
     var words = String(fullName || "").trim().split(/\s+/);
     var first = words[0];
     if (!first) { return "Someone"; }
-    var next = words[1];
-    if (!next || JOINER.test(next)) { return first; }
-    var keepNext = FAMILY_WORD.test(first) ||
-      (TITLE.test(first) && words.length > 2 && !JOINER.test(words[2]));
-    return keepNext ? first + " " + next.replace(/[,;:.\u060c]+$/, "") : first;
+    var family = isFamilyWord(first);
+    var i = family ? 1 : 0;
+    while (TITLE.test(words[i] || "")) { i++; }
+    var name = words[i];
+    if (i > (family ? 1 : 0)) {
+      return looksLikeName(name) && !endsName(name) && looksLikeName(words[i + 1]) ?
+        words.slice(0, i).concat(bare(name)).join(" ") : first;
+    }
+    return family && looksLikeName(name) ? first + " " + bare(name) : first;
   }
 
   function fetchApproved() {

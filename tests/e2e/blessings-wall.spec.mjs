@@ -204,6 +204,7 @@ test("Arabic reads right to left in the card and the boxes", async ({ page }) =>
   await page.goto("/index.html#blessings");
   await expect(page.locator(".bless-msg")).toHaveCSS("direction", "rtl");
   await expect(page.locator(".bless-name")).toHaveCSS("direction", "rtl");
+  await expect(page.locator(".bless-name")).toHaveText("— خالة فاطمة");
   await page.locator("#bfName").fill("فاطمة");
   await page.locator("#bfMsg").fill("مبارك");
   await expect(page.locator("#bfName")).toHaveCSS("direction", "rtl");
@@ -230,3 +231,38 @@ test("the form note says what is shown, at a readable size", async ({ page }) =>
   await expect(note).toHaveText("Your blessing and first name will be shown on this page, where anyone can read them. Your email is never shown. See our privacy note.");
   expect(parseFloat(await note.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14.4);
 });
+
+test("a card arriving late does not move the card being read", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  let arrive = false;
+  const state = await wall(page, { list: (n, posted) => (arrive ? [{ id: posted[0].id, name: "Sam", message: "new" }, ...rows(12)] : rows(12)) });
+  await page.goto("/index.html#blessings");
+  await expect(page.locator(".bless-card")).toHaveCount(12);
+  await fillAndSend(page, "Sam", "new");
+  await expect(page.locator("#bfStatus")).toHaveText(THANKS);
+  // scroll up to read, with the form well off the screen
+  const card = page.locator("#bless-b3");
+  await card.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - 40, behavior: "instant" }));
+  const top = () => card.evaluate((el) => el.getBoundingClientRect().top);
+  expect(await page.locator("#blessForm").evaluate((el) => el.getBoundingClientRect().top - window.innerHeight)).toBeGreaterThan(0);
+  await page.waitForTimeout(800); // let the fade-in settle
+  const before = await top();
+  arrive = true;
+  await expect(page.locator(".bless-card")).toHaveCount(13, { timeout: 8000 });
+  expect(Math.abs((await top()) - before)).toBeLessThan(8);
+  expect(state.gets).toBe(3);
+});
+
+for (const [width, height] of [[320, 568], [375, 548]]) {
+  test("empty send on a short " + width + "x" + height + " phone leaves the name label in view", async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await wall(page);
+    await page.goto("/index.html#blessings");
+    await expect(page.locator(".bless-empty")).toHaveCount(1);
+    await page.locator("#bfSend").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    await page.locator("#bfSend").click();
+    await expect(page.locator("#bfName")).toBeFocused();
+    await expect.poll(() => page.locator('label[for="bfName"]').evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+    await expect(page.locator("#bfName")).toBeInViewport({ ratio: 1 });
+  });
+}

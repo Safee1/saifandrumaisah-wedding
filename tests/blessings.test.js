@@ -80,3 +80,37 @@ test("displayName: never adds a surname where there is only a surname", () => {
   assert.equal(d("The Khan family"), "The");
   assert.equal(d("Nana Mensah"), "Nana");
 });
+
+test("displayName: a title and surname followed by a place or note shows the title only", () => {
+  const d = BlessingsData.displayName;
+  for (const full of ["Dr Khan, Leeds", "Dr Khan from Leeds", "Dr Khan in Leeds", "Dr Khan of Leeds",
+    "Dr Khan, wife", "Dr Khan wife", "Dr Khan. Leeds", "Dr Khan - Leeds", "Dr Khan- Leeds", "Dr Khan \u2764\ufe0f",
+    "Dr Khan \ud83c\udf89", "Dr Khan 2027", "Dr Khan Jr", "Dr Khan; Leeds"]) {
+    assert.equal(d(full), "Dr", full);
+  }
+  assert.equal(d("Dr Ahmed Khan, Leeds"), "Dr Ahmed");
+  assert.equal(d("Dr A. Khan"), "Dr A");
+  assert.equal(d("Mr Inayat Ali"), "Mr Inayat"); // "in" only counts as a whole word
+});
+
+test("displayName: a family word and a title never show as two titles alone", () => {
+  const d = BlessingsData.displayName;
+  assert.equal(d("Uncle Dr Ahmed Khan"), "Uncle Dr Ahmed");
+  assert.equal(d("Auntie Dr. Sana Ali"), "Auntie Dr. Sana");
+  assert.equal(d("Auntie Dr. Sana"), "Auntie");
+  assert.equal(d("Uncle Dr Khan"), "Uncle");
+  assert.equal(d("Prof Dr Ahmed Khan"), "Prof Dr Ahmed");
+  assert.equal(d("Prof Dr Khan"), "Prof");
+  assert.equal(d("Auntie from Leeds"), "Auntie");
+});
+
+test("displayName: Arabic and Urdu family words keep the name", () => {
+  const d = BlessingsData.displayName;
+  for (const full of ["خالة فاطمة", "خَالَة فاطمة", "عمو أحمد", "خالہ فاطمہ", "پھوپھو ثناء", "ماموں علی", "آنٹی نسرین"]) {
+    assert.equal(d(full), full, full);
+    assert.equal(d(full + " خان"), full, full + " + surname");
+  }
+  assert.equal(d("خالة فاطمة، ليدز"), "خالة فاطمة");
+  assert.equal(d("عمو و خالة خان"), "عمو");
+  assert.equal(d("فاطمة خان"), "فاطمة");
+});
