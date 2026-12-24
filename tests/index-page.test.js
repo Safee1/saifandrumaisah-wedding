@@ -80,5 +80,5 @@ test("the intro: remembered in localStorage, replayable, and not hidden from scr
   assert.match(html, /<div class="story" id="story">/);
   assert.match(html, /id="replayIntro">Replay the opening<\/button>/);
   assert.match(html, /<button type="button" class="cap cap4" id="openCaption">/);
-  assert.match(html, /Tap the red seal to open/);
+  assert.match(html, /Tap the wax seal to open/);
 });

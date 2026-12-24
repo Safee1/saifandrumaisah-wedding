@@ -70,7 +70,7 @@ test.describe("index.html — envelope intro", () => {
     await page.goto("/index.html");
     await land(page);
     await expect(page.locator("#story")).not.toHaveAttribute("aria-hidden", /.*/);
-    await expect(page.getByRole("button", { name: /Tap the red seal to open/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Tap the wax seal to open/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /Break the wax seal/ })).toBeVisible();
   });
 
