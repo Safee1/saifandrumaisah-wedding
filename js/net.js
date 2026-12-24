@@ -33,5 +33,11 @@
 
   function isTimeout(error) { return !!(error && error.timeout === true); }
 
-  return { withTimeout: withTimeout, isTimeout: isTimeout, DEFAULT_MS: DEFAULT_MS };
+  // True only when the browser itself says there is no connection. "Online"
+  // is never a promise the server can be reached, so only false means anything.
+  function isOffline() {
+    return typeof navigator !== "undefined" && !!navigator && navigator.onLine === false;
+  }
+
+  return { withTimeout: withTimeout, isTimeout: isTimeout, isOffline: isOffline, DEFAULT_MS: DEFAULT_MS };
 }));

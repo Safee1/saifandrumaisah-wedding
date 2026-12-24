@@ -58,3 +58,21 @@ test("isTimeout: only real timeout errors count", () => {
 test("DEFAULT_MS is a sane ceiling for a guest on a poor phone connection", () => {
   assert.ok(Net.DEFAULT_MS >= 10000 && Net.DEFAULT_MS <= 30000);
 });
+
+test("isOffline: safe in node, where navigator says nothing about the connection", () => {
+  assert.equal(Net.isOffline(), false);
+});
+
+test("isOffline: true only when the browser says onLine === false", () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const set = (value) => Object.defineProperty(globalThis, "navigator", { configurable: true, value });
+  try {
+    set({ onLine: false }); assert.equal(Net.isOffline(), true);
+    set({ onLine: true }); assert.equal(Net.isOffline(), false);
+    set({}); assert.equal(Net.isOffline(), false);
+    set(undefined); assert.equal(Net.isOffline(), false);
+    set(null); assert.equal(Net.isOffline(), false);
+  } finally {
+    if (before) { Object.defineProperty(globalThis, "navigator", before); } else { delete globalThis.navigator; }
+  }
+});
