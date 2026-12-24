@@ -63,6 +63,11 @@ Edge Function `resend-webhook` (repo version; an older one is live,
 events (delivered/bounced/complained) and updates the matching `email_log`
 row by `provider_id`. Dormant until `RESEND_WEBHOOK_SECRET` is set. **The version deployed live is OLDER than the repo version: redeploy it from `main` before setting the secret.**
 
+**Deploy needed (December 2026):** the repo's `notify` (both `index.ts` and
+`guards.mjs`) now writes RSVP answers in words and sends a shorter email to a
+guest who cannot come. The live function keeps the old wording until Saif
+deploys it from `main`.
+
 **Right now, with no secrets set, every call to `notify` returns
 `{"ok": true, "sent": false, "reason": "notifications not configured"}`
 and does nothing else.** This was verified live after deploy.

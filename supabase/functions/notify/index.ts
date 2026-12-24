@@ -26,7 +26,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { ALERTS, canQuoteBlessing, isTestBroadcast, safeFirstName, validRecipient } from "./guards.mjs";
+import { ALERTS, canQuoteBlessing, isTestBroadcast, rsvpRowSummary, safeFirstName, validRecipient } from "./guards.mjs";
 
 const SITE = "https://saifandrumaisah.com";
 const FROM = "Saif & Rumaisah <hello@send.saifandrumaisah.com>";
@@ -147,18 +147,6 @@ async function findRecentBlessing(sb: ReturnType<typeof createClient>, email: st
   return data && data.length ? data[0] : null;
 }
 
-function rsvpRowSummary(row: Record<string, unknown>): string {
-  const name = String(row.name || "");
-  if (!row.attending) return `${name} can't make it`;
-  const adults = Number(row.adults || 0);
-  const children = Number(row.children || 0);
-  let s = `${name} RSVP'd (${adults} adult${adults === 1 ? "" : "s"}`;
-  if (children > 0) s += `, ${children} child${children === 1 ? "" : "ren"}`;
-  if (row.likelihood) s += `, ${row.likelihood}`;
-  s += ")";
-  return s;
-}
-
 function escapeHtml(s: unknown): string {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -222,9 +210,23 @@ function blessingThanksEmail(name: string, message: string, quote: boolean) {
   return { subject, html, text };
 }
 
-function rsvpConfirmationEmail(name: string, summary: string) {
+function rsvpConfirmationEmail(name: string, summary: string, declined: boolean) {
   const fn = firstName(name);
   const subject = `We've got your reply, ${fn}`;
+  // a decline gets no travel reminder and no "still sealed" line
+  if (declined) {
+    const sorry = "Thank you for letting us know. You will be missed. If your plans change, you can reply again on our website.";
+    return {
+      subject,
+      text: [`Dear ${fn},`, "", sorry, "", "With love,", "Saif & Rumaisah"].join("\n"),
+      html:
+        WRAPPER_OPEN +
+        nameHeading(`Dear ${fn},`) +
+        `<p style="line-height:1.7;margin:0 0 14px;">${sorry}</p>` +
+        '<p style="line-height:1.7;margin:0;">With love,<br><strong>Saif &amp; Rumaisah</strong></p>' +
+        WRAPPER_CLOSE,
+    };
+  }
   const text = [
     `Dear ${fn},`,
     "",
@@ -393,7 +395,7 @@ Deno.serve(async (req: Request) => {
 
       // Name and summary rebuilt from the DB row — request text is ignored.
       const summary = rsvpRowSummary(row);
-      const { subject, html, text } = rsvpConfirmationEmail(String(row.name || ""), summary);
+      const { subject, html, text } = rsvpConfirmationEmail(String(row.name || ""), summary, !row.attending);
       const res = await sendEmail(apiKey, [email], subject, html, text);
       await logEmail(email, "rsvp_confirmation", res.ok ? "sent" : "failed", res.providerId, res.ok ? null : `status ${res.status}`, String(row.id));
       return ok({ ok: true, sent: res.ok });
