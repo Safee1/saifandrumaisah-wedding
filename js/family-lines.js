@@ -205,10 +205,14 @@
     // something (a since-collapsed fold, a font swap) had made it wider
     svg.setAttribute("width", 0);
     svg.setAttribute("height", 0);
+    // and take it out of the layout while measuring: Safari otherwise keeps
+    // the old, wider scroll area after a phone is turned back upright
+    svg.style.display = "none";
     var w = chart.scrollWidth, h = chart.scrollHeight;
     svg.setAttribute("width", w);
     svg.setAttribute("height", h);
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.style.display = "";
     // deepest families first, so a nested couple has settled over its
     // own children before its parents' bar is measured through it
     var units = chart.querySelectorAll(".fu");
