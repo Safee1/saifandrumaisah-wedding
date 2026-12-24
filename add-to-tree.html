@@ -25,11 +25,11 @@
 <meta name="twitter:title" content="Add to the family tree — Saif &amp; Rumaisah">
 <meta name="twitter:description" content="Add yourself to Saif &amp; Rumaisah's family tree.">
 <meta name="twitter:image" content="https://saifandrumaisah.com/og-image-v2.png">
-<style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+<style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=62">
-<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=62">
+<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=63">
+<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=63">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -37,6 +37,7 @@
     --accent: #7d95b5; --gold: #b99668; --env: #f5efe4; --side: #40587a;
     --line: rgba(125,149,181,0.55); --good: #4d7a5a; --bad: #a1503f;
   }
+  body, input, select, textarea { font-variant-numeric: lining-nums; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: 'Cormorant Garamond', Georgia, serif;
@@ -55,10 +56,10 @@
 
   form { background: var(--card); border: 1px solid rgba(185,150,104,0.3); border-radius: 18px; padding: 1.75rem 1.5rem; }
   .field { margin-bottom: 1.3rem; }
-  label { display: block; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 600; margin-bottom: 0.45rem; }
+  label { display: block; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 700; margin-bottom: 0.45rem; }
   input[type="text"], select, textarea {
     width: 100%; font-family: inherit; font-size: 1rem; color: var(--ink);
-    background: #fff; border: 1px solid rgba(64,88,122,0.25); border-radius: 10px;
+    background: #fff; border: 1px solid rgba(64,88,122,0.7); border-radius: 10px;
     padding: 0.65rem 0.8rem; outline: none;
   }
   input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(125,149,181,0.15); }
@@ -70,7 +71,7 @@
   .kid-row label { margin: 0; text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 0.95rem; color: var(--ink); }
 
   button[type="submit"] {
-    width: 100%; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-weight: 500;
+    width: 100%; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-weight: 700;
     letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--side);
     border: none; border-radius: 10px; padding: 0.85rem; cursor: pointer;
   }
@@ -99,6 +100,8 @@
   button[type="submit"]:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 10px 22px rgba(52,72,106,0.32); }
   button[type="submit"]:not(:disabled):active { transform: scale(0.985); transition-duration: .1s; }
   ::selection { background: rgba(185,150,104,0.28); }
+  /* keyboard focus: a solid ring that also survives forced-colours mode; last so no outline:none beats it */
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--side) !important; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -163,8 +166,8 @@
     <a class="back" href="index.html#family">&larr; back to the tree</a>
   </div>
 
-  <script src="js/net.js?v=62"></script>
-  <script src="js/tree-data.js?v=62"></script>
+  <script src="js/net.js?v=63"></script>
+  <script src="js/tree-data.js?v=63"></script>
   <script>
     (function () {
       var linkTo = document.getElementById("linkTo");

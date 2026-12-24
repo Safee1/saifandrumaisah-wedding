@@ -25,13 +25,13 @@
 <meta name="twitter:title" content="Are you coming? — Saif &amp; Rumaisah">
 <meta name="twitter:description" content="RSVP for Saif &amp; Rumaisah's wedding. Egypt, July 2027. The exact day and venue are coming soon.">
 <meta name="twitter:image" content="https://saifandrumaisah.com/og-image-v2.png">
-<style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+<style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=62">
-<link rel="preload" as="script" fetchpriority="low" href="js/rsvp-data.js?v=62">
-<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=62">
-<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=62">
+<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=63">
+<link rel="preload" as="script" fetchpriority="low" href="js/rsvp-data.js?v=63">
+<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=63">
+<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=63">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -39,6 +39,7 @@
     --accent: #7d95b5; --gold: #b99668; --env: #f5efe4; --side: #40587a;
     --line: rgba(125,149,181,0.55); --good: #4d7a5a; --bad: #a1503f;
   }
+  body, input, select, textarea { font-variant-numeric: lining-nums; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: 'Cormorant Garamond', Georgia, serif;
@@ -67,10 +68,10 @@
   .field[hidden] { display: none; }
   .two-col { display: flex; gap: 0.8rem; }
   .two-col .field { flex: 1; margin-bottom: 0; }
-  label { display: block; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 600; margin-bottom: 0.45rem; }
+  label { display: block; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 700; margin-bottom: 0.45rem; }
   input[type="text"], input[type="number"], select, textarea {
     width: 100%; font-family: inherit; font-size: 1rem; color: var(--ink);
-    background: #fff; border: 1px solid rgba(64,88,122,0.25); border-radius: 10px;
+    background: #fff; border: 1px solid rgba(64,88,122,0.7); border-radius: 10px;
     padding: 0.65rem 0.8rem; outline: none;
   }
   input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(125,149,181,0.15); }
@@ -78,7 +79,7 @@
   .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.4; }
 
   fieldset { border: 0; padding: 0; margin: 0 0 1.3rem; min-width: 0; }
-  legend { padding: 0; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 600; margin-bottom: 0.45rem; }
+  legend { padding: 0; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 700; margin-bottom: 0.45rem; }
   /* side by side boxes stay level even when one label wraps */
   .two-col .field > label { min-height: 2.8em; display: flex; align-items: flex-end; }
   .field-err { color: var(--bad); font-size: 0.9rem; line-height: 1.35; margin: 0.35rem 0 0; }
@@ -88,7 +89,7 @@
   .choice-row input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
   .choice-row label {
     text-align: left; margin: 0; padding: 0.65rem 0.9rem; min-height: 44px; box-sizing: border-box;
-    border: 1px solid rgba(64,88,122,0.25); border-radius: 10px;
+    border: 1px solid rgba(64,88,122,0.7); border-radius: 10px;
     font-size: 0.95rem; text-transform: none; letter-spacing: normal; font-weight: 400;
     color: var(--ink); cursor: pointer; background: #fff;
   }
@@ -96,7 +97,7 @@
   .choice-row input[type="radio"]:focus-visible + label { box-shadow: 0 0 0 3px rgba(125,149,181,0.35); }
 
   button[type="submit"] {
-    width: 100%; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-weight: 500;
+    width: 100%; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-weight: 700;
     letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--side);
     border: none; border-radius: 10px; padding: 0.85rem; cursor: pointer;
   }
@@ -136,6 +137,9 @@
   button[type="submit"]:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 10px 22px rgba(52,72,106,0.32); }
   button[type="submit"]:not(:disabled):active { transform: scale(0.985); transition-duration: .1s; }
   ::selection { background: rgba(185,150,104,0.28); }
+  /* keyboard focus: a solid ring that also survives forced-colours mode; last so no outline:none beats it */
+  input:focus-visible, textarea:focus-visible, select:focus-visible,
+  .choice-row input[type="radio"]:focus-visible + label { outline: 2px solid var(--side) !important; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -226,10 +230,10 @@
     <a class="back" href="index.html">&larr; back to the invitation</a>
   </div>
 
-  <script src="js/net.js?v=62"></script>
-  <script src="js/rsvp-data.js?v=62"></script>
-  <script src="js/config.js?v=62"></script>
-  <script src="js/travel.js?v=62"></script>
+  <script src="js/net.js?v=63"></script>
+  <script src="js/rsvp-data.js?v=63"></script>
+  <script src="js/config.js?v=63"></script>
+  <script src="js/travel.js?v=63"></script>
   <script>
     // where and when, from js/config.js. Until the reveal is on only the
     // country and month are read: day and venue stay sealed even if filled in.
