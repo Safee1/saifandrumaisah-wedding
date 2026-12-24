@@ -52,14 +52,18 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   });
 }
 
-for (const [w, h] of [[320, 568], [390, 844]]) {
-  test(`text set twice as large: names and bar stay in the card at ${w}px`, async ({ page }) => {
+for (const [w, h] of [[320, 568], [390, 844], [1024, 768], [1280, 700], [1280, 800], [1440, 900]]) {
+  test(`text set twice as large: names and bar stay in the card at ${w}x${h}`, async ({ page }) => {
     await open(page, w, h, { bigText: true });
     await cardAtRest(page);
     const m = await measure(page);
     for (const n of [...m.names, m.bar]) {
       expect(n.left).toBeGreaterThanOrEqual(m.card.left);
       expect(n.right).toBeLessThanOrEqual(m.card.right);
+    }
+    for (const n of m.names) {
+      expect(n.left).toBeGreaterThanOrEqual(m.frame.left);
+      expect(n.right).toBeLessThanOrEqual(m.frame.right);
     }
     expect(m.spill).toBeLessThanOrEqual(0);
     // overflow-x is hidden on the body, so ask the elements themselves too
@@ -157,6 +161,26 @@ test("footer: privacy has its own line without the dot on a phone, and shares it
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator(".foot-dot")).toBeVisible();
   await expect(page.locator(".footer a")).toHaveCSS("display", "inline");
+});
+
+test("closing picture: the opening's paints, one ring and his hand closed around her finger", async ({ page }) => {
+  await open(page, 390, 844);
+  await expect(page.getByRole("img", { name: "Saif placing a ring on Rumaisah's finger" })).toHaveCount(1);
+  await expect(page.locator(".moment .mo-ring")).toHaveCount(1);
+  const drawn = await page.evaluate(() => {
+    const fills = [".mo-coat", ".mo-gown"].map((s) => getComputedStyle(document.querySelector(".moment " + s)).fill);
+    const paints = ["g-coat", "g-gown"].map((id) => document.querySelectorAll("#" + id + " stop").length);
+    const hand = document.querySelector(".moment .mo-hand");
+    const at = (x, y) => hand.isPointInFill(Object.assign(hand.ownerSVGElement.createSVGPoint(), { x, y }));
+    // the notch that used to sit between two prongs, and her finger's tip
+    const solid = [[190, 102], [194, 97], [195, 102], [197, 107], [202, 105]].every(([x, y]) => at(x, y));
+    return { fills, paints, solid, pieces: (hand.getAttribute("d").match(/M/gi) || []).length };
+  });
+  expect(drawn.fills[0]).toMatch(/#g-coat/);
+  expect(drawn.fills[1]).toMatch(/#g-gown/);
+  expect(drawn.paints).toEqual([2, 2]);
+  expect(drawn.solid).toBe(true);
+  expect(drawn.pieces).toBe(1);
 });
 
 for (const firstVisit of [true, false]) {

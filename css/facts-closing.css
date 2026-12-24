@@ -1,0 +1,29 @@
+/* The "Good to know" lines and the closing picture. The two url(#...) fills
+   point at gradients drawn in the opening's SVG in index.html. */
+/* three practical facts, straight after the card */
+.facts-section { padding: 3rem 1.25rem 2rem; }
+.facts-section .tree-head { margin-bottom: 1.6rem; }
+.facts { list-style: none; margin: 0 auto; padding: 0; max-width: 30rem; font-size: 1.08rem; line-height: 1.5; }
+.facts li + li { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(185,150,104,0.3); }
+.facts li[hidden] { display: none; }
+.facts a { display: inline-block; min-width: 44px; padding: 0.3rem 0.4rem; color: var(--side); font-weight: 700; letter-spacing: 0.08em; text-decoration: underline; text-underline-offset: 4px; }
+/* ============================================================
+   A closing moment — the ring, drawn in the site's own hand
+   ============================================================ */
+.close-section { padding: 3.5rem 1.25rem 1rem; }
+.moment { display: block; width: min(340px, 86vw); height: auto; margin: 0 auto; }
+/* same shapes and palette as the two figures in the opening */
+.mo-coat { fill: url(#g-coat); }
+.mo-gown { fill: url(#g-gown); }
+.mo-sil { fill: #34425f; }
+.mo-hair, .mo-shoe { fill: #1b2436; }
+.mo-veil { fill: rgba(185,150,104,0.22); stroke: rgba(185,150,104,0.55); stroke-width: 0.6; }
+.mo-trim { fill: none; stroke: var(--gold); stroke-width: 0.9; stroke-linecap: round; }
+.mo-btn { fill: var(--gold); }
+.mo-thin { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; opacity: 0.75; }
+.mo-shadow { fill: rgba(34,48,73,0.1); }
+.mo-ring { fill: none; stroke: var(--gold); stroke-width: 2.2; }
+.close-names { font-family: 'Pinyon Script', cursive; font-size: clamp(1.9rem, 7vw, 2.4rem); color: var(--ink); margin: 1rem 0 0; }
+.close-line { font-style: italic; color: var(--muted); font-size: clamp(0.95rem, 3.8vw, 1.05rem); margin: 0.35rem auto 0; max-width: 30rem; }
+.moment.rv { transform: translateY(18px) scale(0.98); }
+.moment.rv.in { transform: none; }

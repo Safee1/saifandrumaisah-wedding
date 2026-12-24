@@ -89,3 +89,23 @@ test("teaser line, and no animation repaints the venue bar", () => {
   assert.match(shimmer, /transform: translateX/);
   assert.doesNotMatch(shimmer, /background/);
 });
+
+test("closing picture: labelled, one ring, painted with the opening's gradients", () => {
+  const svg = html.match(/<svg class="moment rv"[^>]*>[\s\S]*?<\/svg>/)[0];
+  assert.match(svg, /role="img" aria-label="Saif placing a ring on Rumaisah's finger"/);
+  assert.equal((svg.match(/class="mo-ring"/g) || []).length, 1);
+  const css = fs.readFileSync(path.join(root, "css", "facts-closing.css"), "utf8");
+  for (const [part, paint] of [["mo-coat", "g-coat"], ["mo-gown", "g-gown"]]) {
+    assert.ok(svg.includes('class="' + part + '"'), part + " not drawn");
+    assert.ok(css.includes("." + part + " { fill: url(#" + paint + "); }"), part + " not painted");
+    assert.equal(html.split('<linearGradient id="' + paint + '"').length, 2, paint + " missing or doubled");
+  }
+});
+
+test("facts and closing-picture styles live in css/facts-closing.css, not inline", () => {
+  assert.match(html, /<link rel="stylesheet" href="css\/facts-closing\.css\?v=\d+">/);
+  const inline = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("");
+  for (const sel of [".facts-section", ".facts a", ".moment {", ".mo-", ".close-names"]) {
+    assert.ok(!inline.includes(sel), sel + " still inline");
+  }
+});
