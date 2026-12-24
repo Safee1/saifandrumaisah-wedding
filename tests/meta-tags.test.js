@@ -112,3 +112,20 @@ test("robots.txt only disallows admin pages, not the public site", () => {
   assert.doesNotMatch(robots, /Disallow: \/rsvp\.html/);
   assert.doesNotMatch(robots, /Disallow: \/add-to-tree\.html/);
 });
+
+// Commit 188d5d4: public pages stay out of search results with a meta tag,
+// because robots.txt has to stay open for WhatsApp link previews.
+test("every public page asks search engines not to list it", () => {
+  for (const page of ["index.html", "rsvp.html", "add-to-tree.html", "privacy.html", "404.html"]) {
+    const html = fs.readFileSync(path.join(root, page), "utf8");
+    const head = html.slice(0, html.indexOf("</head>"));
+    assert.match(head, /<meta name="robots" content="noindex">/, page + " is missing noindex");
+  }
+});
+
+test("the home page's three share descriptions say the same thing", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const want = "Saif &amp; Rumaisah are getting married in Egypt, July 2027. Please tell us if you hope to come.";
+  const found = [...html.matchAll(/<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)">/g)].map((x) => x[1]);
+  assert.deepStrictEqual(found, [want, want, want]);
+});

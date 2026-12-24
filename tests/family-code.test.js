@@ -42,17 +42,18 @@ test("a wrong code is a 400 the page can recognise; a weird answer is an error",
 
 test("the home page still fetches only the public tree on unlock, and offers the code box after", () => {
   const html = rd("index.html");
-  assert.match(html, /TreeData\.fetchApprovedTree\(\)/);
+  const js = rd("js/tree-gate.js");
+  assert.match(js, /TreeData\.fetchApprovedTree\(\)/);
   assert.match(html, /id="familyCodeForm"/);
   assert.match(html, /type="password" id="familyCodeInput" aria-label="Family code"/);
-  assert.match(html, /codeBox\.hidden = false/);
-  assert.doesNotMatch(html, /fetchFamilyTree\([^)]*\)[\s\S]{0,40}fetchApprovedTree/, "family tree is never fetched before the visitor types a code");
+  assert.match(js, /codeBox\.hidden = false/);
+  assert.doesNotMatch(js, /fetchFamilyTree\([^)]*\)[\s\S]{0,40}fetchApprovedTree/, "family tree is never fetched before the visitor types a code");
 });
 
 test("the code is kept for the visit only (sessionStorage), never in localStorage or the page source", () => {
-  const html = rd("index.html");
-  assert.match(html, /sessionStorage\.setItem\("familyCode"/);
-  assert.doesNotMatch(html, /localStorage\.setItem\("familyCode"/);
+  const js = rd("js/tree-gate.js");
+  assert.match(js, /sessionStorage\.setItem\("familyCode"/);
+  assert.doesNotMatch(js + rd("index.html"), /localStorage\.setItem\("familyCode"/);
 });
 
 test("the admin page can set the code, and tells the owner when the database update is missing", () => {
@@ -114,5 +115,5 @@ test("a locked answer reaches the page as a 429 with a friendly wait message", a
   await assert.rejects(T.fetchFamilyTree("x"), (e) => e.status === 429);
   T = loadTreeData(async () => ok({ error: "wrong_code" }));
   await assert.rejects(T.fetchFamilyTree("x"), (e) => e.status === 400);
-  assert.match(rd("index.html"), /err\.status === 429[\s\S]{0,80}wait 15 minutes/);
+  assert.match(rd("js/tree-gate.js"), /err\.status === 429[\s\S]{0,80}resting for a few minutes after some wrong tries\. Your code may be fine\. Please try again in 15 minutes\./);
 });

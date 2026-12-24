@@ -26,7 +26,7 @@
   accent-color: var(--side); cursor: pointer;
 }
 .travel-item input:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
-.ti-title { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 1.02rem; color: var(--ink); line-height: 1.25; }
+.ti-title { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.02rem; color: var(--ink); line-height: 1.25; }
 .ti-text { display: block; font-size: 0.95rem; line-height: 1.45; color: var(--muted); margin-top: 0.15rem; }
 .ti-link {
   display: inline-block; margin: 0 0 0.7rem 2.2rem; padding: 0.35rem 0;

@@ -1,10 +1,10 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./family-plan.js"), require("./family-lines.js"));
+    module.exports = factory(require("./family-plan.js"), require("./family-lines.js"), require("./family-folds.js"));
   } else {
-    root.FamilyTree = factory(root.FamilyPlan, root.FamilyLines);
+    root.FamilyTree = factory(root.FamilyPlan, root.FamilyLines, root.FamilyFolds);
   }
-})(typeof self !== "undefined" ? self : this, function (FamilyPlan, FamilyLines) {
+})(typeof self !== "undefined" ? self : this, function (FamilyPlan, FamilyLines, FamilyFolds) {
   "use strict";
 
   // ---------------------------------------------------------------
@@ -23,28 +23,10 @@
   var TINTS = { saif: "t1", rumaisah: "t2" };
   var SIDE_LABELS = { saif: "Saif's side", rumaisah: "Rumaisah's side" };
   var SIDE_TAGS = { saif: "groom", rumaisah: "bride" };
-
-  function makeEl(tag, className, text) {
-    var el = document.createElement(tag);
-    if (className) { el.className = className; }
-    if (text != null) { el.textContent = text; }
-    return el;
-  }
-
-  // size is a safety net: an explicit width/height attribute keeps the
-  // glyph sane even if the page's CSS hasn't caught up (stale cache)
-  function svgUse(className, viewBox, href, size) {
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", className);
-    svg.setAttribute("viewBox", viewBox);
-    svg.setAttribute("fill", "currentColor");
-    svg.setAttribute("aria-hidden", "true");
-    if (size) { svg.setAttribute("width", size); svg.setAttribute("height", size); }
-    var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.setAttribute("href", href);
-    svg.appendChild(use);
-    return svg;
-  }
+  var makeEl = FamilyFolds.makeEl;
+  var svgUse = FamilyFolds.svgUse;
+  var afterPaint = FamilyFolds.afterPaint;
+  var attachFoldToggle = FamilyFolds.attachFoldToggle;
 
   function kidStar() {
     return svgUse("kid-star", "0 0 24 24", "#star-shape", 10);
@@ -56,15 +38,17 @@
   // person whose branch this fold belongs to, ringed in gold.
   function buildNode(person, crown, big, isAnchor) {
     var node = makeEl("div", (big ? "p-node" : "k-node") + " " + (TINTS[person.side] || "t1") + (isAnchor ? " is-anchor" : ""));
+    node.setAttribute("data-person-id", person.id);
     // a long name shrinks rather than breaking mid-word (RUMAISA / H)
     var longest = String(person.name || "").split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0);
-    var name = makeEl("p", "node-name" + (longest >= 10 ? " is-long" : ""), person.name);
+    var size = longest >= 10 ? " is-long" : longest >= 8 ? " is-mid" : "";
+    var name = makeEl("p", "node-name" + size, person.name);
     if (person.is_kid) { name.appendChild(kidStar()); }
-    if (crown && (person.id === crown.a.id || person.id === crown.b.id)) {
-      name.appendChild(makeEl("span", "tag", SIDE_TAGS[person.side] || ""));
-    } else if (person.relation) {
-      name.appendChild(makeEl("span", "tag tag-rel", person.relation));
-    }
+    var tag = crown && (person.id === crown.a.id || person.id === crown.b.id)
+      ? makeEl("span", "tag", SIDE_TAGS[person.side] || "")
+      : person.relation ? makeEl("span", "tag tag-rel", person.relation) : null;
+    // the space keeps name and tag as two words when the box is read as text
+    if (tag) { name.appendChild(document.createTextNode(" ")); name.appendChild(tag); }
     node.appendChild(name);
     return node;
   }
@@ -109,188 +93,13 @@
     return members.map(function (m) { return m.name; }).join(" & ");
   }
 
-  function afterPaint(fn) {
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(function () { requestAnimationFrame(fn); });
-    } else {
-      fn();
-    }
+  // names a family for screen readers, using only names already on screen
+  function asGroup(el, label) {
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", label);
   }
-
-  // layout position of el within ancestor (transform-immune)
-  function offsetWithin(el, ancestor) {
-    var x = 0, y = 0, n = el;
-    while (n && n !== ancestor) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
-    return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight };
-  }
-
-  var foldSeq = 0;
-  // "see the whole family": every fold opens inline and the popover
-  // behaviours (hover-close, tap-away, Escape) stand down
-  var fullMode = false;
-
-  // A small gold plus by someone's name that unfolds a tucked-away
-  // card just beneath their row. A mouse hover peeks (it folds away
-  // again when the cursor moves on); a tap, click or Enter pins it
-  // open until the next tap. Touch devices skip the hover peek
-  // entirely — iOS cancels the tap's click when a hover handler
-  // mutates the page, which would leave the fold unpinned.
-  // A little caret on the card points back at its owner.
-  // families that stay unfolded from the start — a tap on the owner
-  // still folds them away, but tapping elsewhere or Escape won't
-  var KEEP_OPEN = ["arisha", "tayyibah"];
-
-  function attachFoldToggle(node, wrap, label) {
-    foldSeq++;
-    wrap.id = wrap.id || ("fold-" + foldSeq);
-    node.classList.add("has-fold");
-    node.setAttribute("role", "button");
-    node.setAttribute("tabindex", "0");
-    node.setAttribute("aria-expanded", "false");
-    node.setAttribute("aria-controls", wrap.id);
-    node.setAttribute("aria-label", label);
-    node.setAttribute("title", label);
-    var name = node.querySelector(".node-name");
-    // .node-name can carry a trailing relation-tag <span> (e.g. "sibling")
-    // appended as a sibling DOM node — only the leading text node is the
-    // person's own name, so read that instead of the whole textContent
-    // (which would wrongly concatenate the tag's text, e.g. "Arishasibling").
-    var ownName = name && name.firstChild && name.firstChild.nodeType === 3 ? name.firstChild.nodeValue : (name ? name.textContent : "");
-    var keepOpen = !!name && KEEP_OPEN.indexOf(ownName.trim().toLowerCase()) !== -1;
-    if (keepOpen) { wrap.setAttribute("data-keep-open", "1"); }
-    if (name) { name.appendChild(svgUse("plus-mark", "0 0 24 24", "#plus-shape", 13)); }
-
-    var card = wrap.firstChild;
-    var caret = makeEl("span", "fold-caret");
-    caret.setAttribute("aria-hidden", "true");
-    card.appendChild(caret);
-
-    // the popover hangs just beneath its owner, wherever they sit. A family
-    // too tall to float inside its own side of the tree would cover whatever
-    // follows (the other side, the buttons, the blessings), so it takes its
-    // place in the page instead, pushing the rest down
-    function isInFlow() { return wrap.getAttribute("data-inflow") === "1"; }
-    function placeFold() {
-      if (fullMode || keepOpen) { wrap.removeAttribute("data-inflow"); wrap.style.top = ""; return; }
-      var side = wrap.parentNode;
-      if (!side || !wrap.offsetHeight) { return; }
-      var nb = offsetWithin(node, side);
-      var top = nb.y + nb.h + 4;
-      // measured without leaving the flow and back, which could jolt the scroll
-      var margins = parseFloat(window.getComputedStyle(wrap).marginTop) || 0;
-      var sideHeight = side.offsetHeight - (isInFlow() ? wrap.offsetHeight + margins : 0);
-      if (top + wrap.offsetHeight + margins > sideHeight + 1) {
-        wrap.setAttribute("data-inflow", "1");
-        wrap.style.top = "";
-      } else {
-        wrap.removeAttribute("data-inflow");
-        wrap.style.top = top + "px";
-      }
-    }
-    // an in-page card opens below the whole chart, often off the screen:
-    // if so, bring its start up so the tap visibly did something
-    function showInFlow() {
-      var top = wrap.getBoundingClientRect().top;
-      if (top <= window.innerHeight * 0.6) { return; }
-      var by = top - 12;
-      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" });
-    }
-    function placeCaret() {
-      var nr = node.getBoundingClientRect();
-      var cr = card.getBoundingClientRect();
-      if (!cr.width) { return; }
-      var x = nr.left + nr.width / 2 - cr.left;
-      x = Math.max(16, Math.min(cr.width - 16, x));
-      card.style.setProperty("--caret-x", x + "px");
-    }
-    function bloom() {
-      var parts = wrap.querySelectorAll(".rv, .rv-draw");
-      for (var i = 0; i < parts.length; i++) {
-        parts[i].style.transitionDelay = Math.min(i * 70, 400) + "ms";
-        parts[i].classList.add("in");
-      }
-    }
-
-    var closeTimer = null;
-    function cancelClose() {
-      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-    }
-    function setOpen(open, pinned) {
-      cancelClose();
-      wrap.hidden = !open;
-      node.setAttribute("aria-expanded", open ? "true" : "false");
-      if (!open) { wrap.removeAttribute("data-pinned"); replaceOthers(); return; }
-      if (pinned) { wrap.setAttribute("data-pinned", "1"); } else { wrap.removeAttribute("data-pinned"); }
-      placeFold();
-      replaceOthers();
-      afterPaint(function () {
-        if (!wrap.getAttribute("data-bloomed")) { wrap.setAttribute("data-bloomed", "1"); bloom(); }
-        FamilyLines.drawAll(wrap);
-        placeCaret();
-      });
-    }
-    // opening or closing one card changes how much room its neighbours have
-    function replaceOthers() {
-      var side = wrap.parentNode;
-      var others = side ? side.querySelectorAll(".fold") : [];
-      for (var i = 0; i < others.length; i++) {
-        if (others[i] !== wrap && others[i].foldPlace) { others[i].foldPlace(); }
-      }
-    }
-    function isPinned() { return wrap.getAttribute("data-pinned") === "1"; }
-    function scheduleClose() {
-      if (fullMode || wrap.hidden || isPinned()) { return; }
-      cancelClose();
-      closeTimer = setTimeout(function () { setOpen(false); }, 380);
-    }
-    function activate() {
-      if (!wrap.hidden && isPinned()) { setOpen(false); return; }
-      setOpen(true, true);
-      if (isInFlow()) { afterPaint(showInFlow); }
-    }
-
-    node.addEventListener("click", activate);
-    node.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-        e.preventDefault();
-        activate();
-      }
-    });
-
-    var hasPE = typeof window !== "undefined" && "PointerEvent" in window;
-    var enterEv = hasPE ? "pointerenter" : "mouseenter";
-    var leaveEv = hasPE ? "pointerleave" : "mouseleave";
-    function mouseOnly(fn) {
-      return function (e) {
-        if (hasPE && e.pointerType !== "mouse") { return; }
-        fn();
-      };
-    }
-    node.addEventListener(enterEv, mouseOnly(function () {
-      cancelClose();
-      if (!wrap.hidden) { return; }
-      setOpen(true, false);
-      // hover only peeks at a floating card: it must not shove the page about
-      if (isInFlow()) { setOpen(false); }
-    }));
-    node.addEventListener(leaveEv, mouseOnly(scheduleClose));
-    wrap.addEventListener(enterEv, mouseOnly(cancelClose));
-    wrap.addEventListener(leaveEv, mouseOnly(scheduleClose));
-
-    var downEv = hasPE ? "pointerdown" : "mousedown";
-    document.addEventListener(downEv, function (e) {
-      if (fullMode || wrap.hidden || ((keepOpen || isInFlow()) && isPinned())) { return; }
-      if (node.contains(e.target) || wrap.contains(e.target)) { return; }
-      setOpen(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (!fullMode && e.key === "Escape" && !wrap.hidden && !(keepOpen && isPinned())) { setOpen(false); }
-    });
-    wrap.foldOpen = function () { setOpen(true, true); };
-    wrap.foldClose = function () { if (keepOpen) { setOpen(true, true); } else { setOpen(false); } };
-    if (keepOpen) { afterPaint(function () { setOpen(true, true); }); }
-    wrap.foldPlace = function () { if (!wrap.hidden) { placeFold(); placeCaret(); } };
+  function namesOf(members) {
+    return members.map(function (m) { return m.name; }).join(" and ");
   }
 
   function renderSide(sideEl, sidePeople, graph, crown, captionText) {
@@ -334,6 +143,8 @@
         couple.appendChild(buildNode(m, crown, !!opts.big, m.id === opts.anchorId));
       });
       fu.appendChild(couple);
+      if (kidIds.length) { asGroup(fu, "Children of " + namesOf(members)); }
+      else if (members.length > 1) { asGroup(fu, namesOf(members)); }
       if (opts.caption) { fu.appendChild(makeEl("p", "fu-cap", opts.caption)); }
       if (!kidIds.length) { members.forEach(function (m) { onPath[m.id]--; }); return fu; }
       var kids = makeEl("div", "fu-kids");
@@ -346,7 +157,7 @@
           var node = buildNode(child, crown, false, false);
           kids.appendChild(node);
           var fold = buildMiniFold(cid, f);
-          opts.folds.push({ node: node, fold: fold, label: child.name + "'s own family" });
+          opts.folds.push({ node: node, fold: fold, label: { what: "own family", title: child.name + "'s own family" } });
         } else if (hasFamily) {
           var cm = [child];
           if (f.spouseId) { cm.push(graph.byId[f.spouseId]); }
@@ -380,6 +191,9 @@
       var shell = foldShell("fold-mini");
       var members = [graph.byId[personId]];
       if (f.spouseId) { members.push(graph.byId[f.spouseId]); }
+      var title = members[0].name + "'s family";
+      asGroup(shell.card, title);
+      shell.card.appendChild(makeEl("p", "tw-title", title));
       chartIn(shell.card).appendChild(buildUnit(members, f.kidIds, { anchorId: personId }));
       return shell.wrap;
     }
@@ -389,7 +203,9 @@
     // them), each married sibling with spouse and children beneath
     function buildSiblingFold(anchor, boughs) {
       var shell = foldShell("fold-twigs");
-      shell.card.appendChild(makeEl("p", "tw-title", anchor.name + "'s brothers & sisters"));
+      var title = anchor.name + "'s brothers & sisters";
+      asGroup(shell.card, title);
+      shell.card.appendChild(makeEl("p", "tw-title", title));
       var chart = chartIn(shell.card);
       var rootUnit = makeEl("div", "fu fu-root");
       var couple = makeEl("div", "fu-couple");
@@ -467,7 +283,8 @@
         var anchorNode = memberNodes[g.anchor.id];
         sideEl.appendChild(twigs);
         if (anchorNode) {
-          attachFoldToggle(anchorNode, twigs, g.anchor.name + "'s brothers & sisters");
+          attachFoldToggle(anchorNode, twigs,
+            { what: "brothers & sisters", title: g.anchor.name + "'s brothers & sisters" });
         } else {
           twigs.hidden = false; // never strand them unreachable
           twigs.setAttribute("data-inflow", "1");
@@ -483,12 +300,12 @@
     }
   }
 
-  var resizeTimer = null;
+  var resizeTimer = null, settleTimer = null;
 
   function redraw(container) {
     FamilyLines.drawAll(container);
-    var folds = container.querySelectorAll(".fold");
-    for (var i = 0; i < folds.length; i++) { if (folds[i].foldPlace) { folds[i].foldPlace(); } }
+    FamilyFolds.placeAll(container);
+    FamilyLines.drawFlow(container);
   }
 
   function render(container, data, options) {
@@ -521,6 +338,7 @@
     container.appendChild(sides);
 
     FamilyLines.drawAll(container);
+    FamilyLines.drawFlow(container);
     // web fonts change name widths — redraw once they land, and on resize
     if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { redraw(container); });
@@ -528,7 +346,10 @@
     if (typeof window !== "undefined" && window.addEventListener) {
       window.addEventListener("resize", function () {
         clearTimeout(resizeTimer);
+        clearTimeout(settleTimer);
         resizeTimer = setTimeout(function () { redraw(container); }, 120);
+        // a turned tablet can still be settling: draw once more
+        settleTimer = setTimeout(function () { redraw(container); }, 450);
       });
     }
 
@@ -538,7 +359,8 @@
   // the whole family at once — every fold unfolded into the picture,
   // the couple still at its heart
   function setFullView(container, on) {
-    fullMode = !!on;
+    var fullMode = !!on;
+    FamilyFolds.setFullMode(fullMode);
     if (container.classList) {
       if (fullMode) { container.classList.add("tree-full"); } else { container.classList.remove("tree-full"); }
     }
@@ -554,6 +376,9 @@
     render: render,
     redraw: redraw,
     setFullView: setFullView,
+    TOGGLE_EVENT: FamilyFolds.TOGGLE_EVENT,
+    getOpenState: FamilyFolds.getOpenState,
+    restoreOpenState: FamilyFolds.restoreOpenState,
     buildGraph: FamilyPlan.buildGraph,
     findCrownCouple: FamilyPlan.findCrownCouple,
     planSide: FamilyPlan.planSide

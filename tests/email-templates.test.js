@@ -76,3 +76,48 @@ test("dedupeEmails: case-insensitive dedupe, trims, drops blanks", () => {
   const out = Email.dedupeEmails(["A@x.com", "a@x.com ", "", null, "b@x.com"]);
   assert.deepEqual(out, ["a@x.com", "b@x.com"]);
 });
+
+test("rsvpSummary: the answer is words, never the stored code", () => {
+  const row = { name: "Zainab", attending: true, adults: 2, children: 1 };
+  const words = { definitely: "definitely coming", very_likely: "very likely", hoping_to: "hoping to come" };
+  for (const [code, text] of Object.entries(words)) {
+    assert.equal(Email.rsvpSummary({ ...row, likelihood: code }), `Zainab RSVP'd (2 adults, 1 child, ${text})`);
+  }
+  assert.equal(Email.rsvpSummary({ ...row, likelihood: "constructor" }), "Zainab RSVP'd (2 adults, 1 child)");
+  assert.equal(Email.rsvpSummary({ name: "Zainab", attending: false }), "Zainab can't make it");
+});
+
+test("notify's guards write the same summary as the templates", async () => {
+  const guards = await import("../supabase/functions/notify/guards.mjs");
+  for (const likelihood of ["definitely", "very_likely", "hoping_to", null, "toString"]) {
+    const row = { name: "A", attending: true, adults: 1, children: 0, likelihood };
+    assert.equal(guards.rsvpRowSummary(row), Email.rsvpSummary(row));
+  }
+  assert.equal(guards.rsvpRowSummary({ name: "A", attending: false }), "A can't make it");
+});
+
+test("a decline gets the short note, with no travel or sealed lines", () => {
+  const { text, html } = Email.rsvpConfirmationEmail("Zainab Khan", "Zainab Khan can't make it", true);
+  assert.equal(text, "Dear Zainab,\n\nThank you for letting us know. You will be missed. If your plans change, you can reply again on our website.\n\nWith love,\nSaif & Rumaisah");
+  assert.match(html, /You will be missed\./);
+  assert.doesNotMatch(html + text, /flights|rooms|sealed|July 2027|got down for you/i);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "supabase", "functions", "notify", "index.ts"), "utf8");
+  assert.match(src, /rsvpConfirmationEmail\(String\(row\.name \|\| ""\), summary, !row\.attending\)/);
+  assert.ok(src.includes("You will be missed. If your plans change, you can reply again on our website."));
+});
+
+test("a name with an ampersand is escaped once in the greeting", () => {
+  assert.match(Email.rsvpConfirmationEmail("A&B", "x").html, /Dear A&amp;B,/);
+});
+
+test("the couple's alert turns the logged RSVP code into words", async () => {
+  const { alertSummary } = await import("../supabase/functions/notify/guards.mjs");
+  const words = { definitely: "definitely coming", very_likely: "very likely", hoping_to: "hoping to come" };
+  for (const [code, text] of Object.entries(words)) {
+    assert.equal(alertSummary("rsvp_submitted", `A RSVP'd (2 adults, 1 child, ${code})`), `A RSVP'd (2 adults, 1 child, ${text})`);
+  }
+  assert.equal(alertSummary("rsvp_submitted", "A can't make it"), "A can't make it");
+  assert.equal(alertSummary("tree_submitted", "B, definitely)"), "B, definitely)");
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "supabase", "functions", "notify", "index.ts"), "utf8");
+  assert.match(src, /alertSummary\(kind, activity\.summary\)/);
+});

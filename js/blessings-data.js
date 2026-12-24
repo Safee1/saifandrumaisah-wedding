@@ -46,23 +46,74 @@
     });
   }
 
-  // Pure validation, shared with tests: returns null when fine,
-  // or a human sentence naming the problem.
-  function validate(row) {
+  // Pure validation, shared with tests: null when fine, otherwise the box
+  // that is wrong and a human sentence naming the problem.
+  function check(row) {
     var name = (row.name || "").trim();
     var message = (row.message || "").trim();
     var email = (row.email || "").trim();
-    if (!name) { return "Please tell us your name."; }
-    if (name.length > 60) { return "That name is a little long — 60 letters at most."; }
-    if (!message) { return "Please write a few words first."; }
-    if (message.length > 280) { return "Please keep it under 280 letters — short and sweet."; }
+    if (!name) { return { field: "name", text: "Please tell us your name." }; }
+    if (name.length > 60) { return { field: "name", text: "That name is a little long — 60 letters at most." }; }
+    if (!message) { return { field: "message", text: "Please write a few words first." }; }
+    if (message.length > 280) { return { field: "message", text: "Please keep it under 280 letters — short and sweet." }; }
     if (email) {
-      if (email.length > 200) { return "That email is a little long."; }
+      if (email.length > 200) { return { field: "email", text: "That email is a little long." }; }
       // Same rule as the DB check on blessings.email, so a guest gets this
       // message instead of the whole blessing failing server-side.
-      if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) { return "That email doesn't look quite right — or just leave it blank."; }
+      if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) { return { field: "email", text: "That email doesn't look quite right — or just leave it blank." }; }
     }
     return null;
+  }
+
+  function validate(row) {
+    var problem = check(row);
+    return problem ? problem.text : null;
+  }
+
+  // "name", "message", "email", or null when nothing is wrong.
+  function problemField(row) {
+    var problem = check(row);
+    return problem ? problem.field : null;
+  }
+
+  // What the wall calls someone. A plain name shows the first word only.
+  // A family word keeps the word after it ("Auntie Nasreen"). A formal title
+  // keeps the next word only when a further name follows ("Dr Ahmed Khan" is
+  // "Dr Ahmed", "Dr Khan, Leeds" is "Dr"), also after a family word ("Uncle
+  // Dr Ahmed"). It goes by the words alone, so "Dr Khan Leeds" still passes.
+  // Words that can also be first names (Nana, Mama, Taya) are left off.
+  var FAMILY_WORD = /^(auntie|aunty|aunt|uncle|khala|khalu|khalo|chacha|chachu|chachi|mamu|mamoo|mumani|phupho|phupo|phuppo|phupha|phuppa|tayi|masi|massi|mausi|baji|bhabi|bhabhi|cousin)$/i;
+  // the same in Arabic and Urdu script, compared without vowel marks
+  var FAMILY_WORD_ARABIC = /^(خالة|خاله|خالہ|خالتو|خالو|خال|عمة|عمه|عمتو|عمو|عم|آنٹی|انکل|چچا|چاچا|چاچو|چچی|چاچی|ماموں|مامو|مامی|ممانی|پھوپھو|پھوپھی|پھپھو|پھوپھا|تایا|تائی|ماسی|باجی|بھابھی|بھابی)$/;
+  var MARKS = /[\u0640\u064b-\u065f\u0670]/g;
+  var TITLE = /^(dr|mr|mrs|ms|miss|prof)\.?$/i;
+  var JOINER = /^(&.*|\+.*|and|family|\(.*|و|اور)$/i;
+  // words that follow a name but are not one
+  var NOT_A_NAME = /^(from|in|of|at|on|the|with|for|to|wife|husband|kids|children|jr|jnr|sr|snr|junior|senior)\b/i;
+  function looksLikeName(word) {
+    // not a joiner, and not starting with a digit, punctuation or an emoji
+    return !!word && !JOINER.test(word) && !NOT_A_NAME.test(word) &&
+      !/^[!-@\[-`{-~\u2000-\u2bff\ud800-\udfff\u060c]/.test(word);
+  }
+  function isFamilyWord(word) {
+    return FAMILY_WORD.test(word) || FAMILY_WORD_ARABIC.test(word.replace(MARKS, ""));
+  }
+  // a comma, dash or full stop (not after an initial) closes the name there
+  function endsName(word) { return /([,;:\u060c\u06d4\-\u2013\u2014\/|]|..\.)$/.test(word); }
+  function bare(word) { return word.replace(/[,;:.\u060c\u06d4\-\u2013\u2014\/|]+$/, ""); }
+  function displayName(fullName) {
+    var words = String(fullName || "").trim().split(/\s+/);
+    var first = words[0];
+    if (!first) { return "Someone"; }
+    var family = isFamilyWord(first);
+    var i = family ? 1 : 0;
+    while (TITLE.test(words[i] || "")) { i++; }
+    var name = words[i];
+    if (i > (family ? 1 : 0)) {
+      return looksLikeName(name) && !endsName(name) && looksLikeName(words[i + 1]) ?
+        words.slice(0, i).concat(bare(name)).join(" ") : first;
+    }
+    return family && looksLikeName(name) ? first + " " + bare(name) : first;
   }
 
   function fetchApproved() {
@@ -162,5 +213,5 @@
     });
   }
 
-  return { validate: validate, fetchApproved: fetchApproved, submit: submit, rpc: rpc };
+  return { validate: validate, problemField: problemField, displayName: displayName, fetchApproved: fetchApproved, submit: submit, rpc: rpc };
 });

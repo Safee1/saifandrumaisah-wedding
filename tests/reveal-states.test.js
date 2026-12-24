@@ -121,6 +121,7 @@ test("teaser: country and month show, day and venue stay sealed, the RSVP block 
   assert.ok(r.el("revealVenue").classList.contains("redact-bar"));
   assert.equal(r.el("revealText").hidden, false, "the sealed line shows");
   assert.equal(r.el("revealTeaser").hidden, false, "the teaser line shows");
+  assert.equal(r.el("factWait").hidden, false, "the please-wait fact shows");
   assert.equal(r.el("revealCountdown").hidden, true);
   assert.equal(r.el("dateTbc").hidden, true);
   assert.equal(r.el("whereLine").hidden, true, "country is printed once");
@@ -197,6 +198,7 @@ test("revealed: the sealed line, the reveal countdown and the 'full reveal' teas
   assert.equal(r.el("revealText").hidden, true);
   assert.equal(r.el("revealCountdown").hidden, true);
   assert.equal(r.el("revealTeaser").hidden, true);
+  assert.equal(r.el("factWait").hidden, true, "nothing left to wait for");
   assert.equal(r.el("whereLine").hidden, true, "country is still printed once");
 });
 

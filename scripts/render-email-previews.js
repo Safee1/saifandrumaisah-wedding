@@ -22,11 +22,9 @@ var blessing = Email.blessingThanksEmail(
 );
 write("blessing-thanks.html", blessing.html);
 
-var rsvp = Email.rsvpConfirmationEmail(
-  "Zainab Khan",
-  "2 adults, 1 child — definitely coming, no dietary requirements."
-);
-write("rsvp-confirmation.html", rsvp.html);
+var reply = { name: "Zainab Khan", attending: true, adults: 2, children: 1, likelihood: "definitely" };
+write("rsvp-confirmation.html", Email.rsvpConfirmationEmail(reply.name, Email.rsvpSummary(reply)).html);
+write("rsvp-declined.html", Email.rsvpConfirmationEmail(reply.name, "", true).html);
 
 var alertBlessing = Email.coupleAlertEmail(
   "💌 A new blessing",
@@ -37,7 +35,7 @@ write("couple-alert-blessing.html", alertBlessing.html);
 
 var alertRsvp = Email.coupleAlertEmail(
   "A new RSVP",
-  "Zainab Khan RSVP'd (2 adults, 1 child, definitely)",
+  Email.rsvpSummary(reply),
   "https://saifandrumaisah.com/rsvp-admin.html"
 );
 write("couple-alert-rsvp.html", alertRsvp.html);

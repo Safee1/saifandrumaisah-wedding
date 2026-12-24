@@ -223,7 +223,7 @@ test.describe("index.html — family tree", () => {
     await page.goto("/index.html#family");
     await page.locator("#unlockFamily").click();
     const toggle = page.locator("#viewToggle");
-    if (await toggle.isHidden()) { test.skip(); }
+    await expect(toggle).toBeVisible();   // the mock tree has a closed family
     await toggle.click();
     await expect(toggle).toHaveText(/back to the picture/);
     await toggle.click();

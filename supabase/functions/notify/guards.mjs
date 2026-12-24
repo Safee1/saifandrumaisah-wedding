@@ -39,3 +39,29 @@ export function canQuoteBlessing(row) {
 export function isTestBroadcast(payload) {
   return !(payload && payload.test === false);
 }
+
+// The RSVP answers as words; a guest never sees the stored code.
+export const LIKELIHOOD_WORDS = {
+  definitely: "definitely coming",
+  very_likely: "very likely",
+  hoping_to: "hoping to come",
+};
+
+export function rsvpRowSummary(row) {
+  const name = String(row.name || "");
+  if (!row.attending) return `${name} can't make it`;
+  const adults = Number(row.adults || 0);
+  const children = Number(row.children || 0);
+  let s = `${name} RSVP'd (${adults} adult${adults === 1 ? "" : "s"}`;
+  if (children > 0) s += `, ${children} child${children === 1 ? "" : "ren"}`;
+  if (Object.hasOwn(LIKELIHOOD_WORDS, row.likelihood)) s += `, ${LIKELIHOOD_WORDS[row.likelihood]}`;
+  return s + ")";
+}
+
+// The activity log (written by a trigger) ends an RSVP line with the
+// stored code; the couple's alert says it in words instead.
+export function alertSummary(kind, summary) {
+  const s = String(summary || "");
+  if (kind !== "rsvp_submitted") return s;
+  return s.replace(/, (definitely|very_likely|hoping_to)\)$/, (_, code) => `, ${LIKELIHOOD_WORDS[code]})`);
+}

@@ -15,8 +15,9 @@ test("clean: rejects empty, whitespace-only, non-string and over-long names", ()
   assert.equal(Addressee.clean("   "), null);
   assert.equal(Addressee.clean(null), null);
   assert.equal(Addressee.clean(undefined), null);
-  assert.equal(Addressee.clean("x".repeat(41)), null);
-  assert.equal(Addressee.clean("x".repeat(40)), "x".repeat(40));
+  assert.equal(Addressee.clean("x".repeat(51)), null);
+  assert.equal(Addressee.clean("x".repeat(50)), "x".repeat(50));
+  assert.equal(Addressee.clean("Auntie Nasreen and Uncle Mohammed and family"), "Auntie Nasreen and Uncle Mohammed and family");
 });
 
 test("clean: keeps ordinary punctuation and non-Latin names as typed", () => {

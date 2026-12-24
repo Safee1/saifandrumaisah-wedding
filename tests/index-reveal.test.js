@@ -27,7 +27,8 @@ test("the teaser steps aside only on reveal.show === true", () => {
 });
 
 test("first calls into data modules go through a promise so a missing script is a handled error", () => {
-  assert.match(html, /Promise\.resolve\(\)\.then\(function \(\) \{ return TreeData\.fetchApprovedTree\(\); \}\)/);
+  const treeGate = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "js", "tree-gate.js"), "utf8");
+  assert.match(treeGate, /Promise\.resolve\(\)\.then\(function \(\) \{ return TreeData\.fetchApprovedTree\(\); \}\)/);
   assert.match(html, /Promise\.resolve\(\)\.then\(function \(\) \{ return BlessingsData\.fetchApproved\(\); \}\)/);
   assert.match(html, /try \{ problem = BlessingsData\.validate\(row\); \}/);
 });

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { mockTreeFetch } from "./helpers.mjs";
+import { mockTreeFetch, TREE_PEOPLE, TREE_RELATIONSHIPS } from "./helpers.mjs";
 
 // PR fix: Arisha's and Tayyibah's folds (KEEP_OPEN in js/family-tree.js) are
 // pinned open by default. Being absolutely-positioned popovers, they used to
@@ -27,7 +27,8 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
       await page.locator("#unlockFamily").click();
       if (state === "full-view-on") {
         const toggle = page.locator("#viewToggle");
-        if (await toggle.isVisible()) { await toggle.click(); }
+        await expect(toggle).toBeVisible();   // the mock tree has a closed family
+      await toggle.click();
       }
       await page.waitForTimeout(250);
 
@@ -74,7 +75,8 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
     await page.goto("/index.html#family");
     await page.locator("#unlockFamily").click();
     const toggle = page.locator("#viewToggle");
-    if (await toggle.isVisible()) { await toggle.click(); }
+    await expect(toggle).toBeVisible();   // the mock tree has a closed family
+      await toggle.click();
     await page.waitForTimeout(250);
 
     const caption = page.locator(".loners-cap");
@@ -110,10 +112,21 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
     }
   });
 
-  test("an ordinary (non-kept-open) fold still floats as a popover when opened", async ({ page }) => {
-    await mockTreeFetch(page);
+  test("an ordinary (non-kept-open) fold still floats as a popover when it covers no open family", async ({ page }) => {
+    // loners below the chart give the side room for a card to float in, once
+    // the two kept-open families (which it may not cover) are folded away
+    const loners = Array.from({ length: 30 }, (_, i) => ({ id: "p-l" + i, name: "Friend " + i, side: "saif", is_kid: false, relation: null }));
+    await mockTreeFetch(page, {
+      "POST /rest/v1/rpc/public_tree": { people: [...TREE_PEOPLE, ...loners], relationships: TREE_RELATIONSHIPS }
+    });
     await page.goto("/index.html#family");
     await page.locator("#unlockFamily").click();
+    for (const name of ["Arisha", "Tayyibah"]) {
+      const open = page.locator(".has-fold", { hasText: name }).first();
+      await expect(open).toHaveAttribute("aria-expanded", "true");
+      await open.evaluate((el) => el.click());
+      await expect(open).toHaveAttribute("aria-expanded", "false");
+    }
     const node = page.locator(".has-fold", { hasText: "Zahra" }).first();
     await node.evaluate((el) => el.click());
     await page.waitForTimeout(150);

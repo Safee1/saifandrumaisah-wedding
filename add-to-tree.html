@@ -25,11 +25,12 @@
 <meta name="twitter:title" content="Add to the family tree — Saif &amp; Rumaisah">
 <meta name="twitter:description" content="Add yourself to Saif &amp; Rumaisah's family tree.">
 <meta name="twitter:image" content="https://saifandrumaisah.com/og-image-v2.png">
-<style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+<style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=62">
-<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=62">
+<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=73">
+<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=73">
+<link rel="preload" as="script" fetchpriority="low" href="js/add-to-tree.js?v=73">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -37,6 +38,7 @@
     --accent: #7d95b5; --gold: #b99668; --env: #f5efe4; --side: #40587a;
     --line: rgba(125,149,181,0.55); --good: #4d7a5a; --bad: #a1503f;
   }
+  body, input, select, textarea { font-variant-numeric: lining-nums; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: 'Cormorant Garamond', Georgia, serif;
@@ -55,22 +57,27 @@
 
   form { background: var(--card); border: 1px solid rgba(185,150,104,0.3); border-radius: 18px; padding: 1.75rem 1.5rem; }
   .field { margin-bottom: 1.3rem; }
-  label { display: block; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 600; margin-bottom: 0.45rem; }
+  label { display: block; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 700; margin-bottom: 0.45rem; }
   input[type="text"], select, textarea {
     width: 100%; font-family: inherit; font-size: 1rem; color: var(--ink);
-    background: #fff; border: 1px solid rgba(64,88,122,0.25); border-radius: 10px;
+    background: #fff; border: 1px solid rgba(64,88,122,0.7); border-radius: 10px;
     padding: 0.65rem 0.8rem; outline: none;
   }
   input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(125,149,181,0.15); }
   textarea { resize: vertical; min-height: 3.2rem; }
-  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.4; }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.4; text-wrap: balance; }
+  .field-err { font-size: 0.9rem; color: var(--bad); margin: 0.35rem 0 0; line-height: 1.4; }
+  input[aria-invalid="true"], select[aria-invalid="true"], input[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus { border-color: var(--bad) !important; }
+  .retry { display: block; width: 100%; min-height: 44px; margin-top: 0.6rem; font-family: inherit; font-size: 1rem; font-weight: 700; color: var(--side); background: transparent; border: 1px solid var(--side); border-radius: 999px; cursor: pointer; }
+  .retry[hidden] { display: none; }
+  .retry:focus-visible { outline: 2px solid var(--side); outline-offset: 2px; }
 
   .kid-row { display: flex; align-items: center; gap: 0.5rem; }
   .kid-row input { width: 22px; height: 22px; margin: 0; accent-color: var(--side); flex-shrink: 0; }
   .kid-row label { margin: 0; text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 0.95rem; color: var(--ink); }
 
   button[type="submit"] {
-    width: 100%; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-weight: 500;
+    width: 100%; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-weight: 700;
     letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--side);
     border: none; border-radius: 10px; padding: 0.85rem; cursor: pointer;
   }
@@ -99,6 +106,8 @@
   button[type="submit"]:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 10px 22px rgba(52,72,106,0.32); }
   button[type="submit"]:not(:disabled):active { transform: scale(0.985); transition-duration: .1s; }
   ::selection { background: rgba(185,150,104,0.28); }
+  /* keyboard focus: a solid ring that also survives forced-colours mode; last so no outline:none beats it */
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--side) !important; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -108,7 +117,7 @@
     <p class="sub">Anyone in the family can add a name — tell us who they are and how they connect, and we'll add them once Saif &amp; Rumaisah approve it.</p>
 
     <noscript><p class="status err">This form needs JavaScript turned on to send a name.</p></noscript>
-    <form id="addForm">
+    <form id="addForm" novalidate>
       <div class="field">
         <label for="name">Their name</label>
         <input type="text" id="name" maxlength="60" required autocomplete="off">
@@ -116,33 +125,40 @@
 
       <div class="field">
         <label for="linkTo">Connected to</label>
-        <select id="linkTo" required>
+        <select id="linkTo" required aria-describedby="linkHint">
           <option value="" disabled selected>Loading the tree…</option>
         </select>
-        <p class="hint">Search isn't needed — pick whoever's already on the tree that this person connects to.</p>
+        <button type="button" class="retry" id="retryBtn" hidden>Try again</button>
+        <p class="field-err" id="loadErr" hidden></p>
+        <p class="hint" id="linkHint">Choose a relative who is already on the tree. Children are not listed here, so please choose their mother or father.</p>
       </div>
 
       <div class="field">
-        <label for="relType">They are that person's…</label>
+        <label for="relType">How are they related to that person?</label>
         <select id="relType" required>
-          <option value="child">Child</option>
-          <option value="parent">Parent</option>
-          <option value="spouse">Husband / wife</option>
-          <option value="sibling">Brother / sister</option>
+          <option value="" disabled selected>Choose how</option>
+          <option value="child">Son or daughter</option>
+          <option value="parent">Mother or father</option>
+          <option value="spouse">Husband or wife</option>
+          <option value="sibling">Brother or sister</option>
         </select>
       </div>
 
       <div class="field">
         <label for="side">Which side of the family</label>
         <select id="side" required>
+          <option value="" disabled selected>Choose a side</option>
           <option value="saif">Saif's side</option>
           <option value="rumaisah">Rumaisah's side</option>
         </select>
       </div>
 
-      <div class="field kid-row">
-        <input type="checkbox" id="isKid">
-        <label for="isKid">This is a child (little one)</label>
+      <div class="field">
+        <div class="kid-row">
+          <input type="checkbox" id="isKid" aria-describedby="kidHint">
+          <label for="isKid">This person is still a young child</label>
+        </div>
+        <p class="hint" id="kidHint">We hide young children's names on the public tree and show "Little one" instead.</p>
       </div>
 
       <div class="field">
@@ -157,133 +173,14 @@
 
       <button type="submit" id="submitBtn" disabled>Send for approval</button>
       <p class="status" id="statusMsg" aria-live="polite"></p>
-      <p class="privacy-note">We only use this to build the family tree, and delete it a few months after the wedding. See our <a href="privacy.html">privacy note</a>.</p>
+      <p class="privacy-note">We only use this to build the family tree. It stays until you ask us to remove it. See our <a href="privacy.html">privacy note</a>.</p>
     </form>
 
     <a class="back" href="index.html#family">&larr; back to the tree</a>
   </div>
 
-  <script src="js/net.js?v=62"></script>
-  <script src="js/tree-data.js?v=62"></script>
-  <script>
-    (function () {
-      var linkTo = document.getElementById("linkTo");
-      var side = document.getElementById("side");
-      var submitBtn = document.getElementById("submitBtn");
-      var statusMsg = document.getElementById("statusMsg");
-      var form = document.getElementById("addForm");
-      var peopleById = {};
-
-      function personLabel(p) {
-        return p.name + " (" + (p.side === "saif" ? "Saif's side" : "Rumaisah's side") + ")";
-      }
-
-      Promise.resolve().then(function () { return TreeData.fetchApprovedTree(); }).then(function (data) {
-        var people = data.people.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
-        linkTo.innerHTML = "";
-        if (!people.length) {
-          var opt = document.createElement("option");
-          opt.textContent = "No one on the tree yet — check back soon";
-          opt.disabled = true;
-          opt.selected = true;
-          linkTo.appendChild(opt);
-          return;
-        }
-        people.forEach(function (p) {
-          peopleById[p.id] = p;
-          var opt = document.createElement("option");
-          opt.value = p.id;
-          opt.textContent = personLabel(p);
-          linkTo.appendChild(opt);
-        });
-        linkTo.selectedIndex = 0;
-        side.value = peopleById[linkTo.value] ? peopleById[linkTo.value].side : "saif";
-        submitBtn.disabled = false;
-      }).catch(function (err) {
-        statusMsg.className = "status err";
-        statusMsg.textContent = "Couldn't load the tree right now — please try again shortly.";
-        linkTo.innerHTML = "";
-        var failOpt = document.createElement("option");
-        failOpt.textContent = "Couldn't load the tree — refresh the page to try again";
-        failOpt.disabled = true;
-        failOpt.selected = true;
-        linkTo.appendChild(failOpt);
-      });
-
-      linkTo.addEventListener("change", function () {
-        var p = peopleById[linkTo.value];
-        if (p) { side.value = p.side; }
-      });
-
-      // the 2 second anti-bot gate starts at the first keystroke, not at page load
-      var loadedAt = null;
-      form.addEventListener("input", function () { if (loadedAt === null) { loadedAt = Date.now(); } });
-
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        // honeypot filled: obviously a bot, swallow silently
-        if (document.getElementById("fx_extra").value) {
-          statusMsg.className = "status ok";
-          statusMsg.textContent = "Thank you — sent for approval.";
-          form.reset();
-          return;
-        }
-        // faster than a human could fill the form: say so, don't fake success
-        if (loadedAt === null || Date.now() - loadedAt < 2000) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Please wait a moment and try again.";
-          return;
-        }
-
-        submitBtn.disabled = true;
-        statusMsg.className = "status";
-        statusMsg.textContent = "Sending…";
-
-        var name = document.getElementById("name").value.trim();
-        var relType = document.getElementById("relType").value;
-        var isKid = document.getElementById("isKid").checked;
-        var note = document.getElementById("note").value.trim();
-        var anchorId = linkTo.value;
-
-        if (!name || !anchorId) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Please fill in their name and how they connect.";
-          submitBtn.disabled = false;
-          return;
-        }
-
-        // person + relationship land together server-side, one gated call
-        var relArgs;
-        if (relType === "child") {
-          relArgs = { from_person: anchorId, to_person: "NEW", type: "parent_of" };
-        } else if (relType === "parent") {
-          relArgs = { from_person: "NEW", to_person: anchorId, type: "parent_of" };
-        } else if (relType === "sibling") {
-          relArgs = { from_person: anchorId, to_person: "NEW", type: "sibling_of" };
-        } else {
-          relArgs = { from_person: anchorId, to_person: "NEW", type: "spouse_of" };
-        }
-
-        Promise.resolve().then(function () { return TreeData.submitOpen({ name: name, side: side.value, is_kid: isKid, note: note || null }, relArgs); })
-          .then(function () {
-            TreeData.notify("tree_submitted", name + " added to the tree (" + side.value + " side) — awaiting approval");
-            statusMsg.className = "status ok";
-            statusMsg.textContent = "Thank you — sent for approval.";
-            form.reset();
-            side.value = peopleById[linkTo.value] ? peopleById[linkTo.value].side : "saif";
-            submitBtn.disabled = false;
-          })
-          .catch(function (err) {
-            statusMsg.className = "status err";
-            statusMsg.textContent = err && err.timeout
-              ? "This is taking longer than usual — please wait a minute and check the tree before sending again, in case it went through."
-              : (err && /Too many submissions/.test(err.message || "")) ? "We are getting a lot of replies right now — please wait a few minutes, then try again."
-              : "Something went wrong — please try again.";
-            submitBtn.disabled = false;
-          });
-      });
-    })();
-  </script>
+  <script src="js/net.js?v=73"></script>
+  <script src="js/tree-data.js?v=73"></script>
+  <script src="js/add-to-tree.js?v=73"></script>
 </body>
 </html>

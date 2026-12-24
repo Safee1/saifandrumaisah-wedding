@@ -4,7 +4,7 @@
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
   else { root.Addressee = factory(); }
 }(typeof self !== "undefined" ? self : this, function () {
-  var MAX = 40;
+  var MAX = 50;
   var CONTROL = new RegExp("[" + String.fromCharCode(0) + "-" + String.fromCharCode(31) + String.fromCharCode(127) + "]", "g");
   // Invisible characters that flip text direction or hide text (right-to-left
   // override, isolates, the byte-order mark) plus the C1 control block.

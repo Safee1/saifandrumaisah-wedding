@@ -39,7 +39,9 @@ else. The website's code is public on GitHub, but it contains no guest data.
   allergies, and an optional note.
 - Adding someone to the family tree: their name, who they connect to, relationship, side of the
   family, whether a child, and optionally your own name.
-- A blessing: your name, your message and, only if you choose, your email for a thank-you.
+- A blessing: your name, your message and, only if you choose, your email for a thank-you. Your
+  first name and message are shown on the wall. The full name you type is also sent to visitors'
+  browsers, although the page shows only a short form of it.
 - Technical logs: hosting providers keep standard logs including IP addresses.
 - Activity log: private log of admin and system events; can include guest names and headcounts.
 
@@ -48,9 +50,10 @@ Anyone can add a name, including relatives and children who haven't been asked. 
 for approval. People named can ask for removal or correction (see Your choices).
 
 ### Children
-On the public family tree, children appear only as "Little one". Family members who enter the
-shared family code can see children's real names. The code is stored only as a hashed value,
-never as plain text.
+Names on the family tree are shown to anyone who opens it, and that includes children's names.
+If someone is marked as a young child when they are added, their name shows as "Little one"
+instead, and only family who enter the shared family code can see it. In our database the code
+is stored only in scrambled form.
 
 ### Dietary and allergy details
 These can be health-related, so we keep them only if you tick the consent box when you RSVP
@@ -74,16 +77,25 @@ on the wall. Blessings are checked automatically: a database trigger sends flagg
 (suspicious) ones to pending, held for approval before they appear. The email on a blessing
 is stored but never shown publicly.
 
+### What your own device remembers
+Your browser remembers that you have seen the opening, and the name on your invitation link if it
+had one, so the opening does not play every time. While the tab is open it also remembers that you
+opened the family tree and, if you typed it, the family code, so you do not have to do it again.
+The code is forgotten when you close the tab. If you use the travel checklist, your ticks are kept
+on your device too. None of this is sent to us, except the family code when it is checked.
+
 ### Emails
 We may email you about the wedding and nothing else. If we send email it goes through Resend.
 Sent emails are logged (recipient, kind, delivery status), never the message content. The page
 does not claim emails are live.
 
 ### How long we keep it
-Nothing is deleted automatically. About three months after the wedding we will manually purge
-all RSVPs, blessings, email logs and the activity log (the wedding date isn't fixed, so timing may move).
-Family-tree entries are removed separately, on request. You can ask us to delete anything at
-any time.
+Nothing is deleted automatically. The wedding is planned for July 2027. About three months after
+it, we aim to delete all RSVPs, blessings, email logs and the activity log. If the date moves, this
+will move too. Family-tree entries are removed separately, on request. If you send a new RSVP, we
+use the latest one, but earlier replies stay in our records until we delete them all. Names we do
+not add to the tree also stay in our private records until you ask us to remove them. You can ask
+us to delete anything you've submitted at any time.
 
 ### Your choices
 Ask us to correct or remove anything you've submitted, including opting out of email, by

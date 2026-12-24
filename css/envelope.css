@@ -120,6 +120,8 @@
   border-radius: 3px;
   z-index: 3;
   box-shadow: inset 0 -1px 0 rgba(185,150,104,0.35);
+  /* without its own layer Chromium loses the V while the card rises */
+  will-change: transform;
 }
 /* soft fold shadows where the side flaps meet the pocket */
 .env-pocket::after {
@@ -162,12 +164,17 @@
   pointer-events: none;
 }
 .flap-liner {
+  /* WebKit shows it through the closed flap despite backface-visibility, so
+     it stays hidden until the flap has turned past 90 degrees */
+  visibility: hidden;
   transform: rotateX(180deg);
   background-color: var(--env-liner);
   background-image: var(--sprig-gold), linear-gradient(0deg, #f6e4de, var(--env-liner));
   background-size: 110px 110px, 100% 100%;
 }
 .opened .env-flap { animation: flapOpen 1.3s cubic-bezier(.55,.06,.35,1) 0.5s both; }
+.opened .flap-liner { animation: linerShow 0s linear 0.93s forwards; }
+@keyframes linerShow { to { visibility: visible; } }
 @keyframes flapOpen {
   0%   { transform: rotateX(0deg);    z-index: 4; }
   60%  { transform: rotateX(-150deg); z-index: 4; }
@@ -198,9 +205,11 @@
   opacity: 0;
   animation: fadeIn 1.2s ease 11.6s forwards;
 }
-/* longer names step down so they stay under the seal */
+/* longer names step down so they stay under the seal; js/opening.js then
+   takes a name that is still too wide down further */
 .env-to.long  { font-size: clamp(1.15rem, 5.2vw, 1.4rem); }
-.env-to.xlong { font-size: clamp(1rem, 4.4vw, 1.2rem); }
+/* the longest start smaller and use more of the paper's width */
+.env-to.xlong { font-size: clamp(1rem, 5.5vw, 1.35rem); max-width: 96%; padding: 0.05em 0.4em 0.1em; line-height: 1.05; }
 
 /* ---------- the wax seal ---------- */
 /* The button is only the hit-area and the hinge for the pulse; the wax
@@ -219,8 +228,11 @@
   z-index: 6;
   filter: drop-shadow(0 1px 1px rgba(40,6,12,0.45)) drop-shadow(0 4px 7px rgba(80,40,30,0.3)) drop-shadow(0 12px 20px rgba(80,55,30,0.18));
   -webkit-tap-highlight-color: transparent;
-  animation: sealPulse 2.2s ease-in-out 12.4s infinite;
+  /* out of the tab order until the envelope has flown into view */
+  visibility: hidden;
+  animation: sealShow 0s linear 9s forwards, sealPulse 2.2s ease-in-out 12.4s infinite;
 }
+@keyframes sealShow { to { visibility: visible; } }
 .seal:focus-visible { outline: 2px solid var(--seal); outline-offset: 6px; border-radius: 50%; }
 .wax {
   position: absolute; inset: 0;
@@ -240,7 +252,7 @@
   50%      { transform: translate(-50%,-50%) scale(1.05); }
 }
 /* tap: the pulse stops, the wax splits, the halves tumble off */
-.opened .seal { animation: sealSettle 0.9s ease both; pointer-events: none; }
+.opened .seal { visibility: visible; animation: sealSettle 0.9s ease both; pointer-events: none; }
 @keyframes sealSettle {
   0%   { transform: translate(-50%,-50%) scale(1.08); opacity: 1; }
   70%  { opacity: 1; }
@@ -269,5 +281,21 @@
   .mini-sub { font-size: 0.85rem; }
   .env-to { font-size: 2.2rem; }
   .env-to.long  { font-size: 1.8rem; }
-  .env-to.xlong { font-size: 1.5rem; }
+  .env-to.xlong { font-size: 1.6rem; }
+}
+
+/* a phone on its side: a smaller envelope and doves, set lower, so the doves
+   stay under the tap line and the paper does not run to the screen's edge.
+   .story outranks the rules in index.html. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .story .env-wrap { width: min(80vw, 320px, 68vh); }
+  .story .carrier { top: 14vh; }
+  .story .cdove { width: 50px; top: -25px; }
+  .story .cdove-l { left: -22px; }
+  .story .cdove-r { right: -22px; }
+  .story .seal { width: 56px; height: 56px; }
+  .story .mini-names { font-size: 1.4rem; }
+  .story .env-to { font-size: 1.25rem; }
+  .story .env-to.long { font-size: 1.05rem; }
+  .story .env-to.xlong { font-size: 0.95rem; max-width: 96%; }
 }

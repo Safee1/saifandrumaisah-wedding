@@ -44,7 +44,6 @@
 
   // B.3 — blessing thank-you, exact copy from the spec.
   function blessingThanksEmail(name, message) {
-    var fn = escapeHtml(firstName(name));
     var subject = "Your words found their way to us, " + firstName(name);
     var textLines = [
       "Dear " + firstName(name) + ",",
@@ -65,7 +64,7 @@
     ];
     var html =
       WRAPPER_OPEN +
-      nameHeading("Dear " + fn + ",") +
+      nameHeading("Dear " + firstName(name) + ",") +
       '<p style="line-height:1.7;margin:0 0 14px;">Your blessing arrived &mdash; and we read it together, slowly, twice.</p>' +
       '<blockquote style="margin:0 0 14px;padding:14px 18px;border-left:3px solid #b98e5a;background:#f7f1e6;font-style:italic;">&ldquo;' +
       escapeHtml(message) +
@@ -77,9 +76,41 @@
     return { subject: subject, html: html, text: textLines.join("\n") };
   }
 
+  // The RSVP answers as words; a guest never sees the stored code. Mirrors
+  // rsvpRowSummary in supabase/functions/notify/guards.mjs.
+  var LIKELIHOOD_WORDS = {
+    definitely: "definitely coming",
+    very_likely: "very likely",
+    hoping_to: "hoping to come"
+  };
+
+  function rsvpSummary(row) {
+    var name = String(row.name || "");
+    if (!row.attending) { return name + " can't make it"; }
+    var adults = Number(row.adults || 0);
+    var children = Number(row.children || 0);
+    var s = name + " RSVP'd (" + adults + " adult" + (adults === 1 ? "" : "s");
+    if (children > 0) { s += ", " + children + " child" + (children === 1 ? "" : "ren"); }
+    if (Object.prototype.hasOwnProperty.call(LIKELIHOOD_WORDS, row.likelihood)) { s += ", " + LIKELIHOOD_WORDS[row.likelihood]; }
+    return s + ")";
+  }
+
   // A.4 — RSVP confirmation.
-  function rsvpConfirmationEmail(name, summary) {
-    var fn = escapeHtml(firstName(name));
+  function rsvpConfirmationEmail(name, summary, declined) {
+    // a decline gets no travel reminder and no "still sealed" line
+    if (declined) {
+      var sorry = "Thank you for letting us know. You will be missed. If your plans change, you can reply again on our website.";
+      return {
+        subject: "We've got your reply, " + firstName(name),
+        text: ["Dear " + firstName(name) + ",", "", sorry, "", "With love,", "Saif & Rumaisah"].join("\n"),
+        html:
+          WRAPPER_OPEN +
+          nameHeading("Dear " + firstName(name) + ",") +
+          '<p style="line-height:1.7;margin:0 0 14px;">' + sorry + "</p>" +
+          '<p style="line-height:1.7;margin:0;">With love,<br><strong>Saif &amp; Rumaisah</strong></p>' +
+          WRAPPER_CLOSE
+      };
+    }
     var subject = "We've got your reply, " + firstName(name);
     var textLines = [
       "Dear " + firstName(name) + ",",
@@ -97,7 +128,7 @@
     ];
     var html =
       WRAPPER_OPEN +
-      nameHeading("Dear " + fn + ",") +
+      nameHeading("Dear " + firstName(name) + ",") +
       '<p style="line-height:1.7;margin:0 0 14px;">Thank you for letting us know &mdash; here&rsquo;s what we&rsquo;ve got down for you:</p>' +
       '<p style="line-height:1.7;margin:0 0 14px;padding:12px 16px;background:#f7f1e6;border-radius:8px;">' + escapeHtml(summary) + "</p>" +
       '<p style="line-height:1.7;margin:0 0 14px;">A gentle reminder: everyone books and pays for their own flights and rooms &mdash; the site has the details as they firm up.</p>' +
@@ -181,6 +212,7 @@
     escapeHtml: escapeHtml,
     firstName: firstName,
     blessingThanksEmail: blessingThanksEmail,
+    rsvpSummary: rsvpSummary,
     rsvpConfirmationEmail: rsvpConfirmationEmail,
     coupleAlertEmail: coupleAlertEmail,
     classifyTheme: classifyTheme,
