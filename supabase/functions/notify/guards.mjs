@@ -57,3 +57,11 @@ export function rsvpRowSummary(row) {
   if (Object.hasOwn(LIKELIHOOD_WORDS, row.likelihood)) s += `, ${LIKELIHOOD_WORDS[row.likelihood]}`;
   return s + ")";
 }
+
+// The activity log (written by a trigger) ends an RSVP line with the
+// stored code; the couple's alert says it in words instead.
+export function alertSummary(kind, summary) {
+  const s = String(summary || "");
+  if (kind !== "rsvp_submitted") return s;
+  return s.replace(/, (definitely|very_likely|hoping_to)\)$/, (_, code) => `, ${LIKELIHOOD_WORDS[code]})`);
+}

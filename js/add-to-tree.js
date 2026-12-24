@@ -13,6 +13,7 @@
   var submitBtn = document.getElementById("submitBtn");
   var retryBtn = document.getElementById("retryBtn");
   var statusMsg = document.getElementById("statusMsg");
+  var loadErr = document.getElementById("loadErr");
   var peopleById = {};
   var loading = false;
 
@@ -42,13 +43,15 @@
   function loadTree(retry) {
     if (loading) { return; }
     loading = true;
-    if (retry) { say("", ""); placeholder("Loading the tree…"); }
+    if (retry) { say("", ""); loadErr.hidden = true; placeholder("Loading the tree…"); }
 
     Promise.resolve().then(function () { return TreeData.fetchApprovedTree(); }).then(function (data) {
       // children all read "Little one", so they cannot be told apart in a list
       var people = data.people.filter(function (p) { return !p.is_kid; })
         .sort(function (a, b) { return a.name.localeCompare(b.name); });
-      var hadFocus = document.activeElement === retryBtn;
+      // WebKit does not focus a clicked button, so focus is on the page then;
+      // a guest who has moved on to another field is left where they are
+      var takeFocus = retry && (document.activeElement === retryBtn || document.activeElement === document.body);
       retryBtn.hidden = true;
       if (!people.length) {
         placeholder("No one on the tree yet — check back soon");
@@ -63,17 +66,26 @@
         linkTo.appendChild(opt);
       });
       submitBtn.disabled = false;
-      if (hadFocus) { linkTo.focus(); }
+      if (takeFocus) { linkTo.focus(); }
     }).catch(function () {
-      say("err", offline()
+      var message = offline()
         ? "You seem to be offline. Tap Try again when you're connected."
-        : "Couldn't load the tree right now — please try again shortly.");
+        : "Couldn't load the tree right now — please try again shortly.";
+      say("err", message);
       placeholder("Couldn't load the tree — refresh the page to try again");
       retryBtn.hidden = false;
+      // the status line is far below the button, so say it beside the button too
+      loadErr.textContent = message;
+      loadErr.hidden = false;
+      if (retry) { loadErr.scrollIntoView({ block: "nearest" }); }
     }).then(function () { loading = false; });
   }
   retryBtn.addEventListener("click", function () { loadTree(true); });
   loadTree(false);
+
+  // a young-child tick changed while a send is under way is for the next person
+  var kidChanged = false;
+  isKidBox.addEventListener("change", function () { kidChanged = true; });
 
   linkTo.addEventListener("change", function () {
     var p = peopleById[linkTo.value];
@@ -150,6 +162,7 @@
     var relType = relTypeSel.value;
     var sideValue = side.value;
     var isKid = isKidBox.checked;
+    kidChanged = false;
     var note = document.getElementById("note").value.trim();
     var anchorId = linkTo.value;
 
@@ -176,14 +189,15 @@
         say("ok", "Thank you — sent for approval.");
         // ready for the next relative: the sender, the person, how and the
         // side stay. A next name typed while this one was sending stays too.
-        if (nameInput.value === typed) {
-          nameInput.value = "";
-          isKidBox.checked = false;
-        }
-        loadedAt = null;
+        if (!kidChanged) { isKidBox.checked = false; }
+        if (nameInput.value === typed) { nameInput.value = ""; }
+        // the time gate restarts only for an empty box: a name already typed
+        // fires no new input event, so Send would stay refused
+        if (!nameInput.value.trim()) { loadedAt = null; }
         submitBtn.disabled = false;
-        // no scroll, so the thank-you stays on screen on a small phone
+        // no jump to the name box; then just enough scroll to show the thank-you
         nameInput.focus({ preventScroll: true });
+        statusMsg.scrollIntoView({ block: "nearest" });
       })
       .catch(function (err) {
         clearTimeout(slow);

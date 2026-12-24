@@ -320,3 +320,108 @@ test.describe("add-to-tree.html — clearer form, retry and several relatives", 
     await expect(page.locator("#name")).toHaveValue("Slow");
   });
 });
+
+test.describe("add-to-tree.html — typing ahead, messages in view and focus", () => {
+  const SEND = "POST /rest/v1/rpc/submit_to_tree";
+  const TREE = "POST /rest/v1/rpc/public_tree";
+  const json = (route, body) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+  const onePerson = { people: [{ id: "p-saif", name: "Saif", side: "saif", is_kid: false }], relationships: [] };
+
+  // the first send is held until release(), so the next name can be typed meanwhile
+  async function heldSend(page) {
+    const sent = [];
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await gotoReady(page, {
+      [SEND]: async (route) => {
+        sent.push(route.request().postDataJSON());
+        if (sent.length === 1) await held;
+        await json(route, null);
+      }
+    });
+    await choose(page);
+    return { sent, release };
+  }
+
+  test("a name typed while sending can be sent straight away, as an adult", async ({ page }) => {
+    const { sent, release } = await heldSend(page);
+    await page.locator("#name").fill("First");
+    await page.locator("#isKid").check();
+    await submitAfterGate(page, "#submitBtn");
+    await expect(page.locator("#statusMsg")).toHaveText("Sending…");
+    await page.locator("#name").fill("Three");
+    release();
+    await expect(page.locator("#statusMsg")).toHaveText("Thank you — sent for approval.");
+    await expect(page.locator("#name")).toHaveValue("Three");
+    await expect(page.locator("#isKid")).not.toBeChecked();
+    await page.locator("#submitBtn").click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1].person.name).toBe("Three");
+    expect(sent[1].person.is_kid).toBe(false);
+  });
+
+  test("a young-child tick made while sending is kept for the next person", async ({ page }) => {
+    const { release } = await heldSend(page);
+    await page.locator("#name").fill("Grown Up");
+    await submitAfterGate(page, "#submitBtn");
+    await expect(page.locator("#statusMsg")).toHaveText("Sending…");
+    await page.locator("#isKid").check();
+    release();
+    await expect(page.locator("#statusMsg")).toHaveText("Thank you — sent for approval.");
+    await expect(page.locator("#isKid")).toBeChecked();
+  });
+
+  test("the thank-you is on screen on a laptop when Send sat at the bottom edge", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoReady(page, { [SEND]: (route) => json(route, null) });
+    await choose(page);
+    await page.locator("#name").fill("Someone");
+    await page.waitForTimeout(2100);
+    await page.locator("#submitBtn").evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - window.innerHeight));
+    await page.locator("#submitBtn").click();
+    await expect(page.locator("#statusMsg")).toHaveText("Thank you — sent for approval.");
+    await expect(page.locator("#statusMsg")).toBeInViewport({ ratio: 1 });
+  });
+
+  test("a failed Try again says why beside the button, on screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    let calls = 0;
+    await mockSupabase(page, { [TREE]: (route) => { calls++; route.fulfill({ status: 500, body: "err" }); } });
+    await page.goto("/add-to-tree.html");
+    await expect(page.locator("#loadErr")).toBeVisible();
+    await page.locator("#retryBtn").click();
+    await expect.poll(() => calls).toBe(2);
+    await expect(page.locator("#loadErr")).toHaveText("Couldn't load the tree right now — please try again shortly.");
+    await expect(page.locator("#loadErr")).toBeInViewport({ ratio: 1 });
+  });
+
+  test("after a successful Try again the list has focus and the message goes", async ({ page }) => {
+    let fail = true;
+    await mockSupabase(page, { [TREE]: (route) => fail ? route.fulfill({ status: 500, body: "err" }) : json(route, onePerson) });
+    await page.goto("/add-to-tree.html");
+    await expect(page.locator("#retryBtn")).toBeVisible();
+    fail = false;
+    await page.locator("#retryBtn").click();
+    await expect(page.locator("#linkTo")).toBeFocused();
+    await expect(page.locator("#loadErr")).toBeHidden();
+  });
+
+  test("a slow Try again does not pull focus out of another field", async ({ page }) => {
+    let fail = true;
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await mockSupabase(page, { [TREE]: async (route) => {
+      if (fail) return route.fulfill({ status: 500, body: "err" });
+      await held;
+      return json(route, onePerson);
+    } });
+    await page.goto("/add-to-tree.html");
+    await expect(page.locator("#retryBtn")).toBeVisible();
+    fail = false;
+    await page.locator("#retryBtn").click();
+    await page.locator("#name").focus();
+    release();
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+    await expect(page.locator("#name")).toBeFocused();
+  });
+});

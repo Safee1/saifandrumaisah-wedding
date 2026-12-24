@@ -26,7 +26,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { ALERTS, canQuoteBlessing, isTestBroadcast, rsvpRowSummary, safeFirstName, validRecipient } from "./guards.mjs";
+import { ALERTS, alertSummary, canQuoteBlessing, isTestBroadcast, rsvpRowSummary, safeFirstName, validRecipient } from "./guards.mjs";
 
 const SITE = "https://saifandrumaisah.com";
 const FROM = "Saif & Rumaisah <hello@send.saifandrumaisah.com>";
@@ -417,7 +417,7 @@ Deno.serve(async (req: Request) => {
     if (!activity) {
       return ok({ ok: true, sent: false, reason: "no matching activity_log row in the last 10 minutes" });
     }
-    const summary = String(activity.summary || "").slice(0, 300);
+    const summary = alertSummary(kind, activity.summary).slice(0, 300);
     if (!summary) return ok({ ok: true, sent: false, reason: "empty activity summary" });
 
     const label = EVENT_LABELS[kind] || kind;

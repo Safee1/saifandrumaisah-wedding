@@ -64,7 +64,8 @@ events (delivered/bounced/complained) and updates the matching `email_log`
 row by `provider_id`. Dormant until `RESEND_WEBHOOK_SECRET` is set. **The version deployed live is OLDER than the repo version: redeploy it from `main` before setting the secret.**
 
 **Deploy needed (December 2026):** the repo's `notify` (both `index.ts` and
-`guards.mjs`) now writes RSVP answers in words and sends a shorter email to a
+`guards.mjs`) now writes RSVP answers in words (in the guest's confirmation and
+in the couple's own alert) and sends a shorter email to a
 guest who cannot come. The live function keeps the old wording until Saif
 deploys it from `main`.
 
