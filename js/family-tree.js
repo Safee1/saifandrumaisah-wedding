@@ -348,13 +348,8 @@
         clearTimeout(resizeTimer);
         clearTimeout(settleTimer);
         resizeTimer = setTimeout(function () { redraw(container); }, 120);
-        // a turned tablet can still be settling: draw once more and drop any
-        // sideways scroll the old, wider layout left inside a card
-        settleTimer = setTimeout(function () {
-          redraw(container);
-          var boxes = container.querySelectorAll(".fold, .fold-card, .chart-scroll, .chart");
-          for (var i = 0; i < boxes.length; i++) { boxes[i].scrollLeft = 0; }
-        }, 450);
+        // a turned tablet can still be settling: draw once more
+        settleTimer = setTimeout(function () { redraw(container); }, 450);
       });
     }
 

@@ -96,22 +96,79 @@
     for (var i = 0; i < folds.length; i++) {
       var wrap = folds[i];
       if (wrap.hidden || !wrap.foldEscapes || !wrap.foldEscapes()) { continue; }
+      if (wrap.foldInPage()) {
+        if (wrap.contains(active) || wrap.foldOwner === active) { held = wrap; }
+        // off the screen, or someone is typing: shutting it would move the page
+        else if (typing || !intersectsView(wrap)) { continue; }
+        else if (!seen) { seen = wrap; }
+      }
       closing.push(wrap);
-      if (!wrap.foldInPage()) { continue; }
-      if (wrap.contains(active) || wrap.foldOwner === active) { held = wrap; }
-      else if (!typing && !seen && intersectsView(wrap)) { seen = wrap; }
     }
     closing.forEach(function (w) { w.foldShut(); });
     if (held || seen) { landOn((held || seen).foldOwner); }
   }
   var escapeWired = false;
 
-  // every open card settles where it should; twice, as one can move another
-  function placeAll(scope) {
-    var folds = scope.querySelectorAll(".fold");
-    for (var pass = 0; pass < 2; pass++) {
-      for (var i = 0; i < folds.length; i++) { if (folds[i].foldPlace) { folds[i].foldPlace(); } }
+  // Where an open card sits: floating just beneath its owner, or in the page.
+  // A card too tall for its own side of the tree would cover whatever follows,
+  // and a floating card must never sit on another open family
+  function canFloat(wrap) { return !!wrap.foldOwner && !fullMode && !wrap.getAttribute("data-keep-open"); }
+  function isSunk(wrap) { return wrap.getAttribute("data-inflow") === "1"; }
+  function sink(wrap) { wrap.setAttribute("data-inflow", "1"); wrap.style.top = ""; }
+  function floatUp(side, wrap) {
+    var nb = offsetWithin(wrap.foldOwner, side);
+    wrap.removeAttribute("data-inflow");
+    wrap.style.top = (nb.y + nb.h + 4) + "px";
+  }
+  function boxIn(el, side) {
+    var o = offsetWithin(el, side);
+    return { left: o.x, right: o.x + o.w, top: o.y, bottom: o.y + o.h };
+  }
+  // does every floating card on this side fit, clear of the other open families?
+  function allClear(side) {
+    var open = side.querySelectorAll(".fold:not([hidden])");
+    for (var i = 0; i < open.length; i++) {
+      var a = open[i];
+      if (!canFloat(a) || isSunk(a)) { continue; }
+      if (a.offsetTop + a.offsetHeight > side.offsetHeight + 1) { return false; }
+      var mine = boxIn(a.firstChild, side);
+      for (var j = 0; j < open.length; j++) {
+        var b = open[j];
+        if (b !== a && (overlap(mine, boxIn(b.firstChild, side)) ||
+            (b.foldOwner && overlap(mine, boxIn(b.foldOwner, side))))) { return false; }
+      }
     }
+    return true;
+  }
+  // place every open card on a side; `opened` has just been asked for. All that
+  // may float start in the page, then lift one at a time, each only if the whole
+  // side is still clear. One already in the page stays there until it is shut or
+  // the window changes width, so nothing jumps up from under a finger
+  function settle(side, opened) {
+    if (!side || !side.offsetHeight) { return; }
+    var open = side.querySelectorAll(".fold:not([hidden])");
+    var resized = side.foldWidth !== window.innerWidth;
+    side.foldWidth = window.innerWidth;
+    var floating = [], asked = [], sunk = [], i;
+    for (i = 0; i < open.length; i++) {
+      var w = open[i];
+      if (!canFloat(w)) {
+        if (w.foldOwner) { w.removeAttribute("data-inflow"); w.style.top = ""; }
+      } else if (w === opened) { asked.push(w); }
+      else if (!isSunk(w)) { floating.push(w); }
+      else if (resized) { sunk.push(w); }
+    }
+    var trying = floating.concat(asked, sunk);
+    trying.forEach(sink);
+    trying.forEach(function (w) {
+      floatUp(side, w);
+      if (!allClear(side)) { sink(w); }
+    });
+    for (i = 0; i < open.length; i++) { if (open[i].foldCaret) { open[i].foldCaret(); } }
+  }
+  function placeAll(scope) {
+    var sides = scope.querySelectorAll(".side");
+    for (var i = 0; i < sides.length; i++) { settle(sides[i]); }
   }
 
   // whose cards are open, and whose box or card holds the focus
@@ -178,46 +235,7 @@
     closeBtn.addEventListener("click", function () { setOpen(false); landOn(node); });
     card.appendChild(closeBtn);
 
-    // the popover hangs just beneath its owner, wherever they sit. A family
-    // too tall to float inside its own side of the tree would cover whatever
-    // follows (the other side, the buttons, the blessings), so it takes its
-    // place in the page instead, pushing the rest down
-    function isInFlow() { return wrap.getAttribute("data-inflow") === "1"; }
-    function placeFold() {
-      if (fullMode || keepOpen) { wrap.removeAttribute("data-inflow"); wrap.style.top = ""; return; }
-      var side = wrap.parentNode;
-      if (!side || !wrap.offsetHeight) { return; }
-      var nb = offsetWithin(node, side);
-      var top = nb.y + nb.h + 4;
-      // measured without leaving the flow and back, which could jolt the scroll
-      var margins = parseFloat(window.getComputedStyle(wrap).marginTop) || 0;
-      var sideHeight = side.offsetHeight - (isInFlow() ? wrap.offsetHeight + margins : 0);
-      if (top + wrap.offsetHeight + margins > sideHeight + 1 || wouldCover(side, top + margins)) {
-        wrap.setAttribute("data-inflow", "1");
-        wrap.style.top = "";
-      } else {
-        wrap.removeAttribute("data-inflow");
-        wrap.style.top = top + "px";
-      }
-    }
-    // would this card, floating at `top`, sit on another open family's
-    // owner or card? Measured without moving it out of the flow
-    function wouldCover(side, top) {
-      var others = side.querySelectorAll(".fold"), blocked = [];
-      for (var i = 0; i < others.length; i++) {
-        var o = others[i];
-        if (o === wrap || o.hidden || o.getAttribute("data-pinned") !== "1") { continue; }
-        blocked.push(o.foldOwner.getBoundingClientRect(), o.firstChild.getBoundingClientRect());
-      }
-      if (!blocked.length) { return false; }
-      card.style.width = "fit-content";
-      var w = card.offsetWidth, h = card.offsetHeight;
-      card.style.width = "";
-      var s = side.getBoundingClientRect();
-      var left = s.left + (s.width - w) / 2;
-      var mine = { left: left, right: left + w, top: s.top + top, bottom: s.top + top + h };
-      return blocked.some(function (r) { return overlap(mine, r); });
-    }
+    function isInFlow() { return isSunk(wrap); }
     // an in-page card opens below the whole chart, often off the screen:
     // if so, bring its start up so the tap visibly did something
     function showInFlow() {
@@ -258,29 +276,31 @@
       var changed = wrap.hidden === open;
       wrap.hidden = !open;
       node.setAttribute("aria-expanded", open ? "true" : "false");
+      var side = wrap.parentNode;
       if (!open) {
         wrap.removeAttribute("data-pinned");
-        replaceOthers();
+        settle(side);
         if (changed) { announce(false); }
         return;
       }
       if (pinned) { wrap.setAttribute("data-pinned", "1"); } else { wrap.removeAttribute("data-pinned"); }
-      placeFold();
-      replaceOthers();
+      if (!pinned && canFloat(wrap)) {
+        // a hover peek floats or does not happen: nothing else moves, nothing is said
+        floatUp(side, wrap);
+        if (!allClear(side)) {
+          wrap.hidden = true;
+          node.setAttribute("aria-expanded", "false");
+          return;
+        }
+      } else {
+        settle(side, changed ? wrap : null);
+      }
       if (changed) { announce(true); }
       afterPaint(function () {
         if (!wrap.getAttribute("data-bloomed")) { wrap.setAttribute("data-bloomed", "1"); bloom(); }
         FamilyLines.drawAll(wrap);
         placeCaret();
       });
-    }
-    // opening or closing one card changes how much room its neighbours have
-    function replaceOthers() {
-      var side = wrap.parentNode;
-      var others = side ? side.querySelectorAll(".fold") : [];
-      for (var i = 0; i < others.length; i++) {
-        if (others[i] !== wrap && others[i].foldPlace) { others[i].foldPlace(); }
-      }
     }
     function isPinned() { return wrap.getAttribute("data-pinned") === "1"; }
     function scheduleClose() {
@@ -314,9 +334,7 @@
     node.addEventListener(enterEv, mouseOnly(function () {
       cancelClose();
       if (!wrap.hidden || node.foldQuietUntil > Date.now()) { return; }
-      setOpen(true, false);
-      // hover only peeks at a floating card: it must not shove the page about
-      if (isInFlow()) { setOpen(false); }
+      setOpen(true, false);   // only ever a floating card: it never shoves the page about
     }));
     node.addEventListener(leaveEv, mouseOnly(scheduleClose));
     wrap.addEventListener(enterEv, mouseOnly(cancelClose));
@@ -340,7 +358,7 @@
     wrap.foldClose = function () { if (keepOpen) { setOpen(true, true); } else { setOpen(false); } };
     wrap.foldTouched = false;
     if (keepOpen) { afterPaint(function () { if (!wrap.foldTouched) { setOpen(true, true); } }); }
-    wrap.foldPlace = function () { if (!wrap.hidden) { placeFold(); placeCaret(); } };
+    wrap.foldCaret = placeCaret;
   }
 
   function setFullMode(on) { fullMode = !!on; }
