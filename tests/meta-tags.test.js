@@ -122,3 +122,10 @@ test("every public page asks search engines not to list it", () => {
     assert.match(head, /<meta name="robots" content="noindex">/, page + " is missing noindex");
   }
 });
+
+test("the home page's three share descriptions say the same thing", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const want = "Saif &amp; Rumaisah are getting married in Egypt, July 2027. Please tell us if you hope to come.";
+  const found = [...html.matchAll(/<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)">/g)].map((x) => x[1]);
+  assert.deepStrictEqual(found, [want, want, want]);
+});

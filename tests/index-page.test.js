@@ -82,3 +82,10 @@ test("the intro: remembered in localStorage, replayable, and not hidden from scr
   assert.match(html, /<button type="button" class="cap cap4" id="openCaption">/);
   assert.match(html, /Tap the wax seal to open/);
 });
+
+test("teaser line, and no animation repaints the venue bar", () => {
+  assert.match(html, /id="revealTeaser">Please tell us if you hope to come\. We will share the exact day and venue as soon as we can\.<\/p>/);
+  const shimmer = html.match(/@keyframes shimmer \{([^\n]*)\}/)[1];
+  assert.match(shimmer, /transform: translateX/);
+  assert.doesNotMatch(shimmer, /background/);
+});
