@@ -53,7 +53,7 @@
 </style>
 </head>
 <body>
-  <div class="wrap">
+  <main class="wrap">
     <p class="eyebrow">Saif &amp; Rumaisah</p>
     <h1>Privacy — what we do with your information</h1>
     <div class="card">
@@ -66,7 +66,7 @@
       <ul>
         <li>RSVP: your name, an email or phone number, whether you can come, how many adults and children are coming, the children's ages if you give them (we do not ask for children's names), any dietary requirements or allergies you tell us about, and an optional note for us.</li>
         <li>Adding someone to the family tree: their name, who they connect to, how they are related, which side of the family, whether they are a child, and, if you want to, your own name so we know who to thank.</li>
-        <li>A blessing on the wall, if you choose to leave one: your name, your message and, only if you choose to give it, your email address so we can send you a short thank-you.</li>
+        <li>A blessing on the wall, if you choose to leave one: your name, your message and, only if you choose to give it, your email address so we can send you a short thank-you. Your first name and message are shown on the wall. The full name you type is also sent to visitors' browsers, although the page shows only a short form of it.</li>
         <li>Technical logs: our hosting providers keep standard logs of visits, which include IP addresses. We don't use these ourselves.</li>
         <li>An activity log: we keep a private log of admin and system events (for example approving a tree entry or a blessing, or a new RSVP). It can include guest names and headcounts. Only we can see it.</li>
       </ul>
@@ -75,7 +75,7 @@
       <p>Anyone using the site can add a name to the family tree, including relatives and children who haven't been asked. Every entry waits for our approval before it appears, and we check it before approving. If you've been added and want your entry (or your child's) removed or changed, tell us and we will do it. See &ldquo;Your choices&rdquo; for how to ask. Please only add people you know and who would be happy to be included.</p>
 
       <h2>Children</h2>
-      <p>On the public family tree, children appear only as &ldquo;Little one&rdquo;. Family members who enter the shared family code can see children's real names. That code is stored only as a scrambled (hashed) value, never as plain text.</p>
+      <p>On the public family tree, children appear only as &ldquo;Little one&rdquo;. Family members who enter the shared family code can see children's real names. In our database the code is stored only in scrambled form.</p>
 
       <h2>Dietary and allergy details</h2>
       <p>These can be health-related, so we keep them only if you tick the consent box when you RSVP. You can withdraw that consent at any time and we will delete them.</p>
@@ -89,16 +89,19 @@
       <h2>Where it's stored</h2>
       <p>In Supabase, a database provider, behind access controls only we can unlock. RSVP details and pending tree submissions aren't shown publicly &mdash; only approved names appear on the public family tree, and only approved blessings appear on the blessings wall. Suspicious blessings are held for approval before they appear. The email address on a blessing is stored but never shown publicly anywhere on the site.</p>
 
+      <h2>What your own device remembers</h2>
+      <p>Your browser remembers that you have seen the opening, and the name on your invitation link if it had one, so the opening does not play every time. While the tab is open it also remembers that you opened the family tree and, if you typed it, the family code, so you do not have to do it again. The code is forgotten when you close the tab. If you use the travel checklist, your ticks are kept on your device too. None of this is sent to us, except the family code when it is checked.</p>
+
       <h2>Emails</h2>
       <p>We may email you about the wedding and nothing else &mdash; no newsletters, no marketing. If we send email, it goes through Resend, an email delivery provider, on our behalf. Emails we send are logged (who it went to, what kind, whether it was delivered) so we can check things are working; we never log the content of your message.</p>
 
       <h2>How long we keep it</h2>
-      <p>Nothing is deleted automatically. About three months after the wedding we aim to delete all RSVPs, blessings, email logs and the activity log. (The wedding date isn't fixed yet, so that timing may move.) Family-tree entries are removed separately, on request. You can ask us to delete anything you've submitted at any time.</p>
+      <p>Nothing is deleted automatically. The wedding is planned for July 2027. About three months after it, we aim to delete all RSVPs, blessings, email logs and the activity log. If the date moves, this will move too. Family-tree entries are removed separately, on request. If you send a new RSVP, we use the latest one, but earlier replies stay in our records until we delete them all. Names we do not add to the tree also stay in our private records until you ask us to remove them. You can ask us to delete anything you've submitted at any time.</p>
 
       <h2>Your choices</h2>
       <p>You can ask us to correct or remove anything you've submitted at any time &mdash; including opting out of any email &mdash; just message Saif or Rumaisah directly, however you'd normally reach us. We will answer requests to see, correct or delete your information within one month. If you're unhappy with how we've handled your information, you can complain to the Information Commissioner's Office (ico.org.uk).</p>
     </div>
     <a class="back" href="index.html">&larr; back to the invitation</a>
-  </div>
+  </main>
 </body>
 </html>
