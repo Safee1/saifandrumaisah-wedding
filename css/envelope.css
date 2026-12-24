@@ -205,9 +205,10 @@
   opacity: 0;
   animation: fadeIn 1.2s ease 11.6s forwards;
 }
-/* longer names step down so they stay under the seal */
+/* longer names step down so they stay under the seal; js/opening.js then
+   takes a name that is still too wide down further */
 .env-to.long  { font-size: clamp(1.15rem, 5.2vw, 1.4rem); }
-/* the longest get the most size that still fits two lines under the seal */
+/* the longest start smaller and use more of the paper's width */
 .env-to.xlong { font-size: clamp(1rem, 5.5vw, 1.35rem); max-width: 96%; padding: 0.05em 0.4em 0.1em; line-height: 1.05; }
 
 /* ---------- the wax seal ---------- */

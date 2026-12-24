@@ -150,7 +150,7 @@ test("a name plays the opening once; a new name plays it again", async ({ page }
 });
 
 const LONG = "Uncle Muhammad Abdullah & Aunty Khadijah Rahman";
-const SIZES = [[320, 568], [390, 844], [1280, 800], [664, 340], [740, 360], [844, 390]];
+const SIZES = [[320, 568], [390, 844], [1280, 800], [568, 320], [664, 340], [740, 360], [844, 390]];
 
 const boxes = (page, selectors) => page.evaluate((list) => list.map((s) => {
   const r = document.querySelector(s).getBoundingClientRect();
@@ -178,6 +178,53 @@ for (const [width, height] of SIZES) {
   });
 }
 
+// wide capitals and many m's: the names that used to take a third line
+const WIDE = [
+  "Dr Muhammad Usman Mahmood and Mrs Hamna Mahmood",
+  "Mohammed Muhammad Mahmood and Maryam Mahmood Ahmed"
+];
+// how many lines the name takes, and how far its box starts below the wax
+// (layout offsets: the seal is centred on offsetTop and pulses to 105%)
+const nameFit = (page) => page.evaluate(() => {
+  const e = document.getElementById("envTo"), s = document.getElementById("seal"), c = getComputedStyle(e);
+  return {
+    lines: Math.round((e.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / parseFloat(c.lineHeight)),
+    clear: e.offsetTop - (s.offsetTop + s.offsetHeight * 0.525),
+    size: parseFloat(c.fontSize)
+  };
+});
+async function fits(page, label) {
+  const { lines, clear } = await nameFit(page);
+  expect(lines, label).toBeLessThanOrEqual(2);
+  expect(clear, label).toBeGreaterThanOrEqual(0);
+}
+
+const NAMES = ["Uncle Mohammed & family", "Rumaisah Mahmood Ahmed", ...WIDE];
+for (const [width, height] of [[375, 548], [375, 667], [390, 844], [568, 320], [768, 1024]]) {
+  test(`wide and mid-length names sit below the seal at ${width}x${height}`, async ({ page }) => {
+    test.slow(); // four page loads
+    await page.setViewportSize({ width, height });
+    await mockTreeFetch(page);
+    for (const name of NAMES) {
+      await page.goto("/index.html?to=" + encodeURIComponent(name));
+      await page.evaluate(() => document.fonts.ready);
+      await fits(page, name);
+    }
+  });
+}
+
+test("the name is fitted again when the phone is turned, both ways", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open(page, "/index.html?to=" + encodeURIComponent(WIDE[1]));
+  const wide = (await nameFit(page)).size;
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(async () => (await nameFit(page)).lines).toBeLessThanOrEqual(2);
+  await fits(page, "upright");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(async () => (await nameFit(page)).size).toBe(wide);
+  await fits(page, "sideways again");
+});
+
 test("real 45 to 50 character names stay in two lines on the paper, below the seal, at 320", async ({ page }) => {
   test.slow(); // four page loads
   await page.setViewportSize({ width: 320, height: 568 });
@@ -186,7 +233,8 @@ test("real 45 to 50 character names stay in two lines on the paper, below the se
     "Auntie Nasreen and Uncle Mohammed and family!".slice(0, 44) + " too",
     LONG,
     "Grandma Mumtaz Begum and Grandad Mushtaq Ahmed",
-    "Auntie Shabnam, Uncle Waqar and all the family"
+    "Auntie Shabnam, Uncle Waqar and all the family",
+    ...WIDE
   ]) {
     expect(name.length).toBeGreaterThanOrEqual(45);
     expect(name.length).toBeLessThanOrEqual(50);
