@@ -226,5 +226,34 @@
     for (var i = 0; i < charts.length; i++) { draw(charts[i]); }
   }
 
-  return { draw: draw, drawAll: drawAll, routeRows: routeRows, nearestGap: nearestGap };
+  // The couple's two branches: each leg ends over the middle of its side,
+  // just above the side's heading. Stacked sides (phones) get one short
+  // stem down the middle instead. Measured from the laid-out page.
+  function drawFlow(scope) {
+    var svg = scope.querySelector("svg.flow-link");
+    var cols = scope.querySelectorAll(".side");
+    if (!svg || !cols.length || !cols[0].offsetWidth) { return; }
+    var stacked = cols.length < 2 ||
+      cols[1].getBoundingClientRect().top >= cols[0].getBoundingClientRect().bottom - 1;
+    svg.classList.toggle("is-stem", stacked);
+    // a stem is squat: its box no longer keeps the drawing's proportions
+    var frame = svg.getBoundingClientRect();
+    var sx = frame.width / 120, sy = frame.height / 56;
+    if (!sx || !sy) { return; }
+    var legs = [svg.querySelector(".leg-saif"), svg.querySelector(".leg-rumaisah")];
+    legs.forEach(function (leg, i) {
+      var col = scope.querySelector(i ? ".side-rumaisah" : ".side-saif");
+      if (stacked) { col = i ? null : cols[0]; }
+      leg.style.display = col ? "" : "none";
+      if (!col) { return; }
+      var r = col.getBoundingClientRect();
+      var heading = col.querySelector(".side-label");
+      // offsetTop, not the heading's rect: it may still be growing in
+      var x = stacked ? 60 : (r.left + r.width / 2 - frame.left) / sx;
+      var y = (r.top + (heading ? heading.offsetTop : 0) - 8 - frame.top) / sy;
+      leg.setAttribute("d", stacked ? "M60 2 L60 " + y : "M60 2 L60 22 L" + x + " 22 L" + x + " " + y);
+    });
+  }
+
+  return { drawFlow: drawFlow, draw: draw, drawAll: drawAll, routeRows: routeRows, nearestGap: nearestGap };
 });

@@ -66,8 +66,86 @@
   // families that stay unfolded from the start — a tap on the owner
   // still folds them away, but tapping elsewhere or Escape won't
   var KEEP_OPEN = ["arisha", "tayyibah"];
+  // fired on a card (it bubbles) whenever it opens or closes
+  var TOGGLE_EVENT = "familytree:toggle";
 
+  function intersectsView(el) {
+    var r = el.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  }
+  function overlap(a, b) {
+    return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+  }
+
+  // after an in-page card shuts: its owner's box back on screen and focused,
+  // with no animated travel (Safari otherwise leaves the page far down)
+  function landOn(node) {
+    node.foldQuietUntil = Date.now() + 500;   // not a hover: don't peek it open again
+    try { node.focus({ preventScroll: true }); } catch (e) { node.focus(); }
+    var r = node.getBoundingClientRect();
+    if (r.top >= 8 && r.bottom <= window.innerHeight - 8) { return; }
+    window.scrollBy({ top: r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
+  }
+
+  // one Escape for every open card; lands on the in-page one being looked at
+  function onEscape(e) {
+    if (fullMode || e.key !== "Escape") { return; }
+    var active = document.activeElement;
+    var typing = !!active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+    var folds = document.querySelectorAll(".fold"), closing = [], held = null, seen = null;
+    for (var i = 0; i < folds.length; i++) {
+      var wrap = folds[i];
+      if (wrap.hidden || !wrap.foldEscapes || !wrap.foldEscapes()) { continue; }
+      closing.push(wrap);
+      if (!wrap.foldInPage()) { continue; }
+      if (wrap.contains(active) || wrap.foldOwner === active) { held = wrap; }
+      else if (!typing && !seen && intersectsView(wrap)) { seen = wrap; }
+    }
+    closing.forEach(function (w) { w.foldShut(); });
+    if (held || seen) { landOn((held || seen).foldOwner); }
+  }
+  var escapeWired = false;
+
+  // every open card settles where it should; twice, as one can move another
+  function placeAll(scope) {
+    var folds = scope.querySelectorAll(".fold");
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < folds.length; i++) { if (folds[i].foldPlace) { folds[i].foldPlace(); } }
+    }
+  }
+
+  // whose cards are open, and whose box or card holds the focus
+  function getOpenState(container) {
+    var folds = container.querySelectorAll(".fold"), state = { open: [], focus: null };
+    var active = document.activeElement;
+    for (var i = 0; i < folds.length; i++) {
+      var wrap = folds[i];
+      if (!wrap.foldOwner) { continue; }
+      var id = wrap.foldOwner.getAttribute("data-person-id");
+      if (!wrap.hidden && wrap.getAttribute("data-pinned") === "1") { state.open.push(id); }
+      if (active && (wrap.foldOwner === active || wrap.contains(active))) { state.focus = id; }
+    }
+    return state;
+  }
+
+  // put back what getOpenState read, on a freshly drawn tree
+  function restoreOpenState(container, state) {
+    if (!state) { return; }
+    var folds = container.querySelectorAll(".fold"), focusNode = null;
+    for (var i = 0; i < folds.length; i++) {
+      var wrap = folds[i];
+      if (!wrap.foldOwner) { continue; }
+      var id = wrap.foldOwner.getAttribute("data-person-id");
+      wrap.foldSet(fullMode || state.open.indexOf(id) !== -1);
+      if (state.focus === id) { focusNode = wrap.foldOwner; }
+    }
+    placeAll(container);
+    if (focusNode) { try { focusNode.focus({ preventScroll: true }); } catch (e) { focusNode.focus(); } }
+  }
+
+  // label: { what: "own family", title: "Arisha's own family" }
   function attachFoldToggle(node, wrap, label) {
+    if (!escapeWired) { escapeWired = true; document.addEventListener("keydown", onEscape); }
     foldSeq++;
     wrap.id = wrap.id || ("fold-" + foldSeq);
     node.classList.add("has-fold");
@@ -75,8 +153,7 @@
     node.setAttribute("tabindex", "0");
     node.setAttribute("aria-expanded", "false");
     node.setAttribute("aria-controls", wrap.id);
-    node.setAttribute("aria-label", label);
-    node.setAttribute("title", label);
+    node.setAttribute("title", label.title);
     var name = node.querySelector(".node-name");
     // .node-name can carry a trailing relation-tag <span> (e.g. "sibling")
     // appended as a sibling DOM node — only the leading text node is the
@@ -84,6 +161,10 @@
     // (which would wrongly concatenate the tag's text, e.g. "Arishasibling").
     var ownName = name && name.firstChild && name.firstChild.nodeType === 3 ? name.firstChild.nodeValue : (name ? name.textContent : "");
     var keepOpen = !!name && KEEP_OPEN.indexOf(ownName.trim().toLowerCase()) !== -1;
+    // the spoken name starts with the words on the box, so voice control can say them
+    var tag = name && name.querySelector(".tag");
+    node.setAttribute("aria-label", [ownName.trim(), tag ? tag.textContent : "", label.what]
+      .filter(Boolean).join(", "));
     if (keepOpen) { wrap.setAttribute("data-keep-open", "1"); }
     if (name) { name.appendChild(svgUse("plus-mark", "0 0 24 24", "#plus-shape", 13)); }
 
@@ -91,6 +172,11 @@
     var caret = makeEl("span", "fold-caret");
     caret.setAttribute("aria-hidden", "true");
     card.appendChild(caret);
+    // shown by CSS only on a card that sits in the page
+    var closeBtn = makeEl("button", "fold-close", "Close this family");
+    closeBtn.type = "button";
+    closeBtn.addEventListener("click", function () { setOpen(false); landOn(node); });
+    card.appendChild(closeBtn);
 
     // the popover hangs just beneath its owner, wherever they sit. A family
     // too tall to float inside its own side of the tree would cover whatever
@@ -106,13 +192,31 @@
       // measured without leaving the flow and back, which could jolt the scroll
       var margins = parseFloat(window.getComputedStyle(wrap).marginTop) || 0;
       var sideHeight = side.offsetHeight - (isInFlow() ? wrap.offsetHeight + margins : 0);
-      if (top + wrap.offsetHeight + margins > sideHeight + 1) {
+      if (top + wrap.offsetHeight + margins > sideHeight + 1 || wouldCover(side, top + margins)) {
         wrap.setAttribute("data-inflow", "1");
         wrap.style.top = "";
       } else {
         wrap.removeAttribute("data-inflow");
         wrap.style.top = top + "px";
       }
+    }
+    // would this card, floating at `top`, sit on another open family's
+    // owner or card? Measured without moving it out of the flow
+    function wouldCover(side, top) {
+      var others = side.querySelectorAll(".fold"), blocked = [];
+      for (var i = 0; i < others.length; i++) {
+        var o = others[i];
+        if (o === wrap || o.hidden || o.getAttribute("data-pinned") !== "1") { continue; }
+        blocked.push(o.foldOwner.getBoundingClientRect(), o.firstChild.getBoundingClientRect());
+      }
+      if (!blocked.length) { return false; }
+      card.style.width = "fit-content";
+      var w = card.offsetWidth, h = card.offsetHeight;
+      card.style.width = "";
+      var s = side.getBoundingClientRect();
+      var left = s.left + (s.width - w) / 2;
+      var mine = { left: left, right: left + w, top: s.top + top, bottom: s.top + top + h };
+      return blocked.some(function (r) { return overlap(mine, r); });
     }
     // an in-page card opens below the whole chart, often off the screen:
     // if so, bring its start up so the tap visibly did something
@@ -143,14 +247,27 @@
     function cancelClose() {
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
     }
+    function announce(open) {
+      wrap.dispatchEvent(new CustomEvent(TOGGLE_EVENT, {
+        bubbles: true, detail: { id: node.getAttribute("data-person-id"), open: open }
+      }));
+    }
     function setOpen(open, pinned) {
       cancelClose();
+      wrap.foldTouched = true;
+      var changed = wrap.hidden === open;
       wrap.hidden = !open;
       node.setAttribute("aria-expanded", open ? "true" : "false");
-      if (!open) { wrap.removeAttribute("data-pinned"); replaceOthers(); return; }
+      if (!open) {
+        wrap.removeAttribute("data-pinned");
+        replaceOthers();
+        if (changed) { announce(false); }
+        return;
+      }
       if (pinned) { wrap.setAttribute("data-pinned", "1"); } else { wrap.removeAttribute("data-pinned"); }
       placeFold();
       replaceOthers();
+      if (changed) { announce(true); }
       afterPaint(function () {
         if (!wrap.getAttribute("data-bloomed")) { wrap.setAttribute("data-bloomed", "1"); bloom(); }
         FamilyLines.drawAll(wrap);
@@ -196,7 +313,7 @@
     }
     node.addEventListener(enterEv, mouseOnly(function () {
       cancelClose();
-      if (!wrap.hidden) { return; }
+      if (!wrap.hidden || node.foldQuietUntil > Date.now()) { return; }
       setOpen(true, false);
       // hover only peeks at a floating card: it must not shove the page about
       if (isInFlow()) { setOpen(false); }
@@ -211,19 +328,29 @@
       if (node.contains(e.target) || wrap.contains(e.target)) { return; }
       setOpen(false);
     });
-    document.addEventListener("keydown", function (e) {
-      if (!fullMode && e.key === "Escape" && !wrap.hidden && !(keepOpen && isPinned())) { setOpen(false); }
-    });
+    wrap.foldOwner = node;
+    wrap.foldEscapes = function () { return !(keepOpen && isPinned()); };
+    wrap.foldInPage = function () { return keepOpen || isInFlow(); };
+    wrap.foldShut = function () { setOpen(false); };
+    wrap.foldSet = function (open) {
+      wrap.foldTouched = true;
+      if (open) { setOpen(true, true); } else if (!wrap.hidden) { setOpen(false); }
+    };
     wrap.foldOpen = function () { setOpen(true, true); };
     wrap.foldClose = function () { if (keepOpen) { setOpen(true, true); } else { setOpen(false); } };
-    if (keepOpen) { afterPaint(function () { setOpen(true, true); }); }
+    wrap.foldTouched = false;
+    if (keepOpen) { afterPaint(function () { if (!wrap.foldTouched) { setOpen(true, true); } }); }
     wrap.foldPlace = function () { if (!wrap.hidden) { placeFold(); placeCaret(); } };
   }
 
   function setFullMode(on) { fullMode = !!on; }
 
   return {
+    TOGGLE_EVENT: TOGGLE_EVENT,
     attachFoldToggle: attachFoldToggle,
+    placeAll: placeAll,
+    getOpenState: getOpenState,
+    restoreOpenState: restoreOpenState,
     setFullMode: setFullMode,
     makeEl: makeEl,
     svgUse: svgUse,

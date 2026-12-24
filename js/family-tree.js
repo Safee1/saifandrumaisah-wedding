@@ -38,15 +38,17 @@
   // person whose branch this fold belongs to, ringed in gold.
   function buildNode(person, crown, big, isAnchor) {
     var node = makeEl("div", (big ? "p-node" : "k-node") + " " + (TINTS[person.side] || "t1") + (isAnchor ? " is-anchor" : ""));
+    node.setAttribute("data-person-id", person.id);
     // a long name shrinks rather than breaking mid-word (RUMAISA / H)
     var longest = String(person.name || "").split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0);
-    var name = makeEl("p", "node-name" + (longest >= 10 ? " is-long" : ""), person.name);
+    var size = longest >= 10 ? " is-long" : longest >= 8 ? " is-mid" : "";
+    var name = makeEl("p", "node-name" + size, person.name);
     if (person.is_kid) { name.appendChild(kidStar()); }
-    if (crown && (person.id === crown.a.id || person.id === crown.b.id)) {
-      name.appendChild(makeEl("span", "tag", SIDE_TAGS[person.side] || ""));
-    } else if (person.relation) {
-      name.appendChild(makeEl("span", "tag tag-rel", person.relation));
-    }
+    var tag = crown && (person.id === crown.a.id || person.id === crown.b.id)
+      ? makeEl("span", "tag", SIDE_TAGS[person.side] || "")
+      : person.relation ? makeEl("span", "tag tag-rel", person.relation) : null;
+    // the space keeps name and tag as two words when the box is read as text
+    if (tag) { name.appendChild(document.createTextNode(" ")); name.appendChild(tag); }
     node.appendChild(name);
     return node;
   }
@@ -91,6 +93,15 @@
     return members.map(function (m) { return m.name; }).join(" & ");
   }
 
+  // names a family for screen readers, using only names already on screen
+  function asGroup(el, label) {
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", label);
+  }
+  function namesOf(members) {
+    return members.map(function (m) { return m.name; }).join(" and ");
+  }
+
   function renderSide(sideEl, sidePeople, graph, crown, captionText) {
     var crownPersonId = null;
     if (crown) {
@@ -132,6 +143,8 @@
         couple.appendChild(buildNode(m, crown, !!opts.big, m.id === opts.anchorId));
       });
       fu.appendChild(couple);
+      if (kidIds.length) { asGroup(fu, "Children of " + namesOf(members)); }
+      else if (members.length > 1) { asGroup(fu, namesOf(members)); }
       if (opts.caption) { fu.appendChild(makeEl("p", "fu-cap", opts.caption)); }
       if (!kidIds.length) { members.forEach(function (m) { onPath[m.id]--; }); return fu; }
       var kids = makeEl("div", "fu-kids");
@@ -144,7 +157,7 @@
           var node = buildNode(child, crown, false, false);
           kids.appendChild(node);
           var fold = buildMiniFold(cid, f);
-          opts.folds.push({ node: node, fold: fold, label: child.name + "'s own family" });
+          opts.folds.push({ node: node, fold: fold, label: { what: "own family", title: child.name + "'s own family" } });
         } else if (hasFamily) {
           var cm = [child];
           if (f.spouseId) { cm.push(graph.byId[f.spouseId]); }
@@ -178,6 +191,9 @@
       var shell = foldShell("fold-mini");
       var members = [graph.byId[personId]];
       if (f.spouseId) { members.push(graph.byId[f.spouseId]); }
+      var title = members[0].name + "'s family";
+      asGroup(shell.card, title);
+      shell.card.appendChild(makeEl("p", "tw-title", title));
       chartIn(shell.card).appendChild(buildUnit(members, f.kidIds, { anchorId: personId }));
       return shell.wrap;
     }
@@ -187,7 +203,9 @@
     // them), each married sibling with spouse and children beneath
     function buildSiblingFold(anchor, boughs) {
       var shell = foldShell("fold-twigs");
-      shell.card.appendChild(makeEl("p", "tw-title", anchor.name + "'s brothers & sisters"));
+      var title = anchor.name + "'s brothers & sisters";
+      asGroup(shell.card, title);
+      shell.card.appendChild(makeEl("p", "tw-title", title));
       var chart = chartIn(shell.card);
       var rootUnit = makeEl("div", "fu fu-root");
       var couple = makeEl("div", "fu-couple");
@@ -265,7 +283,8 @@
         var anchorNode = memberNodes[g.anchor.id];
         sideEl.appendChild(twigs);
         if (anchorNode) {
-          attachFoldToggle(anchorNode, twigs, g.anchor.name + "'s brothers & sisters");
+          attachFoldToggle(anchorNode, twigs,
+            { what: "brothers & sisters", title: g.anchor.name + "'s brothers & sisters" });
         } else {
           twigs.hidden = false; // never strand them unreachable
           twigs.setAttribute("data-inflow", "1");
@@ -281,12 +300,12 @@
     }
   }
 
-  var resizeTimer = null;
+  var resizeTimer = null, settleTimer = null;
 
   function redraw(container) {
     FamilyLines.drawAll(container);
-    var folds = container.querySelectorAll(".fold");
-    for (var i = 0; i < folds.length; i++) { if (folds[i].foldPlace) { folds[i].foldPlace(); } }
+    FamilyFolds.placeAll(container);
+    FamilyLines.drawFlow(container);
   }
 
   function render(container, data, options) {
@@ -319,6 +338,7 @@
     container.appendChild(sides);
 
     FamilyLines.drawAll(container);
+    FamilyLines.drawFlow(container);
     // web fonts change name widths — redraw once they land, and on resize
     if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { redraw(container); });
@@ -326,7 +346,15 @@
     if (typeof window !== "undefined" && window.addEventListener) {
       window.addEventListener("resize", function () {
         clearTimeout(resizeTimer);
+        clearTimeout(settleTimer);
         resizeTimer = setTimeout(function () { redraw(container); }, 120);
+        // a turned tablet can still be settling: draw once more and drop any
+        // sideways scroll the old, wider layout left inside a card
+        settleTimer = setTimeout(function () {
+          redraw(container);
+          var boxes = container.querySelectorAll(".fold, .fold-card, .chart-scroll, .chart");
+          for (var i = 0; i < boxes.length; i++) { boxes[i].scrollLeft = 0; }
+        }, 450);
       });
     }
 
@@ -353,6 +381,9 @@
     render: render,
     redraw: redraw,
     setFullView: setFullView,
+    TOGGLE_EVENT: FamilyFolds.TOGGLE_EVENT,
+    getOpenState: FamilyFolds.getOpenState,
+    restoreOpenState: FamilyFolds.restoreOpenState,
     buildGraph: FamilyPlan.buildGraph,
     findCrownCouple: FamilyPlan.findCrownCouple,
     planSide: FamilyPlan.planSide

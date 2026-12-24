@@ -1,0 +1,24 @@
+/* The family tree's later additions: the close button on a card that sits
+   in the page, the short stem on phones, and long names on small screens. */
+
+/* on stacked phones the couple's two branches are one short stem */
+.flow-link.is-stem { height: 30px; }
+
+.fold-close { display: none; }
+.fold[data-inflow="1"] .fold-close,
+.fold[data-keep-open="1"] .fold-close {
+  display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 2;
+  min-height: 44px; margin: 0.9rem auto 0; padding: 0.6rem 1.15rem; box-sizing: border-box; cursor: pointer;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 0.76rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--side);
+  background: var(--card); border: 1px solid rgba(185,150,104,0.75); border-radius: 999px;
+}
+.tree-full .fold .fold-close { display: none; }
+.fold-close:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+
+/* a name is never split mid-word, even on the narrowest phones */
+@media (max-width: 340px) {
+  div.k-node, div.p-node { padding-left: 0.2rem; padding-right: 0.2rem; }
+  p.node-name.is-mid { font-size: 0.82rem; letter-spacing: 0; }
+  p.node-name.is-long { font-size: 0.73rem; letter-spacing: 0; }
+}
