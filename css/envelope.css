@@ -24,7 +24,7 @@
 
 .env-wrap {
   position: relative;
-  width: min(72vw, 320px);
+  width: min(80vw, 320px);
   aspect-ratio: 10 / 7;
   perspective: 1000px;
   filter: drop-shadow(0 22px 44px rgba(90,70,60,0.22));
@@ -91,7 +91,7 @@
 .mini-card > * { opacity: 0; }
 .opened .mini-card > * { animation: fadeIn 0.8s ease 1.9s forwards; }
 .mini-names { font-family: 'Pinyon Script', cursive; font-size: clamp(1.4rem, 6vw, 1.9rem); line-height: 1.15; }
-.mini-sub { font-size: 0.58rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--muted); }
+.mini-sub { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 
 /* the back wall is the liner — gold sprigs on deeper blush, seen once the flap lifts */
 .env-back {
@@ -175,45 +175,32 @@
   100% { transform: rotateX(-180deg); z-index: 1; }
 }
 
-/* the guest's name on the envelope, and the ask beneath it */
+/* the guest's name on the envelope, below the seal, on a soft cream label so
+   the embossed paper never runs through the lettering. Long names wrap. */
 .env-to {
   position: absolute;
   left: 0; right: 0;
-  bottom: 17%;
-  margin: 0;
+  bottom: 3.5%;
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 auto;
+  padding: 0.08em 0.6em 0.14em;
+  border-radius: 14px;
+  background: rgba(255, 250, 240, 0.9);
+  box-shadow: 0 1px 4px rgba(90, 70, 60, 0.14);
   font-family: 'Pinyon Script', cursive;
-  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
-  line-height: 1;
-  padding: 0 6%;
+  font-size: clamp(1.4rem, 6.4vw, 1.7rem);
+  line-height: 1.1;
+  text-align: center;
   overflow-wrap: anywhere;
-  /* darker than --wax-ink (which stays pale gold for the debossed monogram
-     on the wax seal) — that pale gold read as near-invisible against the
-     beige envelope, so the guest's name gets its own, readable color plus
-     a faint light lift to keep the engraved look. */
-  color: #8a6a3a;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #4a3314;
   z-index: 3;
   opacity: 0;
   animation: fadeIn 1.2s ease 11.6s forwards;
 }
-/* longer names step down so they still sit in one line under the seal */
-.env-to.long  { font-size: clamp(0.82rem, 3.6vw, 1.05rem); }
-.env-to.xlong { font-size: clamp(0.66rem, 2.9vw, 0.84rem); }
-.env-req {
-  position: absolute;
-  left: 0; right: 0;
-  bottom: 7.5%;
-  margin: 0;
-  font-size: clamp(0.46rem, 2vw, 0.56rem);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #8a6a3a;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
-  z-index: 3;
-  opacity: 0;
-  animation: fadeIn 1.2s ease 11.9s forwards;
-}
+/* longer names step down so they stay under the seal */
+.env-to.long  { font-size: clamp(1.15rem, 5.2vw, 1.4rem); }
+.env-to.xlong { font-size: clamp(1rem, 4.4vw, 1.2rem); }
 
 /* ---------- the wax seal ---------- */
 /* The button is only the hit-area and the hinge for the pulse; the wax
@@ -272,4 +259,15 @@
   22%  { transform: translateX(4px) rotate(4deg); opacity: 1; }
   70%  { transform: translate(46%, 22%) rotate(17deg); opacity: 1; }
   100% { transform: translate(62%, 36%) rotate(25deg); opacity: 0; }
+}
+
+/* room to spare: a larger envelope, seal and lettering */
+@media (min-width: 900px) and (min-height: 650px) {
+  .env-wrap { width: 440px; }
+  .seal { width: 108px; height: 108px; }
+  .mini-names { font-size: 2.5rem; }
+  .mini-sub { font-size: 0.85rem; }
+  .env-to { font-size: 2.2rem; }
+  .env-to.long  { font-size: 1.8rem; }
+  .env-to.xlong { font-size: 1.5rem; }
 }

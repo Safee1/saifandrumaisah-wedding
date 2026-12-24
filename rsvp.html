@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf7f2">
 <meta name="robots" content="noindex">
-<meta name="description" content="RSVP for Saif &amp; Rumaisah's wedding.">
+<meta name="description" content="RSVP for Saif &amp; Rumaisah's wedding. Egypt, July 2027. The exact day and venue are coming soon.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rfopieelzxvnmfhdvqqf.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Are you coming? — Saif &amp; Rumaisah</title>
@@ -15,20 +15,23 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Are you coming? — Saif &amp; Rumaisah">
-<meta property="og:description" content="RSVP for Saif &amp; Rumaisah's wedding.">
-<meta property="og:image" content="https://saifandrumaisah.com/og-image.png">
+<meta property="og:description" content="RSVP for Saif &amp; Rumaisah's wedding. Egypt, July 2027. The exact day and venue are coming soon.">
+<meta property="og:image" content="https://saifandrumaisah.com/og-image-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Saif and Rumaisah. Egypt, July 2027.">
 <meta property="og:url" content="https://saifandrumaisah.com/rsvp.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Are you coming? — Saif &amp; Rumaisah">
-<meta name="twitter:description" content="RSVP for Saif &amp; Rumaisah's wedding.">
-<meta name="twitter:image" content="https://saifandrumaisah.com/og-image.png">
+<meta name="twitter:description" content="RSVP for Saif &amp; Rumaisah's wedding. Egypt, July 2027. The exact day and venue are coming soon.">
+<meta name="twitter:image" content="https://saifandrumaisah.com/og-image-v2.png">
 <style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/rsvp-data.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=59">
-<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=59">
+<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=62">
+<link rel="preload" as="script" fetchpriority="low" href="js/rsvp-data.js?v=62">
+<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=62">
+<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=62">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -52,6 +55,9 @@
   h1 { text-align: center; font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: clamp(2rem, 8vw, 2.6rem); margin: 0 0 0.3rem; color: var(--ink); }
   .sub { text-align: center; font-style: italic; color: var(--muted); font-size: 0.95rem; margin: 0 0 1.2rem; line-height: 1.5; }
 
+  .when-where { text-align: center; font-size: 1.05rem; line-height: 1.4; color: var(--ink); margin: 0 0 0.6rem; }
+  .when-where[hidden] { display: none; }
+
   .headcount { text-align: center; font-size: 0.85rem; letter-spacing: 0.03em; color: var(--side); margin: 0 0 1.6rem; }
   .headcount strong { font-weight: 600; }
   .headcount[hidden] { display: none; }
@@ -71,6 +77,13 @@
   textarea { resize: vertical; min-height: 3.2rem; }
   .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.4; }
 
+  fieldset { border: 0; padding: 0; margin: 0 0 1.3rem; min-width: 0; }
+  legend { padding: 0; font-size: 0.95rem; letter-spacing: 0.01em; color: var(--ink); font-weight: 600; margin-bottom: 0.45rem; }
+  /* side by side boxes stay level even when one label wraps */
+  .two-col .field > label { min-height: 2.8em; display: flex; align-items: flex-end; }
+  .field-err { color: var(--bad); font-size: 0.9rem; line-height: 1.35; margin: 0.35rem 0 0; }
+  input[aria-invalid="true"] { border-color: var(--bad) !important; }
+  [aria-invalid="true"] .choice-row label { border-color: var(--bad); }
   .choice-row { display: flex; flex-direction: column; gap: 0.5rem; }
   .choice-row input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
   .choice-row label {
@@ -129,6 +142,7 @@
   <div class="wrap" role="main">
     <p class="eyebrow">our wedding</p>
     <h1>are you coming?</h1>
+    <p class="when-where" id="whenWhere" hidden></p>
     <p class="sub">We'd love to know who's hoping to join us. Let us know below. Plans changed? Just send it again — we'll use your latest reply.</p>
     <p class="headcount" id="headcount" hidden><strong id="headcountNum">0</strong> <span id="headcountLabel">people planning to come so far</span></p>
     <p class="booking-note">Everyone books and pays for their own flights and rooms — this is just so we know roughly who's coming.</p>
@@ -149,8 +163,8 @@
         <input type="text" id="contact" maxlength="120" required autocomplete="email" placeholder="So we can reach you if plans change">
       </div>
 
-      <div class="field">
-        <label>Can you come?</label>
+      <fieldset class="field" id="likelihoodField" role="radiogroup">
+        <legend>Can you come?</legend>
         <div class="choice-row" id="likelihoodRow">
           <input type="radio" name="likelihood" id="likDefinitely" value="definitely">
           <label for="likDefinitely">Definitely coming</label>
@@ -161,11 +175,11 @@
           <input type="radio" name="likelihood" id="likNo" value="no">
           <label for="likNo">Sorry, we can't make it</label>
         </div>
-      </div>
+      </fieldset>
 
       <div class="field two-col" id="countsRow">
         <div class="field">
-          <label for="adults">Adults</label>
+          <label for="adults">Adults (including you)</label>
           <input type="number" id="adults" min="1" max="20" value="1" inputmode="numeric" required>
         </div>
         <div class="field">
@@ -212,10 +226,23 @@
     <a class="back" href="index.html">&larr; back to the invitation</a>
   </div>
 
-  <script src="js/net.js?v=59"></script>
-  <script src="js/rsvp-data.js?v=59"></script>
-  <script src="js/config.js?v=59"></script>
-  <script src="js/travel.js?v=59"></script>
+  <script src="js/net.js?v=62"></script>
+  <script src="js/rsvp-data.js?v=62"></script>
+  <script src="js/config.js?v=62"></script>
+  <script src="js/travel.js?v=62"></script>
+  <script>
+    // where and when, from js/config.js. Until the reveal is on only the
+    // country and month are read: day and venue stay sealed even if filled in.
+    (function () {
+      var r = (typeof WeddingConfig !== "undefined" && WeddingConfig.reveal) || {};
+      if (!r.country || !r.month) { return; }
+      var el = document.getElementById("whenWhere");
+      el.textContent = r.show === true
+        ? [(r.day ? r.day + " " : "") + r.month, r.venue, r.country].filter(Boolean).join(", ")
+        : r.country + ", " + r.month + ". The exact day and venue are coming soon.";
+      el.hidden = false;
+    })();
+  </script>
   <script>
     // abroad wedding: the reply-by date and a pointer to the travel checklist
     (function () {
@@ -295,6 +322,83 @@
         return false;
       }
 
+      function value(id) { return document.getElementById(id).value.trim(); }
+      function picked() {
+        var pick = form.querySelector('input[name="likelihood"]:checked');
+        return pick ? pick.value : null;
+      }
+      function outside(n, min, max) { return !Number.isFinite(n) || n < min || n > max; }
+
+      // one check per field, in the order they appear on the page
+      var checks = [
+        { id: "name", problem: function () {
+          return value("name") ? "" : "Please tell us your name.";
+        } },
+        { id: "contact", problem: function () {
+          var contact = value("contact");
+          if (!contact) { return "Please leave an email or phone number."; }
+          if (!contactReachable(contact)) { return "Please give an email or phone number we can reach you on."; }
+          return "";
+        } },
+        { id: "likelihoodField", problem: function () {
+          return picked() ? "" : "Please let us know how likely you are to come.";
+        } },
+        { id: "adults", problem: function () {
+          if (picked() === "no" || !outside(parseInt(value("adults"), 10), 1, 20)) { return ""; }
+          return "Number of adults should be between 1 and 20.";
+        } },
+        { id: "children", problem: function () {
+          if (picked() === "no" || value("children") === "" || !outside(parseInt(value("children"), 10), 0, 20)) { return ""; }
+          return "Number of children should be between 0 and 20.";
+        } },
+        { id: "dietaryConsent", problem: function () {
+          if (picked() === "no" || !value("dietary") || document.getElementById("dietaryConsent").checked) { return ""; }
+          return "Please tick the box under dietary needs so we can keep them (or clear that box).";
+        } }
+      ];
+      var marked = null; // the check whose message is showing
+
+      function clearErrors() {
+        if (!marked) { return; }
+        var el = document.getElementById(marked.id);
+        el.removeAttribute("aria-invalid");
+        el.removeAttribute("aria-describedby");
+        var note = document.getElementById(marked.id + "Err");
+        if (note) { note.parentNode.removeChild(note); }
+        statusMsg.textContent = "";
+        statusMsg.className = "status";
+        marked = null;
+      }
+
+      function showError(check, message) {
+        var el = document.getElementById(check.id);
+        var note = document.createElement("p");
+        note.className = "field-err";
+        note.id = check.id + "Err";
+        note.textContent = message;
+        // beside the field: inside the radio group, or straight after the box
+        // (after its whole label for the tick box)
+        if (check.id === "likelihoodField") { el.appendChild(note); }
+        else {
+          var after = check.id === "dietaryConsent" ? el.parentNode : el;
+          after.parentNode.insertBefore(note, after.nextSibling);
+        }
+        el.setAttribute("aria-invalid", "true");
+        el.setAttribute("aria-describedby", note.id);
+        statusMsg.className = "status err";
+        statusMsg.textContent = message;
+        marked = check;
+        var target = check.id === "likelihoodField" ? document.getElementById("likDefinitely") : el;
+        var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.focus({ preventScroll: true });
+        el.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+      }
+
+      // the message goes as soon as the field is put right
+      function recheck() { if (marked && !marked.problem()) { clearErrors(); } }
+      form.addEventListener("input", recheck);
+      form.addEventListener("change", recheck);
+
       form.addEventListener("submit", function (e) {
         e.preventDefault();
 
@@ -313,57 +417,26 @@
           return;
         }
 
-        var name = document.getElementById("name").value.trim();
-        var contact = document.getElementById("contact").value.trim();
-        var likelihoodInput = form.querySelector('input[name="likelihood"]:checked');
-        var likelihood = likelihoodInput ? likelihoodInput.value : null;
-        var adults = parseInt(document.getElementById("adults").value, 10);
-        var children = parseInt(document.getElementById("children").value, 10);
-        var dietary = document.getElementById("dietary").value.trim();
-        var note = document.getElementById("note").value.trim();
-        var childrenAges = document.getElementById("childrenAges").value.trim();
-        var consent = document.getElementById("dietaryConsent").checked;
+        clearErrors();
+        for (var i = 0; i < checks.length; i++) {
+          var problem = checks[i].problem();
+          if (problem) { showError(checks[i], problem); return; }
+        }
 
-        if (!name) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Please tell us your name.";
-          return;
-        }
-        if (!contact) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Please leave an email or phone number.";
-          return;
-        }
-        if (!contactReachable(contact)) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Please give an email or phone number we can reach you on.";
-          return;
-        }
-        if (!likelihood) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Please let us know how likely you are to come.";
-          return;
-        }
+        var name = value("name");
+        var contact = value("contact");
+        var likelihood = picked();
+        var adults = parseInt(value("adults"), 10);
+        var children = parseInt(value("children"), 10);
+        var dietary = value("dietary");
+        var note = value("note");
+        var childrenAges = value("childrenAges");
+        var consent = document.getElementById("dietaryConsent").checked;
         var declined = likelihood === "no";
         if (declined) {
           adults = 0; children = 0; childrenAges = ""; dietary = "";
-        } else if (dietary && !consent) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Please tick the box under dietary needs so we can keep them (or clear that box).";
-          return;
-        }
-        if (!declined && (!Number.isFinite(adults) || adults < 1 || adults > 20)) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Number of adults should be between 1 and 20.";
-          return;
-        }
-        var childrenRaw = document.getElementById("children").value.trim();
-        if (declined || childrenRaw === "") {
+        } else if (value("children") === "") {
           children = 0;
-        } else if (!Number.isFinite(children) || children < 0 || children > 20) {
-          statusMsg.className = "status err";
-          statusMsg.textContent = "Number of children should be between 0 and 20.";
-          return;
         }
 
         submitBtn.disabled = true;

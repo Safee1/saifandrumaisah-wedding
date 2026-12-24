@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Link preview picture (rendered to og-image-v2.png)</title>
+<!-- Regenerate with: node scripts/render-og-image.js -->
+<style>
+  @font-face { font-family: 'Cormorant Garamond'; font-weight: 300 500; src: url(../fonts/cormorant-garamond-latin-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; src: url(../fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2'); }
+  @font-face { font-family: 'Pinyon Script'; src: url(../fonts/pinyon-script-latin-400.woff2) format('woff2'); }
+  html, body { margin: 0; padding: 0; }
+  body { width: 1200px; height: 630px; background: #faf7f2; color: #223049; font-family: 'Cormorant Garamond', serif; position: relative; overflow: hidden; }
+  .card { position: absolute; left: 150px; top: 50px; width: 900px; height: 530px; box-sizing: border-box; background: #fffdf9; border: 1px solid #ebe2d3; border-radius: 4px; text-align: center; }
+  .corner { position: absolute; width: 60px; height: 60px; }
+  .tl { left: 22px; top: 22px; border-left: 1px solid #7d95b5; border-top: 1px solid #7d95b5; }
+  .br { right: 22px; bottom: 22px; border-right: 1px solid #b99668; border-bottom: 1px solid #b99668; }
+  p { margin: 0; position: absolute; left: 0; right: 0; white-space: nowrap; }
+  .pre { top: 42px; font-size: 21px; letter-spacing: 0.38em; text-transform: uppercase; color: #636c7c; }
+  .name { font-size: 86px; line-height: 1; }
+  .first { top: 90px; }
+  .amp { top: 176px; font-family: 'Pinyon Script', cursive; font-size: 80px; line-height: 1; color: #40587a; }
+  .second { top: 262px; }
+  .invite { top: 368px; font-style: italic; font-size: 28px; color: #636c7c; }
+  .where { top: 430px; font-size: 46px; font-weight: 500; letter-spacing: 0.06em; color: #7d5f2a; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <span class="corner tl"></span><span class="corner br"></span>
+    <p class="pre">Together with their families</p>
+    <p class="name first">Saif</p>
+    <p class="amp">&amp;</p>
+    <p class="name second">Rumaisah</p>
+    <p class="invite">request the pleasure of your company</p>
+    <p class="where" id="where">Egypt &middot; July 2027</p>
+  </div>
+</body>
+</html>

@@ -68,3 +68,17 @@ test("tryCode forgets the saved family code only on a wrong-code (400) answer", 
   assert.match(html, /if \(quiet && err && err\.status === 400\) \{ try \{ sessionStorage\.removeItem\("familyCode"\)/);
   assert.doesNotMatch(html, /if \(quiet\) \{ try \{ sessionStorage\.removeItem/);
 });
+
+test("invitation card: complete sealed sentence, and the venue label keeps its space", () => {
+  assert.match(html, /id="revealText">The rest is still sealed<\/p>/);
+  assert.match(html, /content: "venue \\2014\\00a0revealing soon"/);
+});
+
+test("the intro: remembered in localStorage, replayable, and not hidden from screen readers", () => {
+  assert.match(html, /localStorage\.setItem\("introSeen", "1"\)/);
+  assert.doesNotMatch(html, /sessionStorage\.\w+\("introSeen"/);
+  assert.match(html, /<div class="story" id="story">/);
+  assert.match(html, /id="replayIntro">Replay the opening<\/button>/);
+  assert.match(html, /<button type="button" class="cap cap4" id="openCaption">/);
+  assert.match(html, /Tap the wax seal to open/);
+});

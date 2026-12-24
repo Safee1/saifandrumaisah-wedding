@@ -51,16 +51,37 @@ for (const page of sharePages) {
   test(`${page} has Open Graph and Twitter card tags with an image`, () => {
     assert.match(head, /<meta property="og:title" content="[^"]+"/, "missing og:title");
     assert.match(head, /<meta property="og:description" content="[^"]+"/, "missing og:description");
-    assert.match(head, /<meta property="og:image" content="https:\/\/saifandrumaisah\.com\/og-image\.png">/, "missing/wrong og:image");
+    assert.match(head, /<meta property="og:image" content="https:\/\/saifandrumaisah\.com\/og-image-v2\.png">/, "missing/wrong og:image");
     assert.match(head, /<meta property="og:url" content="https:\/\/saifandrumaisah\.com\/[^"]*">/, "missing og:url");
     assert.match(head, /<meta name="twitter:card" content="summary_large_image">/, "missing twitter:card");
-    assert.match(head, /<meta name="twitter:image" content="https:\/\/saifandrumaisah\.com\/og-image\.png">/, "missing/wrong twitter:image");
+    assert.match(head, /<meta name="twitter:image" content="https:\/\/saifandrumaisah\.com\/og-image-v2\.png">/, "missing/wrong twitter:image");
   });
 }
 
 test("og-image.png exists and is a real file", () => {
   const stat = fs.statSync(path.join(root, "og-image.png"));
   assert.ok(stat.size > 1000, "og-image.png looks empty/too small");
+});
+
+test("og-image-v2.png is 1200x630 and small enough for chat apps", () => {
+  const png = fs.readFileSync(path.join(root, "og-image-v2.png"));
+  assert.strictEqual(png.toString("ascii", 1, 4), "PNG");
+  assert.strictEqual(png.readUInt32BE(16), 1200);
+  assert.strictEqual(png.readUInt32BE(20), 630);
+  assert.ok(png.length < 300 * 1024, "too big: " + png.length);
+});
+
+test("every page with a link preview points at the new picture and describes it", () => {
+  const withImage = fs.readdirSync(root).filter((f) => f.endsWith(".html"))
+    .map((f) => [f, fs.readFileSync(path.join(root, f), "utf8")])
+    .filter(([, html]) => html.includes('property="og:image"'));
+  assert.ok(withImage.length >= 4);
+  for (const [f, html] of withImage) {
+    assert.ok(!html.includes("/og-image.png"), f + " still uses the old picture");
+    assert.match(html, /<meta property="og:image:width" content="1200">/, f);
+    assert.match(html, /<meta property="og:image:height" content="630">/, f);
+    assert.match(html, /<meta property="og:image:alt" content="[^"]+">/, f);
+  }
 });
 
 test("404.html exists and is styled (not the GitHub Pages default)", () => {
