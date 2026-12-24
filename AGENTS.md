@@ -33,7 +33,8 @@ A small wedding website for Saif & Rumaisah.
 - Static HTML + vanilla ES5-style JS + plain CSS. No dependencies, no build.
 - **Shared logic** lives in `js/` as UMD modules so the same file works in a browser `<script>` tag and in node tests:
   - `js/family-plan.js` — pure tree planning (graph, crown couple, side layout). No DOM.
-  - `js/family-tree.js` — DOM rendering of the box-chart tree + the fold/full-view interaction (attachFoldToggle, buildMiniFold/buildSiblingFold, exports setFullView); depends on FamilyPlan. The unlock gate itself (`.unlock-btn` styles + inline script) lives in `index.html`, not here.
+  - `js/family-folds.js` — how a tucked-away family opens and closes (attachFoldToggle, KEEP_OPEN, floating vs in-page placement, full-view mode).
+  - `js/family-tree.js` — DOM rendering of the box-chart tree and its cards (buildMiniFold/buildSiblingFold, exports setFullView); depends on FamilyPlan and FamilyFolds. The unlock gate itself (`.unlock-btn` styles + inline script) lives in `index.html`, not here.
   - `js/family-lines.js` — draws the SVG connector lines (marriage/spine/children bar) between rendered boxes. Pure DOM measurement, no data knowledge.
   - `js/tree-data.js`, `js/rsvp-data.js`, `js/blessings-data.js` — Supabase REST access.
   - `js/countdown.js` — countdown logic.
@@ -46,7 +47,7 @@ A small wedding website for Saif & Rumaisah.
   - `css/story-figures.css` — the two walking figures in the intro story: silhouette styles, the walk to the centre and the walk cycle (legs, arms, coat, gown, veil). Limb and cloth pivots are user-unit `transform-origin`s that match the SVG in `index.html`; change the art and the pivots together. The two `url(#...)` gradient fills stay inline in `index.html` on purpose (`tests/story-figures.test.js`).
   - `css/facts-closing.css` — the "Good to know" lines and the closing picture. The picture's coat and gown are painted with the `#g-coat` / `#g-gown` gradients defined in the opening's SVG in `index.html`; do not remove or rename them.
   - `css/print.css` — printing the invitation (linked with `media="print"`, after the inline `<style>`): the card, the facts and the closing picture only.
-- **No files over ~400 lines.** Approaching that → split (pure logic module + DOM sibling, like family-plan/family-tree). `js/family-tree.js` is already past this (~520 lines, box-chart rendering + fold interaction) — next non-trivial change to it should split out a piece rather than grow it further. `index.html` is also well past this (~2,050 lines: ~915 of inline `<style>`, ~565 of inline `<script>`, the rest markup) — next non-trivial change to it should start pulling the inline CSS/JS into their own files instead of growing the inline blocks.
+- **No files over ~400 lines.** Approaching that → split (pure logic module + DOM sibling, like family-plan/family-tree). `index.html` is also well past this (~2,050 lines: ~915 of inline `<style>`, ~565 of inline `<script>`, the rest markup) — next non-trivial change to it should start pulling the inline CSS/JS into their own files instead of growing the inline blocks.
 - Remote data is always inserted into the DOM via `textContent`, never `innerHTML`.
 
 ## Cache-stamp convention (IMPORTANT)

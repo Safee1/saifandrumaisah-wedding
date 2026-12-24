@@ -36,6 +36,7 @@
 <link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=69">
 <link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=69">
 <link rel="preload" as="script" fetchpriority="low" href="js/family-lines.js?v=69">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-folds.js?v=69">
 <link rel="preload" as="script" fetchpriority="low" href="js/family-tree.js?v=69">
 <link rel="preload" as="script" fetchpriority="low" href="js/blessings-data.js?v=69">
 <link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=69">
@@ -640,11 +641,11 @@
      gold plus by a name — hover or tap and their card unfolds right
      there, then tucks away again. The main picture stays the couple's. */
   /* a small fold floats over its own side of the tree; one too tall for
-     that sits in the page (data-inflow, set by family-tree.js) */
+     that sits in the page (data-inflow, set by family-folds.js) */
   .fold { position: absolute; left: 0; right: 0; margin-top: 0.55rem; z-index: 6; }
   .fold[hidden] { display: none; }
   .add-link[hidden] { display: none; }
-  /* families kept open by default (KEEP_OPEN in family-tree.js) render IN FLOW,
+  /* families kept open by default (KEEP_OPEN in family-folds.js) render IN FLOW,
      pushing the rest of the page down, instead of floating over it like a
      normal popover fold — same treatment the whole-family view gives every fold */
   .fold[data-keep-open="1"],
@@ -1557,6 +1558,7 @@
   <script src="js/tree-data.js?v=69"></script>
   <script src="js/family-plan.js?v=69"></script>
   <script src="js/family-lines.js?v=69"></script>
+  <script src="js/family-folds.js?v=69"></script>
   <script src="js/family-tree.js?v=69"></script>
   <script src="js/blessings-data.js?v=69"></script>
   <script>
