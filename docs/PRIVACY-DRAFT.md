@@ -50,9 +50,10 @@ Anyone can add a name, including relatives and children who haven't been asked. 
 for approval. People named can ask for removal or correction (see Your choices).
 
 ### Children
-On the public family tree, children appear only as "Little one". Family members who enter the
-shared family code can see children's real names. In our database the code is stored only in
-scrambled form.
+Names on the family tree are shown to anyone who opens it, and that includes children's names.
+If someone is marked as a young child when they are added, their name shows as "Little one"
+instead, and only family who enter the shared family code can see it. In our database the code
+is stored only in scrambled form.
 
 ### Dietary and allergy details
 These can be health-related, so we keep them only if you tick the consent box when you RSVP
