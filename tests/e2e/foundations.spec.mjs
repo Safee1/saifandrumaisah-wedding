@@ -102,7 +102,7 @@ test("idle field edges are at least 3:1 against the card", async ({ page }) => {
   const fields = {
     "/rsvp.html": ["#name", "#adults", "#note", 'label[for="likDefinitely"]'],
     "/add-to-tree.html": ["#name", "#linkTo", "#note"],
-    "/index.html": ["#bfName", "#bfMsg"]
+    "/index.html": ["#bfName", "#bfMsg", "#familyCodeInput"]
   };
   for (const url of [...FORMS, "/index.html"]) {
     await open(page, url);
