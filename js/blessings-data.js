@@ -46,23 +46,53 @@
     });
   }
 
-  // Pure validation, shared with tests: returns null when fine,
-  // or a human sentence naming the problem.
-  function validate(row) {
+  // Pure validation, shared with tests: null when fine, otherwise the box
+  // that is wrong and a human sentence naming the problem.
+  function check(row) {
     var name = (row.name || "").trim();
     var message = (row.message || "").trim();
     var email = (row.email || "").trim();
-    if (!name) { return "Please tell us your name."; }
-    if (name.length > 60) { return "That name is a little long — 60 letters at most."; }
-    if (!message) { return "Please write a few words first."; }
-    if (message.length > 280) { return "Please keep it under 280 letters — short and sweet."; }
+    if (!name) { return { field: "name", text: "Please tell us your name." }; }
+    if (name.length > 60) { return { field: "name", text: "That name is a little long — 60 letters at most." }; }
+    if (!message) { return { field: "message", text: "Please write a few words first." }; }
+    if (message.length > 280) { return { field: "message", text: "Please keep it under 280 letters — short and sweet." }; }
     if (email) {
-      if (email.length > 200) { return "That email is a little long."; }
+      if (email.length > 200) { return { field: "email", text: "That email is a little long." }; }
       // Same rule as the DB check on blessings.email, so a guest gets this
       // message instead of the whole blessing failing server-side.
-      if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) { return "That email doesn't look quite right — or just leave it blank."; }
+      if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) { return { field: "email", text: "That email doesn't look quite right — or just leave it blank." }; }
     }
     return null;
+  }
+
+  function validate(row) {
+    var problem = check(row);
+    return problem ? problem.text : null;
+  }
+
+  // "name", "message", "email", or null when nothing is wrong.
+  function problemField(row) {
+    var problem = check(row);
+    return problem ? problem.field : null;
+  }
+
+  // What the wall calls someone. A plain name shows the first word only.
+  // A family word keeps the word after it ("Auntie Nasreen"). A formal title
+  // keeps the next word only when a further name follows ("Dr Ahmed Khan" is
+  // "Dr Ahmed"), so a surname is never added to what was shown before.
+  // Words that can also be first names (Nana, Mama, Taya) are left off.
+  var FAMILY_WORD = /^(auntie|aunty|aunt|uncle|khala|khalu|khalo|chacha|chachu|chachi|mamu|mamoo|mumani|phupho|phupo|phuppo|phupha|phuppa|tayi|masi|massi|mausi|baji|bhabi|bhabhi|cousin)$/i;
+  var TITLE = /^(dr|mr|mrs|ms|miss|prof)\.?$/i;
+  var JOINER = /^(&.*|\+.*|and|family|\(.*)$/i;
+  function displayName(fullName) {
+    var words = String(fullName || "").trim().split(/\s+/);
+    var first = words[0];
+    if (!first) { return "Someone"; }
+    var next = words[1];
+    if (!next || JOINER.test(next)) { return first; }
+    var keepNext = FAMILY_WORD.test(first) ||
+      (TITLE.test(first) && words.length > 2 && !JOINER.test(words[2]));
+    return keepNext ? first + " " + next.replace(/[,;:.\u060c]+$/, "") : first;
   }
 
   function fetchApproved() {
@@ -162,5 +192,5 @@
     });
   }
 
-  return { validate: validate, fetchApproved: fetchApproved, submit: submit, rpc: rpc };
+  return { validate: validate, problemField: problemField, displayName: displayName, fetchApproved: fetchApproved, submit: submit, rpc: rpc };
 });
