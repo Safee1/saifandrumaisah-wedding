@@ -58,7 +58,7 @@
     var node = makeEl("div", (big ? "p-node" : "k-node") + " " + (TINTS[person.side] || "t1") + (isAnchor ? " is-anchor" : ""));
     // a long name shrinks rather than breaking mid-word (RUMAISA / H)
     var longest = String(person.name || "").split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0);
-    var name = makeEl("p", "node-name" + (longest >= 8 ? " is-long" : ""), person.name);
+    var name = makeEl("p", "node-name" + (longest >= 10 ? " is-long" : ""), person.name);
     if (person.is_kid) { name.appendChild(kidStar()); }
     if (crown && (person.id === crown.a.id || person.id === crown.b.id)) {
       name.appendChild(makeEl("span", "tag", SIDE_TAGS[person.side] || ""));
@@ -122,24 +122,6 @@
     var x = 0, y = 0, n = el;
     while (n && n !== ancestor) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
     return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight };
-  }
-
-  function markScrollable(scope) {
-    var wraps = scope.querySelectorAll(".chart-scroll");
-    for (var i = 0; i < wraps.length; i++) {
-      if (wraps[i].scrollWidth > wraps[i].clientWidth + 2) {
-        wraps[i].classList.add("can-scroll");
-        wraps[i].setAttribute("tabindex", "0");   // keyboard users can scroll the branch too
-      } else {
-        wraps[i].classList.remove("can-scroll");
-        wraps[i].removeAttribute("tabindex");
-      }
-    }
-  }
-
-  function drawLines(scope) {
-    FamilyLines.drawAll(scope);
-    markScrollable(scope);
   }
 
   var foldSeq = 0;
@@ -220,7 +202,7 @@
       placeFold();
       afterPaint(function () {
         if (!wrap.getAttribute("data-bloomed")) { wrap.setAttribute("data-bloomed", "1"); bloom(); }
-        drawLines(wrap);
+        FamilyLines.drawAll(wrap);
         placeCaret();
       });
     }
@@ -466,7 +448,7 @@
   var resizeTimer = null;
 
   function redraw(container) {
-    drawLines(container);
+    FamilyLines.drawAll(container);
     var folds = container.querySelectorAll(".fold");
     for (var i = 0; i < folds.length; i++) { if (folds[i].foldPlace) { folds[i].foldPlace(); } }
   }
@@ -500,7 +482,7 @@
     });
     container.appendChild(sides);
 
-    drawLines(container);
+    FamilyLines.drawAll(container);
     // web fonts change name widths — redraw once they land, and on resize
     if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { redraw(container); });

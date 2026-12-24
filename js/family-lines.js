@@ -9,14 +9,15 @@
 
   // ---------------------------------------------------------------
   // Draws the branches of a family chart: a marriage line between a
-  // couple, a spine dropping from them, a bar across their children
-  // and a tick down to each child. Reads layout positions (offset*,
+  // couple, a spine dropping from them, a bar across each row of their
+  // children and a tick down to each child. Reads layout positions (offset*,
   // so grow-in transforms don't skew it) and paints into one SVG
   // overlay per .chart. Pure DOM measurement — no data knowledge.
   // ---------------------------------------------------------------
 
   var NS = "http://www.w3.org/2000/svg";
   var BAR_GAP = 14;   // px between the children's bar and their boxes
+  var GUTTER_GAP = 8; // px between a margin trunk and the row it passes
 
   function box(el, chart) {
     var x = 0, y = 0, n = el;
@@ -111,7 +112,7 @@
       var nextTrunk = null;
       if (idx < rows.length - 1) {
         nextTrunk = nearestGap(row, trunkX);
-        if (nextTrunk === null) { nextTrunk = Math.max(3, row.lx - BAR_GAP); }
+        if (nextTrunk === null) { nextTrunk = Math.max(3, row.lx - GUTTER_GAP); }
         minX = Math.min(minX, nextTrunk);
         maxX = Math.max(maxX, nextTrunk);
       }
@@ -139,20 +140,23 @@
     if (!g) { return; }
 
     var kids = kidsEl ? children(kidsEl, ".k-node, .fu") : [];
-    // group children into rows (a wrapped row of many siblings)
+    // group children into rows (siblings wrap to fit the screen). Ticks meet
+    // the blood child's box, but the trunk between rows must clear the whole
+    // of each child's family, so rows remember the full width of every child.
     var rows = [];
     kids.forEach(function (k) {
       if (!k.offsetWidth) { return; }   // folded away (e.g. a family shown elsewhere)
       var ab = anchorBox(k);
       if (!ab) { return; }
       var bb = box(ab, chart);
+      var full = k === ab ? bb : box(k, chart);
       var top = Math.round(bb.y);
       var row = null;
       for (var i = 0; i < rows.length; i++) { if (Math.abs(rows[i].top - top) < 6) { row = rows[i]; break; } }
-      if (!row) { row = { top: top, xs: [], lx: bb.x, boxes: [] }; rows.push(row); }
+      if (!row) { row = { top: top, xs: [], lx: full.x, boxes: [] }; rows.push(row); }
       row.xs.push(bb.cx);
-      row.boxes.push({ x: bb.x, w: bb.w });
-      if (bb.x < row.lx) { row.lx = bb.x; }
+      row.boxes.push({ x: full.x, w: full.w });
+      if (full.x < row.lx) { row.lx = full.x; }
     });
     rows.sort(function (p, q) { return p.top - q.top; });
 
@@ -160,7 +164,9 @@
     if (rows.length) {
       var first = rows[0];
       var barMid = (Math.min.apply(null, first.xs) + Math.max.apply(null, first.xs)) / 2;
-      var dx = barMid - g.x;
+      // ...but never pushed outside its own family's width
+      var dx = Math.max(-couple.offsetLeft,
+        Math.min(barMid - g.x, fu.offsetWidth - couple.offsetLeft - couple.offsetWidth));
       if (Math.abs(dx) > 0.5) {
         nudge(couple, dx);
         nudge(children(fu, ".fu-cap")[0], dx);
@@ -189,6 +195,10 @@
       chart.insertBefore(svg, chart.firstChild);
     }
     while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    // start from the plain layout: a nudge left over from a wider screen
+    // (before a resize or a turned phone) must not widen what we measure
+    var nudged = chart.querySelectorAll(".fu-couple, .fu-cap");
+    for (var n = 0; n < nudged.length; n++) { nudged[n].style.left = ""; }
     // shrink the overlay before measuring: its own previous width/height
     // attributes would otherwise still be part of chart.scrollWidth/Height,
     // so every redraw could only ever grow, never shrink back down once

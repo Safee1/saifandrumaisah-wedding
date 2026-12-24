@@ -123,7 +123,7 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
     expect(pos).toBe("absolute");
   });
 
-  test("the scroll hint / scroll track is hidden when a kept-open fold's content fits without overflow", async ({ page }) => {
+  test("a kept-open fold never scrolls sideways and shows no scroll hint", async ({ page }) => {
     await mockTreeFetch(page);
     await page.goto("/index.html#family");
     await page.locator("#unlockFamily").click();
@@ -134,16 +134,8 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const el = scrolls.nth(i);
-      const overflowing = await el.evaluate((n) => n.scrollWidth > n.clientWidth + 2);
-      const hasCanScroll = await el.evaluate((n) => n.classList.contains("can-scroll"));
-      expect(hasCanScroll).toBe(overflowing);
-      if (!overflowing) {
-        await expect(el).not.toHaveClass(/can-scroll/);
-        const afterDisplay = await el.evaluate((n) => getComputedStyle(n, "::after").content);
-        // "none" (no generated content) when can-scroll is absent, since the
-        // hint text lives in the .can-scroll::after rule only
-        expect(afterDisplay).toBe("none");
-      }
+      expect(await el.evaluate((n) => n.scrollWidth > n.clientWidth + 2)).toBe(false);
+      expect(await el.evaluate((n) => getComputedStyle(n, "::after").content)).toBe("none");
     }
   });
 });

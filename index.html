@@ -29,20 +29,20 @@
 <style>@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pinyon-script-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="preload" as="script" fetchpriority="low" href="js/addressee.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-lines.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/family-tree.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/blessings-data.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/countdown.js?v=60">
-<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=60">
-<link rel="stylesheet" href="css/envelope.css?v=60">
-<link rel="stylesheet" href="css/story-figures.css?v=60">
-<link rel="stylesheet" media="(min-width: 1100px)" href="css/story-figures-wide.css?v=60">
-<link rel="stylesheet" href="css/travel.css?v=60">
+<link rel="preload" as="script" fetchpriority="low" href="js/addressee.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/net.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/tree-data.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-plan.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-lines.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/family-tree.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/blessings-data.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/config.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/countdown.js?v=61">
+<link rel="preload" as="script" fetchpriority="low" href="js/travel.js?v=61">
+<link rel="stylesheet" href="css/envelope.css?v=61">
+<link rel="stylesheet" href="css/story-figures.css?v=61">
+<link rel="stylesheet" media="(min-width: 1100px)" href="css/story-figures-wide.css?v=61">
+<link rel="stylesheet" href="css/travel.css?v=61">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -591,8 +591,9 @@
     /* a foldable box is the tap target: keep it >=44px tall so it's easy to hit on mobile */
     min-height: 44px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
   }
-  .k-node { width: 98px; }
-  .p-node { width: 118px; padding: 0.6rem 0.65rem; }
+  /* two children fit side by side on a phone; narrower screens shrink them */
+  .k-node { width: min(124px, calc((100vw - 96px) / 2)); }
+  .p-node { width: min(130px, calc((100vw - 60px) / 2)); padding: 0.6rem 0.5rem; }
   .t1 { border-top: 3px solid #5b7ba3; }
   .t2 { border-top: 3px solid var(--gold); }
   /* the person whose branch this fold belongs to, highlighted among their own */
@@ -609,19 +610,23 @@
     .sides { flex-direction: row; align-items: flex-start; justify-content: center; gap: clamp(2rem, 5vw, 4rem); }
     .side { flex: 1 1 0; }
   }
+  @media (min-width: 960px) {
+    .sides { max-width: 960px; }
+    .side { max-width: 440px; }
+  }
   .side-label { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 0.78rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--side); font-weight: 500; margin: 0 0 1.4rem; }
   .side-label::after { content: ""; display: block; width: 2.6rem; height: 1px; margin: 0.55rem auto 0; background: linear-gradient(90deg, transparent, rgba(185,150,104,0.65), transparent); }
 
-  .kids-row { row-gap: 1.15rem; }
+  .kids-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.15rem 10px; }
 
-  .node-name { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 0.76rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; word-break: normal; hyphens: none; line-height: 1.3; margin: 0; }
-  .p-node .node-name { font-size: 0.84rem; }
+  .node-name { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 0.94rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; word-break: normal; hyphens: none; line-height: 1.3; margin: 0; }
+  .p-node .node-name { font-size: 0.96rem; }
   /* a name is never split mid-word: long ones shrink instead (class set by family-tree.js) */
-  .node-name.is-long { font-size: 0.66rem; letter-spacing: 0.02em; }
-  .p-node .node-name.is-long { font-size: 0.74rem; }
+  .node-name.is-long { font-size: 0.8rem; letter-spacing: 0.01em; }
+  .p-node .node-name.is-long { font-size: 0.82rem; }
   .kid-star { width: 0.8em; height: 0.8em; color: var(--gold); margin-left: 3px; margin-bottom: -0.05em; display: inline-block; }
-  .tag { display: block; font-size: 0.46rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--side); margin-top: 0.25rem; font-weight: 500; }
-  .tag-rel { color: #7d5f2a; white-space: normal; line-height: 1.35; }
+  .tag { display: block; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--side); margin-top: 0.25rem; font-weight: 500; }
+  .tag-rel { color: #7d5f2a; white-space: normal; line-height: 1.25; font-weight: 600; }
 
 
   /* Everyone beyond the immediate family lives folded behind a small
@@ -665,9 +670,8 @@
   .has-fold[aria-expanded="true"] .plus-mark { transform: rotate(45deg); }
 
   /* ---- family charts: units of couple -> children, branches drawn by js/family-lines.js ---- */
-  .chart-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; text-align: center; padding: 0.25rem 0 0.4rem; max-width: 100%; }
-  .chart-scroll.can-scroll::after { content: "slide to see everyone \2192"; display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
-  .chart { position: relative; display: inline-block; vertical-align: top; padding: 0.25rem 0.6rem; }
+  .chart-scroll { text-align: center; padding: 0.25rem 0 0.4rem; max-width: 100%; }
+  .chart { position: relative; display: inline-block; vertical-align: top; padding: 0.25rem 0; max-width: 100%; }
   .chart-main { display: block; width: 100%; padding: 0; }
   svg.lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
   /* square right-angle connectors — a chart, not a hand-drawn branch */
@@ -676,13 +680,16 @@
   .side-saif .ln-marriage, .side-saif .ln-spine, .side-saif .ln-bar, .side-saif .ln-tick { stroke: rgba(91,123,163,0.6); }
   .side-rumaisah .ln-marriage, .side-rumaisah .ln-spine, .side-rumaisah .ln-bar, .side-rumaisah .ln-tick { stroke: rgba(185,150,104,0.75); }
   .side-saif .ln-dot { fill: rgba(91,123,163,0.95); }
-  .fu { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; position: relative; z-index: 1; }
-  .fu-couple { display: flex; align-items: flex-start; justify-content: center; gap: 14px; }
-  .fu-kids { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 10px; margin-top: 38px; }
-  .fu-wrap > .fu-kids { flex-wrap: wrap; row-gap: 44px; }
+  .fu { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; position: relative; z-index: 1; min-width: 0; max-width: 100%; }
+  .fu-couple { display: flex; align-items: flex-start; justify-content: center; gap: 10px; max-width: 100%; }
+  /* children wrap into as many rows as they need, never a sideways scroll. The
+     side padding is the gutter a connector runs down when a row has no gap */
+  .fu-kids { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 44px 10px; margin-top: 38px; padding: 0 12px; max-width: 100%; }
   .k-node, .p-node { position: relative; z-index: 1; }
-  /* boxes never get squeezed in a branch row — names wrap by word, not by letter */
-  .fu-couple > *, .fu-kids > * { flex-shrink: 0; }
+  /* a child's box keeps its width and wraps to the next row; only a couple too
+     wide for a deeply nested branch may narrow */
+  .fu-kids > * { flex-shrink: 0; }
+  .fu-couple > * { min-width: 0; }
   .fu-cap { position: relative; z-index: 1; margin: 0.8rem 0 -0.35rem; padding: 0 0.55rem; background: var(--bg); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; color: var(--side); font-size: 0.95rem; }
   /* the "family & friends" loners heading isn't straddling a box border like
      a couple's caption is, so it keeps its usual bottom margin instead of
@@ -691,7 +698,7 @@
   .fu-rootdot { display: block; width: 8px; height: 8px; border-radius: 50%; background: rgba(185,150,104,0.95); margin: 0 auto 2px; box-shadow: 0 0 0 3px rgba(185,150,104,0.18); }
 
   /* the fold card — a sibling's own family, or a parent's whole branch */
-  .fold-card { position: relative; padding: 1rem 0.9rem 0.9rem; background: var(--card); border-radius: 12px; text-align: center; width: fit-content; max-width: 100%; margin: 0 auto;
+  .fold-card { position: relative; padding: 1rem 0.5rem 0.9rem; background: var(--card); border-radius: 12px; text-align: center; width: fit-content; max-width: 100%; margin: 0 auto;
     box-shadow: inset 0 0 0 1px rgba(185,150,104,0.45), 0 14px 30px rgba(90,70,60,0.16); }
   .fold-card::after { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(185,150,104,0.2); border-radius: 9px; pointer-events: none; }
   .fold-card .fu-cap { background: var(--card); }
@@ -724,6 +731,12 @@
   button.add-link { cursor: pointer; line-height: normal; }
   .add-link:hover { color: var(--seal); border-color: var(--seal); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(90,70,60,0.12); }
   .add-link:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+  /* one main button ("see the whole family"); everything else is a quiet link */
+  .tree-actions::before { content: ""; order: 1; flex-basis: 100%; height: 0; }
+  .tree-actions .is-quiet { order: 2; }
+  .add-link.is-main { order: 0; flex-basis: 20rem; background: var(--side); border-color: var(--side); color: #fff; font-size: 0.9rem; font-weight: 600; min-height: 48px; }
+  .add-link.is-main:hover { color: #fff; filter: brightness(1.08); }
+  .add-link.is-quiet, .add-link.is-quiet:hover { background: none; border-color: transparent; box-shadow: none; padding: 0.4rem 0.6rem; text-decoration: underline; text-underline-offset: 4px; }
 
   /* the rest of both families waits behind one unlock — the picture
      stays just the two of you until someone chooses to open it */
@@ -741,6 +754,8 @@
   .unlock-label { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; color: var(--side); }
   .unlock-sub { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 0.82rem; color: var(--muted); }
 
+  .tree-hint { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.02rem; color: var(--ink); margin: -1.4rem 0 1.4rem; scroll-margin-top: 0.8rem; }
+  .tree-hint[hidden] { display: none; }
   .legend[hidden], .tree-actions[hidden] { display: none; }
   .legend { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 0.92rem; letter-spacing: 0.08em; color: var(--ink); margin-top: 3rem; }
   .legend .kid-star { margin: 0 2px 0 0; }
@@ -1290,18 +1305,20 @@
       </svg>
     </header>
 
+    <p class="tree-hint" id="treeHint" hidden><svg class="plus-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#plus-shape"></use></svg> tap a name to meet their family</p>
+
     <div id="treeContainer">
       <p class="status">tap below to meet the families</p>
     </div>
 
     <button type="button" class="unlock-btn" id="unlockFamily">
       <svg class="unlock-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lock-shape"></use></svg>
-      <span class="unlock-label">unlock our families</span>
+      <span class="unlock-label">see our family tree</span>
       <span class="unlock-sub">tap to meet everyone</span>
     </button>
 
     <div class="family-code" id="familyCode" hidden>
-      <button type="button" class="add-link" id="familyCodeOpen">family? enter the family code to see everyone&rsquo;s names</button>
+      <button type="button" class="add-link is-quiet" id="familyCodeOpen">family? enter the family code to see everyone&rsquo;s names</button>
       <form class="family-code-form" id="familyCodeForm" hidden>
         <input type="password" id="familyCodeInput" aria-label="Family code" autocomplete="off" placeholder="family code">
         <button type="submit" class="add-link" id="familyCodeGo">show names</button>
@@ -1309,11 +1326,11 @@
       <p class="family-code-status" id="familyCodeStatus" role="status"></p>
     </div>
 
-    <p class="legend" hidden><svg class="kid-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#star-shape"></use></svg> the little ones &nbsp;&middot;&nbsp; navy for Saif's side, gold for Rumaisah's &nbsp;&middot;&nbsp; <svg class="plus-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#plus-shape"></use></svg> tap a name to meet their family</p>
+    <p class="legend" hidden><svg class="kid-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#star-shape"></use></svg> the little ones &nbsp;&middot;&nbsp; navy for Saif's side, gold for Rumaisah's</p>
     <div class="tree-actions" hidden>
-      <button type="button" class="add-link" id="viewToggle" hidden>see the whole family</button>
-      <a class="add-link" href="add-to-tree.html">+ add someone to the tree</a>
-      <a class="add-link" href="rsvp.html">+ RSVP</a>
+      <button type="button" class="add-link is-main" id="viewToggle" hidden>see the whole family</button>
+      <a class="add-link is-quiet" href="add-to-tree.html">+ add someone to the tree</a>
+      <a class="add-link is-quiet" href="rsvp.html">+ RSVP</a>
     </div>
     <noscript><p class="status">This page needs JavaScript turned on to show the family tree.</p></noscript>
   </section>
@@ -1436,7 +1453,7 @@
 
   <footer><p class="footer">more details coming soon &middot; <a href="privacy.html">privacy</a></p><p class="replay-wrap"><button type="button" class="replay" id="replayIntro">Replay the opening</button></p></footer>
 
-  <script src="js/addressee.js?v=60"></script>
+  <script src="js/addressee.js?v=61"></script>
   <script>
     (function () {
       var root = document.documentElement;
@@ -1513,12 +1530,12 @@
       });
     })();
   </script>
-  <script src="js/net.js?v=60"></script>
-  <script src="js/tree-data.js?v=60"></script>
-  <script src="js/family-plan.js?v=60"></script>
-  <script src="js/family-lines.js?v=60"></script>
-  <script src="js/family-tree.js?v=60"></script>
-  <script src="js/blessings-data.js?v=60"></script>
+  <script src="js/net.js?v=61"></script>
+  <script src="js/tree-data.js?v=61"></script>
+  <script src="js/family-plan.js?v=61"></script>
+  <script src="js/family-lines.js?v=61"></script>
+  <script src="js/family-tree.js?v=61"></script>
+  <script src="js/blessings-data.js?v=61"></script>
   <script>
     // shared: content grows in as each part reaches the viewport
     function revealOnScroll(scope) {
@@ -1546,6 +1563,7 @@
       var legend = document.querySelector(".legend");
       var actions = document.querySelector(".tree-actions");
       var unlockBtn = document.getElementById("unlockFamily");
+      var hint = document.getElementById("treeHint");
       var toggle = document.getElementById("viewToggle");
       var loading = false;
       var codeBox = document.getElementById("familyCode");
@@ -1565,6 +1583,7 @@
         var sides = container.querySelector(".sides");
         toggle.hidden = !container.querySelector(".fold");
         if (sides) { sides.hidden = false; }
+        hint.hidden = !container.querySelector(".has-fold");
         legend.hidden = false;
         actions.hidden = false;
         codeBox.hidden = false;
@@ -1618,7 +1637,7 @@
         tryCode(code, false);
       });
 
-      // No tree data is fetched until "unlock our families" is tapped —
+      // No tree data is fetched until "see our family tree" is tapped —
       // nothing about the tree, kids included, goes over the network on
       // page load.
       unlockBtn.addEventListener("click", function () {
@@ -1633,7 +1652,7 @@
 
         Promise.resolve().then(function () { return TreeData.fetchApprovedTree(); }).then(function (data) {
           paint(data);
-          container.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+          (hint.hidden ? container : hint).scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
           wireToggle();
           // a code typed earlier in this visit is tried again quietly
           var saved = null;
@@ -1808,9 +1827,9 @@
       });
     })();
   </script>
-  <script src="js/config.js?v=60"></script>
-  <script src="js/countdown.js?v=60"></script>
-  <script src="js/travel.js?v=60"></script>
+  <script src="js/config.js?v=61"></script>
+  <script src="js/countdown.js?v=61"></script>
+  <script src="js/travel.js?v=61"></script>
   <script>
     // the wedding date and travel switch live in js/config.js
     // a missing or blocked js/config.js must not take the teaser and RSVP button with it
