@@ -137,3 +137,68 @@ test("the button, the hint above the chart and the one main action", async ({ pa
   });
   expect(below).toBe(true);
 });
+
+// what an opened card covers beyond its own side of the tree
+function spill(page) {
+  return page.evaluate(() => {
+    const out = [];
+    const hits = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+    document.querySelectorAll("#treeContainer .fold:not([hidden])").forEach((fold) => {
+      const side = fold.closest(".side");
+      const r = fold.getBoundingClientRect();
+      if (r.bottom > side.getBoundingClientRect().bottom + 1) { out.push("runs past its side"); }
+      const outside = [...document.querySelectorAll(".side, .tree-actions .add-link, #familyCode, #blessings")]
+        .filter((el) => el !== side && el.getClientRects().length);
+      outside.forEach((el) => { if (hits(r, el.getBoundingClientRect())) { out.push("covers " + (el.id || el.className)); } });
+    });
+    return out;
+  });
+}
+
+for (const [width, height] of SIZES) {
+  test(`an opened family never covers what follows its side at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openBigTree(page);
+    const folds = page.locator(".has-fold");
+    for (let i = 0; i < await folds.count(); i++) {
+      const node = folds.nth(i);
+      if (await node.getAttribute("aria-expanded") === "true") { continue; }
+      await node.evaluate((el) => el.click());
+      await page.waitForTimeout(150);
+      await expect.poll(() => spill(page)).toEqual([]);
+      await node.evaluate((el) => el.click());
+      await expect(node).toHaveAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+test("a tall family sits in the page, says whose it is, and the buttons below still work", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openBigTree(page);
+  const dad = page.locator(".p-node.has-fold", { hasText: "Abdurrahman" });
+  await dad.evaluate((el) => el.click());
+  const card = page.locator('.fold-twigs[data-inflow="1"]:not([hidden])');
+  await expect(card).toBeVisible();
+  await expect(card.locator(".tw-title")).toHaveText("Abdurrahman's brothers & sisters");
+  await expect.poll(() => card.evaluate((el) => {
+    const top = el.getBoundingClientRect().top;
+    return top > -5 && top <= window.innerHeight * 0.6;
+  })).toBe(true);
+  // tapping elsewhere leaves it, so nothing moves under the finger
+  await page.locator(".legend").click();
+  await expect(card).toBeVisible();
+  await page.locator("#viewToggle").click();
+  await expect(page.locator("#viewToggle")).toHaveText("back to the picture");
+});
+
+test("hovering never opens a family too tall to float", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openBigTree(page);
+  const dad = page.locator(".p-node.has-fold", { hasText: "Abdurrahman" });
+  await dad.dispatchEvent("pointerenter", { pointerType: "mouse" });
+  await expect(dad).toHaveAttribute("aria-expanded", "false");
+  await dad.evaluate((el) => el.click());
+  await expect(page.locator('.fold-twigs[data-inflow="1"]:not([hidden])')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dad).toHaveAttribute("aria-expanded", "false");
+});
