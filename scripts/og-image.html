@@ -17,9 +17,13 @@
     background: linear-gradient(172deg, #fffefb, #fffdf9 46%, #fbf6ec);
     box-shadow: 0 2px 2px rgba(90,70,60,0.12), 0 10px 26px rgba(90,70,60,0.16), inset 1px 1px 0 #fff, inset -1px -1px 0 #ece1d0; }
   .card > svg { position: absolute; left: 0; top: 0; }
-  .band { position: absolute; opacity: 0.55; }
-  .n, .s { left: 236px; right: 200px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6'%3E%3Cg%3E%3Cpath d='M1 3L5.4 .9L9.8 3L5.4 5.1Z' fill='%23f6e7c4' stroke='%239c7638' stroke-width='.6'/%3E%3Cpath d='M5.4 .9L9.8 3L5.4 5.1Z' fill='%23b99668'/%3E%3Ccircle cx='12.2' cy='3' r='1' fill='%23a07a3e'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 28px 12px space no-repeat; }
-  .n { top: 22.5px; } .s { bottom: 22.5px; left: 200px; right: 236px; }
+  .band { position: absolute; opacity: 0.72; }
+  .n, .s { left: 0; right: 0; top: 0; bottom: 0; }
+  .band::before, .band::after { content: ''; position: absolute; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6'%3E%3CradialGradient id='b' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fbf0d4'/%3E%3Cstop offset='.45' stop-color='%23cfae78'/%3E%3Cstop offset='1' stop-color='%237d5f2a'/%3E%3C/radialGradient%3E%3Cpath d='M5.4 .7L1 3L5.4 3Z' fill='%23f6e7c4'/%3E%3Cpath d='M5.4 .7L9.8 3L5.4 3Z' fill='%23dcc08e'/%3E%3Cpath d='M5.4 5.3L9.8 3L5.4 3Z' fill='%239c7638'/%3E%3Cpath d='M5.4 5.3L1 3L5.4 3Z' fill='%23cfae78'/%3E%3Cpath d='M1 3L5.4 .7L9.8 3L5.4 5.3Z' fill='none' stroke='%237d5f2a' stroke-width='.3'/%3E%3Cpath d='M1.7 3L5.4 1.1' stroke='%23fffaf0' stroke-width='.3'/%3E%3Ccircle cx='12.1' cy='3' r='1.15' fill='url(%23b)' stroke='%237d5f2a' stroke-width='.15'/%3E%3C/svg%3E") 0 0 / 28px 12px repeat-x; }
+  .n::before, .n::after { top: 22.5px; } .s::before, .s::after { bottom: 22.5px; }
+  .n::before { left: 218px; } .n::after { right: 184px; } .s::before { left: 184px; } .s::after { right: 218px; }
+  .band::before { right: calc(50% + 22px); background-position: 100% 0; mask-image: linear-gradient(90deg, transparent, #000 40px); }
+  .band::after { left: calc(50% + 22px); background-position: -20.6px 0; mask-image: linear-gradient(270deg, transparent, #000 40px); }
   p { margin: 0; position: absolute; left: 0; right: 0; white-space: nowrap; }
   .pre { top: 72px; font-size: 21px; letter-spacing: 0.34em; text-transform: uppercase; color: #636c7c; }
   .name { font-size: 94px; line-height: 1; }
@@ -38,6 +42,7 @@
       <rect x="18" y="18" width="1104" height="534" fill="none" stroke="url(#orn-foil)" stroke-width="3"/>
       <rect x="39" y="39" width="1062" height="492" fill="none" stroke="#7d95b5" stroke-opacity="0.65" stroke-width="1.6"/>
       <use href="#orn-star8" width="38" height="38" transform="translate(551 9.5)"/><use href="#orn-star8" width="38" height="38" transform="translate(551 522.5)"/>
+      <use href="#orn-star8" width="30" height="30" transform="translate(13.5 296)"/><use href="#orn-star8" width="30" height="30" transform="translate(1096.5 244)"/>
       <use href="#orn-spray-corner" width="110" height="150" transform="translate(17 17) scale(1.78)"/>
       <use href="#orn-spray-corner" width="110" height="150" transform="translate(1123 553) rotate(180) scale(1.78)"/>
       <use href="#orn-spray-light" width="90" height="120" transform="translate(1123 17) scale(-1.78 1.78)"/>

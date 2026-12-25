@@ -8,11 +8,11 @@
 .fl-br { transform: rotate(180deg) !important; }
 .card { box-shadow: none !important; break-inside: avoid; }
 .border-svg rect, .floral path { animation: none !important; stroke-dashoffset: 0 !important; }
-.divider-line { animation: none !important; transform: none !important; }
+.divider-line { opacity: 1 !important; animation: none !important; transform: none !important; }
 /* papers usually drop backgrounds, so nothing may be white on a colour */
-.redact-day { background: none !important; color: var(--ink) !important; border: 1px solid var(--gold); }
+.redact-day { background: none !important; color: var(--ink) !important; border: 3px double var(--gold); box-shadow: none !important; text-shadow: none !important; }
 .redact-bar::before { display: none !important; }
-.rsvp-cta { background: none !important; color: var(--ink) !important; border: 1.5px solid var(--ink); border-radius: 14px !important; box-shadow: none !important; }
+.rsvp-cta { background: none !important; color: var(--ink) !important; min-height: 0 !important; padding: 0.35rem 0.9rem 0.45rem !important; line-height: 1.25; border: 1px solid var(--ink); border-radius: 3px !important; box-shadow: none !important; }
 .rsvp-cta::before { display: none; }
-.rsvp-cta::after { content: "saifandrumaisah.com/rsvp.html"; display: block; font-size: 0.85rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.rsvp-cta::after { content: "saifandrumaisah.com/rsvp.html"; display: block; font-size: 0.8rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .facts-section, .close-section { break-inside: avoid; padding-top: 1.5rem; }
