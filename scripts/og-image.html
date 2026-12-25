@@ -2,31 +2,48 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Link preview picture (rendered to og-image-v2.png)</title>
-<!-- Regenerate with: node scripts/render-og-image.js -->
+<title>Link preview picture (rendered to og-image-v3.png)</title>
+<!-- Regenerate with: node scripts/render-og-image.js
+     The flowers, frame star and divider come from the orn-kit block in
+     index.html: the render script copies it into #kit, so the picture always
+     matches the card. -->
 <style>
   @font-face { font-family: 'Cormorant Garamond'; font-weight: 300 500; src: url(../fonts/cormorant-garamond-latin-normal.woff2) format('woff2'); }
   @font-face { font-family: 'Cormorant Garamond'; font-style: italic; src: url(../fonts/cormorant-garamond-latin-italic-400.woff2) format('woff2'); }
   @font-face { font-family: 'Pinyon Script'; src: url(../fonts/pinyon-script-latin-400.woff2) format('woff2'); }
   html, body { margin: 0; padding: 0; }
-  body { width: 1200px; height: 630px; background: #faf7f2; color: #223049; font-family: 'Cormorant Garamond', serif; position: relative; overflow: hidden; }
-  .card { position: absolute; left: 150px; top: 50px; width: 900px; height: 530px; box-sizing: border-box; background: #fffdf9; border: 1px solid #ebe2d3; border-radius: 4px; text-align: center; }
-  .corner { position: absolute; width: 60px; height: 60px; }
-  .tl { left: 22px; top: 22px; border-left: 1px solid #7d95b5; border-top: 1px solid #7d95b5; }
-  .br { right: 22px; bottom: 22px; border-right: 1px solid #b99668; border-bottom: 1px solid #b99668; }
+  body { width: 1200px; height: 630px; background: #f6efe4; color: #223049; font-family: 'Cormorant Garamond', serif; position: relative; overflow: hidden; }
+  .card { position: absolute; left: 30px; top: 30px; width: 1140px; height: 570px; box-sizing: border-box; text-align: center; border-radius: 5px;
+    background: linear-gradient(172deg, #fffefb, #fffdf9 46%, #fbf6ec);
+    box-shadow: 0 2px 2px rgba(90,70,60,0.12), 0 10px 26px rgba(90,70,60,0.16), inset 1px 1px 0 #fff, inset -1px -1px 0 #ece1d0; }
+  .card > svg { position: absolute; left: 0; top: 0; }
+  .band { position: absolute; opacity: 0.55; }
+  .n, .s { left: 236px; right: 200px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6'%3E%3Cg%3E%3Cpath d='M1 3L5.4 .9L9.8 3L5.4 5.1Z' fill='%23f6e7c4' stroke='%239c7638' stroke-width='.6'/%3E%3Cpath d='M5.4 .9L9.8 3L5.4 5.1Z' fill='%23b99668'/%3E%3Ccircle cx='12.2' cy='3' r='1' fill='%23a07a3e'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 28px 12px space no-repeat; }
+  .n { top: 22.5px; } .s { bottom: 22.5px; left: 200px; right: 236px; }
   p { margin: 0; position: absolute; left: 0; right: 0; white-space: nowrap; }
-  .pre { top: 42px; font-size: 21px; letter-spacing: 0.38em; text-transform: uppercase; color: #636c7c; }
-  .name { font-size: 86px; line-height: 1; }
-  .first { top: 90px; }
-  .amp { top: 176px; font-family: 'Pinyon Script', cursive; font-size: 80px; line-height: 1; color: #40587a; }
-  .second { top: 262px; }
-  .invite { top: 368px; font-style: italic; font-size: 28px; color: #636c7c; }
-  .where { top: 430px; font-size: 46px; font-weight: 500; letter-spacing: 0.06em; color: #7d5f2a; }
+  .pre { top: 72px; font-size: 21px; letter-spacing: 0.34em; text-transform: uppercase; color: #636c7c; }
+  .name { font-size: 94px; line-height: 1; }
+  .first { top: 101px; }
+  .amp { top: 189px; font-family: 'Pinyon Script', cursive; font-size: 72px; line-height: 1; color: #40587a; }
+  .second { top: 251px; }
+  .invite { top: 357px; font-style: italic; font-size: 31px; color: #636c7c; }
+  .where { top: 446px; font-size: 48px; font-weight: 500; letter-spacing: 0.06em; color: #7d5f2a; }
 </style>
 </head>
 <body>
+  <svg id="kit" width="0" height="0" style="position:absolute"></svg>
   <div class="card">
-    <span class="corner tl"></span><span class="corner br"></span>
+    <i class="band n"></i><i class="band s"></i>
+    <svg width="1140" height="570" viewBox="0 0 1140 570">
+      <rect x="18" y="18" width="1104" height="534" fill="none" stroke="url(#orn-foil)" stroke-width="3"/>
+      <rect x="39" y="39" width="1062" height="492" fill="none" stroke="#7d95b5" stroke-opacity="0.65" stroke-width="1.6"/>
+      <use href="#orn-star8" width="38" height="38" transform="translate(551 9.5)"/><use href="#orn-star8" width="38" height="38" transform="translate(551 522.5)"/>
+      <use href="#orn-spray-corner" width="110" height="150" transform="translate(17 17) scale(1.78)"/>
+      <use href="#orn-spray-corner" width="110" height="150" transform="translate(1123 553) rotate(180) scale(1.78)"/>
+      <use href="#orn-spray-light" width="90" height="120" transform="translate(1123 17) scale(-1.78 1.78)"/>
+      <use href="#orn-spray-light" width="90" height="120" transform="translate(17 553) scale(1.78 -1.78)"/>
+      <g color="#4d6d99"><use href="#orn-divider" width="160" height="20" transform="translate(402 402) scale(2.1)"/></g>
+    </svg>
     <p class="pre">Together with their families</p>
     <p class="name first">Saif</p>
     <p class="amp">&amp;</p>
