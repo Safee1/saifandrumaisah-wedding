@@ -8,18 +8,22 @@
    and its foot is the soles, so bottom = the ground line; --meet leaves their raised
    hands a hair apart at every width */
 .story {
-  --fig-w: clamp(60px, 16vw, 92px);
+  --fig-w: clamp(48px, 14.6vw, 92px);
   --fig-h: calc(var(--fig-w) * 1.5433);
-  --meet: calc(var(--fig-w) * 0.39);
-  /* the two houses: about a third of a phone's width, never taller than the
-     space beneath the envelope on a phone held sideways */
-  --house-w: min(clamp(99px, 31vw, 260px), 34vh);
+  --meet: calc(var(--fig-w) * 0.392);
+  /* the two houses: a third of a phone's width */
+  --house-w: min(clamp(104px, 33vw, 260px), 34vh);
   --house-x: 1.2vw;
   --heart: 24px;
-  --far: 0.4; /* their size on the doorstep */
+  --far: 0.25; /* on the doorstep they are as tall as the door */
 }
-@media (min-width: 900px) and (min-height: 600px) { .story { --house-x: 5.6vw; --heart: 34px; --far: 0.5; } }
-@media (max-height: 480px) and (orientation: landscape) { .story { --house-x: 62px; } } /* clear of the skip button */
+@media (min-width: 700px) { .story { --far: 0.3; } }
+@media (min-width: 900px) and (min-height: 600px) { .story { --house-x: 5.6vw; --heart: 34px; } }
+/* a phone held sideways: the houses fill the room either side of the letter (34.1vh is half its
+   width), clear of the skip button, and the couple are sized to them */
+@media (max-height: 480px) and (orientation: landscape) {
+  .story { --house-x: 62px; --house-w: min(50vw - 34.1vh - 72px, 48vh); --fig-w: min(72px, var(--house-w) * 0.42); --far: 0.26; }
+}
 .figure {
   --walk: 3.4s;
   --walk-delay: 0.9s;
@@ -37,7 +41,7 @@
 .figure .btn  { fill: #dcc08e; stroke: #7d5f2a; stroke-width: 0.25; }
 .figure .shoe { fill: #32251c; }
 .fig-r .shoe  { fill: #9c7638; }
-.figure .thin { fill: none; stroke: #e6dac6; stroke-width: 2; stroke-linecap: round; }
+.figure .thin { fill: none; stroke: #e6dac6; stroke-width: 1.7; stroke-linecap: round; }
 
 /* soft ground shadow that travels with each figure */
 .fig-bob { position: relative; }
@@ -65,9 +69,10 @@
 0%{transform:translateX(calc(-50% + 50vw - var(--house-x) - var(--house-w) * 0.319)) scaleX(-1) scale(var(--far));opacity:0;}
 2.5%{opacity:1;} 100%{transform:translateX(calc(-50% + var(--meet))) scaleX(-1);opacity:1;}
 }
-/* on a phone held sideways the letter lands on the couple: they bow out as it comes down */
+/* on a phone held sideways the letter lands on the couple: they bow out before it reaches them */
 @media (max-height: 480px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
-  .figure svg, .fig-bob::after { animation: heartGo 1s ease 10.4s forwards; }
+  .figure svg, .fig-bob::after { animation: heartGo 0.7s ease 9s forwards; }
+  .story { --bow: 8.9s; }
 }
 
 /* the body dips as a foot lands and rises as the legs pass */
