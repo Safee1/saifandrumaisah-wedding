@@ -19,11 +19,14 @@
   .card > svg { position: absolute; left: 0; top: 0; }
   .band { position: absolute; opacity: 0.72; }
   .n, .s { left: 0; right: 0; top: 0; bottom: 0; }
-  .band::before, .band::after { content: ''; position: absolute; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6'%3E%3CradialGradient id='b' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fbf0d4'/%3E%3Cstop offset='.45' stop-color='%23cfae78'/%3E%3Cstop offset='1' stop-color='%237d5f2a'/%3E%3C/radialGradient%3E%3Cpath d='M5.4 .7L1 3L5.4 3Z' fill='%23f6e7c4'/%3E%3Cpath d='M5.4 .7L9.8 3L5.4 3Z' fill='%23dcc08e'/%3E%3Cpath d='M5.4 5.3L9.8 3L5.4 3Z' fill='%239c7638'/%3E%3Cpath d='M5.4 5.3L1 3L5.4 3Z' fill='%23cfae78'/%3E%3Cpath d='M1 3L5.4 .7L9.8 3L5.4 5.3Z' fill='none' stroke='%237d5f2a' stroke-width='.3'/%3E%3Cpath d='M1.7 3L5.4 1.1' stroke='%23fffaf0' stroke-width='.3'/%3E%3Ccircle cx='12.1' cy='3' r='1.15' fill='url(%23b)' stroke='%237d5f2a' stroke-width='.15'/%3E%3C/svg%3E") 0 0 / 28px 12px repeat-x; }
-  .n::before, .n::after { top: 22.5px; } .s::before, .s::after { bottom: 22.5px; }
-  .n::before { left: 218px; } .n::after { right: 184px; } .s::before { left: 184px; } .s::after { right: 218px; }
-  .band::before { right: calc(50% + 22px); background-position: 100% 0; mask-image: linear-gradient(90deg, transparent, #000 40px); }
-  .band::after { left: calc(50% + 22px); background-position: -20.6px 0; mask-image: linear-gradient(270deg, transparent, #000 40px); }
+  .band::before, .band::after { content: ''; position: absolute; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6' viewBox='0 0 14 6'%3E%3CradialGradient id='b' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fbf0d4'/%3E%3Cstop offset='.45' stop-color='%23cfae78'/%3E%3Cstop offset='1' stop-color='%237d5f2a'/%3E%3C/radialGradient%3E%3Cpath d='M5.4 .7L1 3L5.4 3Z' fill='%23f6e7c4'/%3E%3Cpath d='M5.4 .7L9.8 3L5.4 3Z' fill='%23dcc08e'/%3E%3Cpath d='M5.4 5.3L9.8 3L5.4 3Z' fill='%239c7638'/%3E%3Cpath d='M5.4 5.3L1 3L5.4 3Z' fill='%23cfae78'/%3E%3Cpath d='M1 3L5.4 .7L9.8 3L5.4 5.3Z' fill='none' stroke='%237d5f2a' stroke-width='.3'/%3E%3Cpath d='M1.7 3L5.4 1.1' stroke='%23fffaf0' stroke-width='.3'/%3E%3Ccircle cx='12.1' cy='3' r='1.15' fill='url(%23b)' stroke='%237d5f2a' stroke-width='.15'/%3E%3C/svg%3E") 0 0 / 28px 12px repeat-x; }
+  .n::before, .n::after { top: 21px; } .s::before, .s::after { bottom: 21px; }
+  /* whole pieces only: six to eight tiles each way from the star */
+  .band::before { right: calc(50% + 20px); } .band::after { left: calc(50% + 20px); }
+  .n::before, .s::after { width: 336px; } .n::after, .s::before { width: 364px; }
+  .n::before, .s::before { background-position: 100% 0; }
+  .side { position: absolute; width: 12px; height: 56px; opacity: 0.72; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='14' viewBox='0 0 6 14'%3E%3CradialGradient id='b' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fbf0d4'/%3E%3Cstop offset='.45' stop-color='%23cfae78'/%3E%3Cstop offset='1' stop-color='%237d5f2a'/%3E%3C/radialGradient%3E%3Cg transform='translate(6 0) rotate(90)'%3E%3Cpath d='M5.4 .7L1 3L5.4 3Z' fill='%23dcc08e'/%3E%3Cpath d='M5.4 .7L9.8 3L5.4 3Z' fill='%239c7638'/%3E%3Cpath d='M5.4 5.3L9.8 3L5.4 3Z' fill='%23cfae78'/%3E%3Cpath d='M5.4 5.3L1 3L5.4 3Z' fill='%23f6e7c4'/%3E%3Cpath d='M1 3L5.4 .7L9.8 3L5.4 5.3Z' fill='none' stroke='%237d5f2a' stroke-width='.3'/%3E%3Cpath d='M1.7 3L5.4 4.9' stroke='%23fffaf0' stroke-width='.3'/%3E%3Ccircle cx='12.1' cy='3' r='1.15' fill='url(%23b)' stroke='%237d5f2a' stroke-width='.15'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 12px 28px repeat-y; }
+  .w { left: 21px; top: 307px; } .e { right: 21px; top: 207px; }
   p { margin: 0; position: absolute; left: 0; right: 0; white-space: nowrap; }
   .pre { top: 72px; font-size: 21px; letter-spacing: 0.34em; text-transform: uppercase; color: #636c7c; }
   .name { font-size: 94px; line-height: 1; }
@@ -37,16 +40,16 @@
 <body>
   <svg id="kit" width="0" height="0" style="position:absolute"></svg>
   <div class="card">
-    <i class="band n"></i><i class="band s"></i>
+    <i class="band n"></i><i class="band s"></i><i class="side w"></i><i class="side e"></i>
     <svg width="1140" height="570" viewBox="0 0 1140 570">
-      <rect x="18" y="18" width="1104" height="534" fill="none" stroke="url(#orn-foil)" stroke-width="3"/>
-      <rect x="39" y="39" width="1062" height="492" fill="none" stroke="#7d95b5" stroke-opacity="0.65" stroke-width="1.6"/>
-      <use href="#orn-star8" width="38" height="38" transform="translate(551 9.5)"/><use href="#orn-star8" width="38" height="38" transform="translate(551 522.5)"/>
-      <use href="#orn-star8" width="30" height="30" transform="translate(13.5 296)"/><use href="#orn-star8" width="30" height="30" transform="translate(1096.5 244)"/>
-      <use href="#orn-spray-corner" width="110" height="150" transform="translate(17 17) scale(1.78)"/>
-      <use href="#orn-spray-corner" width="110" height="150" transform="translate(1123 553) rotate(180) scale(1.78)"/>
-      <use href="#orn-spray-light" width="90" height="120" transform="translate(1123 17) scale(-1.78 1.78)"/>
-      <use href="#orn-spray-light" width="90" height="120" transform="translate(17 553) scale(1.78 -1.78)"/>
+      <rect x="18" y="18" width="1104" height="534" fill="none" stroke="url(#orn-foil)" stroke-width="2.6"/>
+      <rect x="35.848" y="35.848" width="1068.304" height="498.304" fill="none" stroke="#7d95b5" stroke-opacity="0.65" stroke-width="1.6"/>
+      <use href="#orn-star8" width="34" height="34" transform="translate(553 10)"/><use href="#orn-star8" width="34" height="34" transform="translate(553 526)"/>
+      <use href="#orn-star8" width="34" height="34" transform="translate(10 268)"/><use href="#orn-star8" width="34" height="34" transform="translate(1096 268)"/>
+      <use href="#orn-spray-corner" width="110" height="150" transform="translate(17 17) scale(1.52)"/>
+      <use href="#orn-spray-corner" width="110" height="150" transform="translate(1123 553) rotate(180) scale(1.52)"/>
+      <use href="#orn-spray-light" width="90" height="120" transform="translate(1123 17) scale(-1.52 1.52)"/>
+      <use href="#orn-spray-light" width="90" height="120" transform="translate(17 553) scale(1.52 -1.52)"/>
       <g color="#4d6d99"><use href="#orn-divider" width="160" height="20" transform="translate(402 402) scale(2.1)"/></g>
     </svg>
     <p class="pre">Together with their families</p>
