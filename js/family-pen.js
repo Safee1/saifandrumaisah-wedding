@@ -27,7 +27,8 @@
     '<path fill="#7d5f2a" d="M-.2-.3C10-1.4 26 .1 38.6-1 26 .9 10 .3-.2.5z"/><path fill="none" stroke="#fffaf0" stroke-width=".7" stroke-linecap="round" stroke-opacity=".85" d="M4.4-3.1C10.6-6.8 19-7.2 31-3.4"/></g>' +
     '<g id="ft-gs"><path fill="#e6cf9f" d="' + UP + '"/><path fill="#ab8649" d="' + DOWN + '"/><path fill="none" stroke="#7d5f2a" stroke-width="1" stroke-linejoin="round" d="M0 0C6.4-6.6 17.6-9 40-1 25 6.8 8.6 7.8 0 0z"/><path stroke="#7d5f2a" stroke-width=".9" d="M0 0q20-1 34-.8"/></g>' +
     '<g id="ft-gc"><path fill="url(#ft-gd)" d="M0 0C5-5 13-6.6 21-5.4c7 1 13 3.8 19 8.8-9-1.8-16-1-23 .2C10 4.6 4 3.6 0 0z"/><path fill="url(#ft-ga)" d="M0 0C5-5 13-6.6 21-5.4c7 1 13 3.8 19 8.8-8-5.6-17-5.8-25-4C9 .8 4 1.2 0 0z"/><path fill="none" stroke="#7d5f2a" stroke-width=".55" stroke-linejoin="round" d="M0 0C5-5 13-6.6 21-5.4c7 1 13 3.8 19 8.8-9-1.8-16-1-23 .2C10 4.6 4 3.6 0 0c4 1.2 9 .8 15-.6 8-1.8 17-1.6 25 4"/><path fill="none" stroke="#fffaf0" stroke-width=".7" stroke-linecap="round" d="M5-3.4c4.6-1.9 10-2.2 15-1"/></g>' +
-    '<g id="ft-gb" stroke-linejoin="round"><path fill="url(#ft-ga)" stroke="#7d5f2a" stroke-width=".7" d="M0-1C-5-5-5.4-12-.8-17.8 4-14.4 5.6-6 0-1z"/><path fill="#9c7638" fill-opacity=".75" d="M0-1C5.6-6 4-14.4-.8-17.8 1.8-12 1.6-6 0-1z"/><path fill="none" stroke="#7d5f2a" stroke-width=".45" d="M-1.2-15.5c-2 4.5-2 8.5.4 12.5"/><path fill="url(#ft-gd)" stroke="#6b4f20" stroke-width=".5" d="M0 2C-5 .8-5.4-4-4.6-8.4L0-3.6 4.6-7.4C5.4-3 4.4 1 0 2z"/></g>' +
+    '<g id="ft-gb" fill="none" stroke="#7d5f2a" stroke-width=".5" stroke-linejoin="round" stroke-linecap="round"><path fill="#f3e3bd" d="M-.2-.4c-5.2-2.6-6.4-9.6-1-17.6C2.4-15.8 6.8-7.4.4-.4z"/><path fill="#a07a3e" fill-opacity=".6" d="M-1.2-18C2.4-15.8 6.8-7.4.4-.4 3-6.4 1-12.4-1.2-18z"/><path d="M-1.2-18c2 5 2.8 11.2 1 17.6M-2-15.4C-3.8-11-3.8-6.4-2-2.4M-3.4-12.4c-1.2 3.4-1 6.4 0 8.6"/>' +
+    '<path fill="url(#ft-gd)" d="M0 2c-6.5-.9-6.8-8-4.4-12.8.6 3.4 1.8 5.6 3.4 7C-.8-5.8-.2-7.6.8-9.4c.8 2 1 3.8.8 5.6 1.6-1.2 2.8-3 3.8-5.2C6.4-3.4 4.6 1.4 0 2z"/><path d="M.6-7.4C.6-4.4.4-2 0 .6M4.8-6.8C4.2-3.4 2.6-.8.6 1.2"/><path stroke="#fff8e6" d="M-4.9-6.4c0 2.8 1.1 5.4 2.9 6.6"/></g>' +
     // the pair of rings on a marriage line, and the flower where branches part
     '<g id="ft-ring" fill="none"><g stroke="#7d5f2a" stroke-width="1.5"><circle cx="-1.7" r="2.35"/><circle cx="1.7" r="2.35"/></g><g stroke="#e6cf9f" stroke-width=".7"><circle cx="-1.7" r="2.35"/><circle cx="1.7" r="2.35"/></g><path stroke="#7d5f2a" stroke-width="1.5" d="M.1-1.5A2.35 2.35 0 0 1 .6.5"/><path stroke="#e6cf9f" stroke-width=".7" d="M-.1-1.7A2.35 2.35 0 0 1 .5.7"/></g>';
 
@@ -59,6 +60,10 @@
         out.push({ x: q[0], y: q[1], t: (i + u) / (n - 1) });
       }
     }
+    return measure(out);
+  }
+  // which way the line runs at each sample, how far along it is, and how far it has to go
+  function measure(out) {
     out.forEach(function (p, j) {
       var f = out[Math.max(0, j - 1)], g = out[Math.min(out.length - 1, j + 1)];
       var l = Math.hypot(g.x - f.x, g.y - f.y) || 1;
@@ -142,7 +147,7 @@
     return '<use href="#' + id + '" transform="translate(' + r1(x) + " " + r1(y) + ") rotate(" + r1(deg) + ") scale(" + Math.round(sx * 1000) / 1000 + (sy === sx ? "" : " " + Math.round(sy * 1000) / 1000) + ')"' + (extra || "") + "/>";
   }
   // one curl, drawn large: it leaves a line at the line's own width, winds up tighter and tighter, and ends in a bead
-  var CURL = { w: 40, h: 0 };
+  var CURL = { h: 0, pts: null };
   DEFS += (function () {
     var x = 0, y = 0, pts = [], i, n = 34, far = 0, high = 0;
     for (i = 0; i <= n; i++) {
@@ -153,6 +158,7 @@
     }
     pts.forEach(function (p) { p.x *= 40 / far; p.y *= 40 / far; });
     CURL.h = -high * 40 / far;
+    CURL.pts = pts;
     var tip = pts[n], w = function (p) { return 2 - 1.35 * p.t; };
     return '<g id="ft-tn">' + fill(ribbon(pts, w, function (p) { return -w(p); }), "currentColor") +
       '<circle cx="' + r1(tip.x) + '" cy="' + r1(tip.y) + '" r="3.3" fill="url(#orn-bead-g)" stroke="#7d5f2a" stroke-width=".7"/></g>' +
@@ -208,13 +214,24 @@
     function caps(it) { return it[0] === 1 && /bud|tip|jas|bloom|tendril/.test(it[4]); }
     var top = items.filter(caps), side = items.filter(function (it) { return !caps(it); });
     if (top.length && o.end === undefined) { o.end = top[0][4] === "tendril" ? 0.95 : 0.7; }
-    var st = stem(pal, curve(P, o.m || (w0 > 2 ? 6 : 4)), o);
-    return grow(pal, st, side) + st.art + grow(pal, st, top);
+    var line = curve(P, o.m || (w0 > 2 ? 6 : 4)), bead = "";
+    if (top.length && top[0][4] === "tendril") {   // the twig itself winds up into the curl: one line, thinner all the way
+      var e = line[line.length - 1], k = top[0][3] / 40, turn = top[0][1];
+      CURL.pts.slice(1).forEach(function (c) { line.push({ x: e.x + (e.tx * c.x - e.ty * c.y * turn) * k, y: e.y + (e.ty * c.x + e.tx * c.y * turn) * k, t: 1 }); });
+      measure(line);
+      o.end = 0.3;
+      o.run = line[line.length - 1].s - e.s;
+      e = line[line.length - 1];
+      bead = '<circle cx="' + r1(e.x) + '" cy="' + r1(e.y) + '" r="' + r1(3.6 * k) + '" fill="url(#orn-bead-g)" stroke="#7d5f2a" stroke-width=".35"/>';
+      top = [];
+    }
+    var st = stem(pal, line, o);
+    return grow(pal, st, side) + st.art + bead + grow(pal, st, top);
   }
 
   // ---- the same leaves as pictures for a stylesheet ----
   var SMALL = '<g id="orn-ls"><path fill="#a9bbd1" d="' + UP + '"/><path fill="#40587a" d="' + DOWN + '"/><path fill="none" stroke="#40587a" stroke-width="1.1" stroke-linejoin="round" d="M0 0C6.4-6.6 17.6-9 40-1 25 6.8 8.6 7.8 0 0z"/></g>' +
-    '<g id="orn-bs"><path fill="#fffdf9" stroke="#40587a" stroke-width="1.1" d="M0-1C-5-5-5.4-12-.8-17.8 4-14.4 5.6-6 0-1z"/><path fill="#a9bbd1" d="M0-1C5.6-6 4-14.4-.8-17.8 1.6-12 1.6-6 0-1z"/><path fill="none" stroke="#7d95b5" stroke-width=".8" d="M-1-15.5c-2 4.5-2 8 .2 11.5"/><path fill="#40587a" d="M0 2C-5 .8-5.4-4-4.6-8.4L0-3.6 4.6-7.4C5.4-3 4.4 1 0 2z"/></g>' +
+    '<g id="orn-bs" fill="none" stroke="#40587a" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round"><path fill="#fffdf9" d="M-.2-.4c-5.2-2.6-6.4-9.6-1-17.6C2.4-15.8 6.8-7.4.4-.4z"/><path fill="#a9bbd1" d="M-1.2-18C2.4-15.8 6.8-7.4.4-.4 3-6.4 1-12.4-1.2-18z"/><path stroke="#7d95b5" stroke-width=".6" d="M-2.4-14.8C-4-10.6-3.8-6.4-2-2.4"/><path fill="#5b7ba3" stroke="#223049" d="M0 2c-6.5-.9-6.8-8-4.4-12.8.6 3.4 1.8 5.6 3.4 7C-.8-5.8-.2-7.6.8-9.4c.8 2 1 3.8.8 5.6 1.6-1.2 2.8-3 3.8-5.2C6.4-3.4 4.6 1.4 0 2z"/><path stroke="#d5deea" d="M-4.6-6c0 2.6 1 4.8 2.8 6"/></g>' +
     '<g id="orn-fs"><g fill="#fdf8ef" stroke="#40587a" stroke-width="1.1"><path id="a" d="M0-1C-3-5-9-8-8.4-14c.6-4.4 5-5.4 8-3 2.8-2.8 7.8-1.4 8.4 3.4C8.4-8 3-5 0-1z"/><use href="#a" transform="rotate(72)"/><use href="#a" transform="rotate(144)"/><use href="#a" transform="rotate(216)"/><use href="#a" transform="rotate(288)"/></g><circle r="3.8" fill="#cfae78" stroke="#7d5f2a" stroke-width=".8"/></g>';
   var FOIL = '<linearGradient id="f" gradientUnits="userSpaceOnUse" x2="60" y2="60" spreadMethod="reflect"><stop stop-color="#9c7638"/><stop offset=".22" stop-color="#cfae78"/><stop offset=".42" stop-color="#f6e7c4"/><stop offset=".58" stop-color="#c9a56c"/><stop offset=".8" stop-color="#a07a3e"/><stop offset="1" stop-color="#d9bd8a"/></linearGradient>';
   var BEAD = '<radialGradient id="orn-bead-g" cx=".35" cy=".3" r=".8"><stop stop-color="#fbf0d4"/><stop offset=".45" stop-color="#cfae78"/><stop offset="1" stop-color="#7d5f2a"/></radialGradient>';

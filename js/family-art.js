@@ -65,16 +65,16 @@
       low += twig(pal, st, v ? 0.505 : 0.52, v ? [[62, 60], [92, 74], [124, 77]] : [[84, 63], [108, 80], [140, 84]],
         [[0.3, -u, 48, 15], [0.42, u, 44, 17], [0.62, -u, 42, 16], [0.74, u, 38, 14, "curl"], [0.9, -u, 46, 12, "small"], [1, u, v ? 8 : 4, v ? 15 : 14, "bud", 3]]);
       low += twig(pal, st, v ? 0.72 : 0.7, v ? [[190, 58], [202, 72]] : [[178, 56], [190, 73]],
-        [[0.4, u, 46, 13], [0.62, -u, 50, 14], [1, -u, 10, 15, "tendril"]]);
+        [[0.4, u, 46, 13], [0.62, -u, 50, 14], [1, -u, 0, 16, "tendril"]]);
       if (252 * k - edge > 60) {
         low += twig(pal, st, v ? 0.745 : 0.725, v ? [[212, 14], [222, -6], [217, -25]] : [[204, 12], [219, -6], [218, -28]],
           [[0.28, -s, 40, 15], [0.42, s, 46, 17], [0.62, -s, 44, 16], [0.78, s, 42, 14, "curl"], [0.92, -s, 50, 12, "small"], [1, s, 8, v ? 19 : 21, "jas", 9, 20]]);
         low += twig(pal, st, 0.83, [[266, 40], [283, 45], [296, 40]], [[0.4, u, 42, 14], [0.7, -u, 40, 14], [1, u, 10, 13, "bud", 2]]);
       }
       high += grow(pal, st, v ?
-        [[0.468, -1, 50, 17], [0.492, 1, 54, 21], [0.555, -1, 46, 19, "curl"], [0.585, 1, 50, 20], [0.655, -1, 52, 17], [0.688, 1, 44, 21], [0.79, -1, 48, 19], [0.805, 1, 56, 18],
+        [[0.468, -1, 50, 17], [0.462, 1, 52, 16], [0.555, -1, 46, 19, "curl"], [0.585, 1, 50, 20], [0.655, -1, 52, 17], [0.688, 1, 44, 21], [0.79, -1, 48, 19], [0.805, 1, 56, 18],
           [0.862, 1, 46, 17], [0.885, -1, 44, 18], [0.925, 1, 40, 15], [0.95, -1, 42, 13], [0.985, 1, 38, 10, "small", 0], [0.99, -1, 34, 10.5, "small", 0], [1, 1, 3, 10, "small", 0]] :
-        [[0.462, -1, 52, 20], [0.482, 1, 48, 16], [0.548, -1, 50, 21], [0.572, 1, 46, 18], [0.625, -1, 46, 19, "curl"], [0.662, 1, 52, 17], [0.772, 1, 50, 20], [0.79, -1, 54, 18],
+        [[0.462, -1, 52, 20], [0.482, 1, 48, 16], [0.572, 1, 46, 18], [0.612, -1, 46, 19, "curl"], [0.662, 1, 52, 17], [0.772, 1, 50, 20], [0.79, -1, 54, 18],
           [0.85, -1, 46, 18], [0.872, 1, 46, 17], [0.92, -1, 42, 15], [0.945, 1, 38, 13], [0.985, 1, 36, 10.5, "small", 0], [0.99, -1, 40, 10, "small", 0], [1, -1, 4, 10, "small", 0]]);
     });
     function twig(pal, st, t, P, items) {
@@ -126,10 +126,24 @@
       var c = l.getAttribute("d").match(/-?\d+(\.\d+)?/g).map(Number);
       runs.push({ cls: l.getAttribute("class"), a: c });
     });
+    // on an opened sheet, its frame too: 3px clear of the inner rule and of the corner sprays. Where a trunk
+    // runs close beside that rule the sheet leaves its side rules out, or the two read as one thick line
+    var card = el.closest(".fold-card"), from = 1, to = W - 1, taken = solid.slice();
+    if (card) {
+      var ox = 0, oy = 0, cw = card.offsetWidth, ch = card.offsetHeight;
+      for (var n = el; n && n !== card; n = n.offsetParent) { ox += n.offsetLeft; oy += n.offsetTop; }
+      var snug = runs.some(function (r) { return r.cls === "ln-spine" && (r.a[0] + ox < 20 || r.a[0] + ox > cw - 20); }), rule = snug ? 9 : 13;
+      card.classList.toggle("ft-snug", snug);
+      from = Math.max(from, rule - ox);
+      to = Math.min(to, cw - rule - ox);
+      [[0, 0, 42, 14], [0, 0, 14, 44], [cw - 26, 0, cw, 26], [0, ch - 26, 26, ch], [cw - 40, ch - 14, cw, ch], [cw - 14, ch - 42, cw, ch]].forEach(function (b) {
+        solid.push([b[0] - ox, b[1] - oy, b[2] - ox, b[3] - oy]);
+      });
+    }
     // free paper: 3px clear of every card and caption, 2px clear of every line, inside the chart
     function clear(pts, own) {
       return pts.every(function (p) {
-        return p[0] >= 1 && p[0] <= W - 1 && p[1] >= 0 &&
+        return p[0] >= from && p[0] <= to && p[1] >= 0 &&
           !solid.some(function (b) { return p[0] > b[0] - 3 && p[0] < b[2] + 3 && p[1] > b[1] - 3 && p[1] < b[3] + 3; }) &&
           !runs.some(function (r) {
             return r !== own && p[0] > Math.min(r.a[0], r.a[2]) - 2 && p[0] < Math.max(r.a[0], r.a[2]) + 2 &&
@@ -165,7 +179,7 @@
       var tall = len * Pen.CURL.h / 40, a = Math.min(x + dir * 2.2, x + dir * len), b = Math.max(x + dir * 2.2, x + dir * len), c = y - tall, d = y + 1, q = [];
       for (var i = 0; i < 5; i++) { for (var j = 0; j < 4; j++) { q.push([a + (b - a) * i / 4, c + (d - 1.5 - c) * j / 3]); } }
       var hit = runs.some(function (r) {
-        return Math.min(r.a[0], r.a[2]) < b + (dir > 0 ? 2 : 0) && Math.max(r.a[0], r.a[2]) > a - (dir > 0 ? 0 : 2) && Math.min(r.a[1], r.a[3]) < d && Math.max(r.a[1], r.a[3]) > c - 2;
+        return Math.min(r.a[0], r.a[2]) < b + (dir > 0 ? 4 : 0) && Math.max(r.a[0], r.a[2]) > a - (dir > 0 ? 0 : 4) && Math.min(r.a[1], r.a[3]) < d && Math.max(r.a[1], r.a[3]) > c - 2;
       });
       if (count > 360 || hit || !clear(q)) { return false; }
       claim(q);
@@ -261,13 +275,19 @@
     g.setAttribute("class", "ft-late");
     g.innerHTML = art;
     lines.appendChild(g);
-    var card = el.closest(".fold-card");
     if (card) {
-      // the pale branches fill what the family leaves free: cut off by the frame on a low sheet, whole on a tall one
-      var free = Math.min(270, (card.offsetWidth - Math.max(el.offsetWidth, 370)) / 2 - 20), low = card.offsetHeight < 600;
-      card.classList.toggle("ft-wide", free > 130);
-      card.style.setProperty("--ft-side", Math.round(Math.min(free, card.offsetHeight * 0.95)) + "px");
-      card.querySelectorAll(".ft-inner").forEach(function (b, i) { b.setAttribute("preserveAspectRatio", low ? (i ? "xMinYMid slice" : "xMinYMax slice") : "xMinYMax"); });
+      // a pale spray on either side, whole and clear of the corners: beside the family if there is room, or up beside the couple
+      var first = Math.min.apply(null, of("ln-bar").map(function (r) { return r.a[1] + oy; }).concat(ch)), best = null;
+      [[ch * 0.12, ch * 0.88], [44, first - 22]].forEach(function (z) {
+        var side = cw / 2 - 185;   // the title keeps its place
+        taken.concat(runs.map(function (r) { return r.a; })).forEach(function (b) {
+          if (b[1] + oy < z[1] && b[3] + oy > z[0]) { side = Math.min(side, b[0] + ox, cw - b[2] - ox); }
+        });
+        var w = Math.min(262, side - 42), size = Math.min(w / 150, (z[1] - z[0]) / 100);
+        if (!best || size > best.size) { best = { size: size, w: w, top: z[0], h: z[1] - z[0] }; }
+      });
+      card.classList.toggle("ft-wide", best.size > 0.72);
+      [["side", best.w], ["top", best.top], ["tall", best.h]].forEach(function (v) { card.style.setProperty("--ft-" + v[0], Math.round(Math.max(0, v[1])) + "px"); });
     }
   }
 
@@ -282,6 +302,18 @@
     return out + grow(NAVY, st, [[0.08, 1, 48, 30], [0.12, -1, 44, 26], [0.2, -1, 50, 30], [0.25, 1, 46, 28], [0.37, -1, 44, 30, "curl"], [0.42, 1, 50, 28], [0.5, -1, 46, 26], [0.52, 1, 48, 30],
       [0.63, 1, 46, 28], [0.67, -1, 50, 26], [0.78, 1, 44, 26], [0.84, -1, 46, 24], [0.9, 1, 40, 22], [0.95, -1, 38, 20], [1, 1, 6, 22, "bud", 2]]) + st.art;
   }
+  // a short spray that begins and ends on the paper, for the free sides of an opened sheet
+  function spray() {
+    var main = curve([[7, 73], [30, 63], [56, 65], [82, 54], [104, 36], [133, 27]], 6), st = stem(NAVY, main, { w0: 4.2, w1: 1.1, seed: 23, start: 7, end: 0.7 }), out = "";
+    [[0.3, [[38, 47], [47, 28]], [[0.45, -1, 48, 17], [0.7, 1, 46, 15], [1, 1, 6, 21, "jas", 7, 12]]],
+      [0.52, [[82, 72], [103, 79]], [[0.35, 1, 44, 17], [0.62, -1, 42, 16], [0.8, 1, 40, 13], [1, 1, 4, 17, "bud"]]],
+      [0.7, [[94, 26], [92, 12]], [[0.42, -1, 46, 15], [0.62, 1, 44, 14], [1, 1, 4, 13, "small", 0]]]].forEach(function (z) {
+      var p = main.reduce(function (b, q) { return Math.abs(q.t - z[0]) < Math.abs(b.t - z[0]) ? q : b; });
+      out += sprig(NAVY, [[p.x, p.y]].concat(z[1]), 2.4, 0.9, z[2], { collar: 1.2 });
+    });
+    return out + grow(NAVY, st, [[0.12, -1, 50, 18], [0.19, 1, 46, 17], [0.4, 1, 44, 18], [0.45, -1, 48, 19], [0.62, 1, 48, 18, "curl"], [0.8, 1, 44, 18], [0.86, -1, 42, 16], [0.94, 1, 38, 13]]) + st.art + grow(NAVY, st, [[1, 1, 4, 18, "bud"]]);
+  }
+  function spraySvg(cls) { return svg(cls, 150, 100, "0 0 150 100", '<use href="#ft-sp"/>'); }
   function branchSvg(cls) {
     var el = svg(cls, 156, 460, "0 -14 156 460", '<use href="#ft-br"/>');
     el.setAttribute("preserveAspectRatio", "xMinYMax");   // it grows out of the corner, however wide its box
@@ -291,7 +323,7 @@
   // note 101
   function ready(home) {
     if (!document.getElementById("ft-defs")) {
-      var d = svg("", 0, 0, "", "<defs>" + DEFS + '<g id="ft-br">' + branch() + "</g></defs>");
+      var d = svg("", 0, 0, "", "<defs>" + DEFS + '<g id="ft-br">' + branch() + '</g><g id="ft-sp">' + spray() + "</g></defs>");
       d.id = "ft-defs";
       d.style.cssText = "position:absolute";
       document.body.insertBefore(d, document.body.firstChild);
@@ -307,12 +339,15 @@
       home.insertBefore(branchSvg("ft-margin ft-right"), home.firstChild);
     }
     container.querySelectorAll(".fold-card").forEach(function (c) {
-      if (!c.querySelector(".ft-inner")) { c.appendChild(branchSvg("ft-inner")); c.appendChild(branchSvg("ft-inner ft-right")); }
+      if (!c.querySelector(".ft-inner")) { c.appendChild(spraySvg("ft-inner")); c.appendChild(spraySvg("ft-inner ft-right")); }
     });
     var hers = container.querySelector(".side-rumaisah");
     if (hers && !hers.querySelector(".ft-hers")) {
-      hers.appendChild(svg("ft-hers", 60, 34, "0 0 60 34", sprig(GOLD, [[20, 11], [28, 8.5], [34, 13], [29, 22], [30, 32]], 3, 1,
-        [[0.36, -1, 56, 13], [0.5, 1, 50, 13], [0.62, -1, 46, 13], [0.74, 1, 44, 12, "small"], [0.84, -1, 40, 10, "small"], [0.02, 1, 178, 11, "tendril"], [0.24, -1, 44, 10, "small"], [1, 1, 30, 8, "small", 0], [1, -1, 30, 8, "small", 0]]) + use("orn-fs", 20, 11, 8, 0.34, 0.34)));
+      // one light arch over her name: a flower near the top of it, single leaves with air between them, a curl and a bud to end
+      hers.appendChild(svg("ft-hers", 84, 34, "0 0 84 34",
+        sprig(GOLD, [[37, 9], [50, 8], [62, 13], [71, 22]], 2.4, 0.9, [[0.36, -1, 42, 12.5], [0.52, 1, 46, 12], [0.7, -1, 40, 11.5], [0.84, 1, 40, 10], [1, 1, 4, 11, "bud"]], { collar: 0.8 }) +
+        sprig(GOLD, [[37, 9], [25, 9.5], [15, 15]], 2.2, 0.9, [[0.42, 1, 44, 12.5], [0.6, -1, 44, 11.5], [0.88, 1, 42, 10], [1, -1, 0, 10, "tendril"]], { collar: 0.8 }) +
+        use("ft-gl", 39, 11, 74, 0.26, 0.26) + use("orn-ja", 37, 9.4, 14, 0.4, 0.4)));
     }
     if (!home.ftGrown) {
       home.ftGrown = true;

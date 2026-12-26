@@ -10,18 +10,23 @@
 .cn-person::before,.cn-person::after,.p-node::before,.p-node::after,.k-node::before,.k-node::after{content:"";position:absolute;pointer-events:none}
 .cn-person::before{inset:13.25px 4.75px 4.75px;border:10.5px solid transparent;border-image:none 14/10.5px stretch}
 #family .t2 .cn-name{transform:translateX(-2.5px)}
-.cn-person::after{--cs:31.5px 25.5px;inset:0;background:0 0/16px 10px round no-repeat,1px 11px/var(--cs) no-repeat,calc(100% - 1px) calc(100% - 1px)/var(--cs) no-repeat}
+.t1{--cap:linear-gradient(#5b7ba3 0 0);--rule:var(--cap)}.t2{--cap:linear-gradient(#b99668 0 0);--rule:linear-gradient(#a07a3e 0 0)}
+/* the band's fine rule: always the same whole number of screen dots */
+#family{--rw:1px;--ry:3px}@media (min-resolution:2dppx){#family{--rw:.5px;--ry:3.5px}}@media (min-resolution:3dppx){#family{--rw:.667px;--ry:3.333px}}
+/* the coloured rule runs clean over both top corners, where two borders would meet in a slant */
+.cn-person::after,.p-node::after,.k-node::after{inset:-3px -1px -1px;border:solid transparent;border-width:3px 1px 1px;border-radius:1px 1px 3px 3px}
+.cn-person::after{--cs:31.5px 25.5px;background:0 0/16px 10px round no-repeat padding-box,1px 11px/var(--cs) no-repeat,calc(100% - 1px) calc(100% - 1px)/var(--cs) no-repeat,0 9px/100% var(--rw) no-repeat padding-box,0 0/100% 3px no-repeat border-box}
 .p-node::before{inset:8px 3px 3px;border:9px solid transparent;border-image:none 9/9px stretch}
-.p-node::after{inset:0;background:0 0/12px 7px round no-repeat,0 100%/32px 20px no-repeat,100% 100%/32px 20px no-repeat}
+.p-node::after{background:0 0/12px 7px round no-repeat padding-box,0 100%/32px 20px no-repeat,100% 100%/32px 20px no-repeat,0 6px/100% var(--rw) no-repeat padding-box,0 0/100% 3px no-repeat border-box}
 .k-node::before{inset:5px 2px 2px;border:9px solid transparent;border-image:none 9/9px stretch}
-.k-node::after{inset:0;background:0 0/6px 4px round no-repeat,calc(100% - 1px) 100%/20px 13px no-repeat}
-.k-node:nth-child(even)::after{background-position:0 0,1px 100%}
+.k-node::after{background:0 0/6px 4px round no-repeat padding-box,calc(100% - 1px) 100%/20px 13px no-repeat,0 var(--ry)/100% var(--rw) no-repeat padding-box,0 0/100% 3px no-repeat border-box}
+.k-node:nth-child(even)::after{background-position:0 0,1px 100%,0 var(--ry),0 0}
 #family .is-anchor{border-color:#a07a3e;border-width:3px 1.5px 1.5px;box-shadow:0 0 0 2px var(--bg),0 0 0 3px #b99668,0 5px 14px rgba(90,70,60,.12)}
-.is-anchor.is-anchor::after{background:0 0/6px 4px round no-repeat,0 100%/40px 20px no-repeat,100% 100%/40px 20px no-repeat}
+.is-anchor.is-anchor::after{background:0 0/6px 4px round no-repeat padding-box,0 calc(100% - .5px)/40px 20px no-repeat,100% calc(100% - .5px)/40px 20px no-repeat,0 var(--ry)/100% var(--rw) no-repeat padding-box}
 .ft-on .fu-rootdot,.ft-on .loners-cap{background:none;box-shadow:none}
 .ft-on .side-label{margin-bottom:1.1rem}
 .ft-on .side-label::after{width:92px;height:14px;margin-top:.2rem;background:center/92px 14px no-repeat}
-.ft-hers{position:absolute;left:50%;top:-39px;margin-left:-30px;overflow:visible;pointer-events:none}
+.ft-hers{position:absolute;left:50%;top:-39px;margin-left:-42px;overflow:visible;pointer-events:none}
 @media (min-width:640px){.cn-person::after{--cs:42px 34px}.cn-person::before{inset:14px 6px 6px;border-width:14px;border-image-width:14px}.ft-hers{display:none}.tree-full .ft-hers{display:block}}
 #family .fold-card{isolation:isolate;border-radius:3px;background:linear-gradient(180deg,rgba(230,213,196,.5),rgba(246,239,228,.3) 7px,rgba(236,225,208,.75) 8px,rgba(255,255,255,0) 22px),var(--fibre),linear-gradient(172deg,#fffefb,var(--card) 46%,#fbf6ec);box-shadow:inset 0 0 0 1px rgba(185,150,104,.45),0 1px 1px rgba(90,70,60,.1),0 12px 30px rgba(90,70,60,.14)}
 #family .tree-full .fold-card,#family .fold[data-inflow] .fold-card,#family .fold[data-keep-open] .fold-card{padding:1.5rem .5rem 1.4rem;box-shadow:inset 0 0 0 1px rgba(185,150,104,.45),0 1px 1px rgba(90,70,60,.1),0 8px 22px rgba(90,70,60,.08)}
@@ -33,7 +38,7 @@
 .ft-margin,.ft-inner{position:absolute;left:0;z-index:-1;pointer-events:none;display:none;opacity:.1}
 .ft-right.ft-right{left:auto;right:0;transform:scaleX(-1)}
 @media (min-width:1080px){.ft-margin{display:block;top:17rem;width:calc(50% - 480px);max-width:190px;height:auto}.ft-whole .ft-margin{display:none}}
-@media (min-width:768px){.tree-full .ft-wide .ft-inner{display:block;left:10px;bottom:10px;width:var(--ft-side);height:min(100% - 20px,600px)}.tree-full .ft-wide .ft-right{left:auto;right:10px}}
+@media (min-width:768px){.tree-full .ft-wide .ft-inner{display:block;left:22px;top:var(--ft-top);width:var(--ft-side);height:var(--ft-tall)}.tree-full .ft-wide .ft-right{left:auto;right:22px}}
 @keyframes ftStem{from{opacity:0;transform:scaleY(.2)}}
 @keyframes ftLeaf{from{opacity:0;transform:translateY(-4px)}}
 @keyframes ftCard{from{opacity:0;transform:translateY(6px)}}
