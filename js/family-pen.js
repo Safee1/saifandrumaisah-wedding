@@ -10,9 +10,9 @@
 
   // note 95
   var NS = "http://www.w3.org/2000/svg";
-  var NAVY = { edge: "#1b2740", body: "url(#ft-nv)", dark: "#16213a", lit: "#b9c9dd", vein: "#d5deea", flat: "#40587a",
+  var NAVY = { edge: "#1b2740", body: "url(#ft-nv)", dark: "#16213a", lit: "#b9c9dd", vein: "#d5deea", flat: "#40587a", line: "#5b7ba3", stalk: "#34507a",
     leaf: "orn-lf", small: "orn-ls", curl: "orn-lc", bud: "orn-bu", tip: "orn-bs", bloom: "orn-fs" };
-  var GOLD = { edge: "#7d5f2a", body: "url(#orn-foil-u)", dark: "#6b4f20", lit: "#fff8e6", vein: "#7d5f2a", flat: "#b99668",
+  var GOLD = { edge: "#7d5f2a", body: "url(#orn-foil-u)", dark: "#6b4f20", lit: "#fff8e6", vein: "#7d5f2a", flat: "#b99668", line: "#b99668", stalk: "#9c7638",
     leaf: "ft-gl", small: "ft-gs", curl: "ft-gc", bud: "ft-gb", tip: "ft-gb", bloom: "orn-fs" };
 
   // the gold twins of the kit's slate leaves and bud, on the same outlines
@@ -31,7 +31,10 @@
     // the pair of rings on a marriage line, and the flower where branches part
     '<g id="ft-ring" fill="none"><g stroke="#7d5f2a" stroke-width="1.5"><circle cx="-1.7" r="2.35"/><circle cx="1.7" r="2.35"/></g><g stroke="#e6cf9f" stroke-width=".7"><circle cx="-1.7" r="2.35"/><circle cx="1.7" r="2.35"/></g><path stroke="#7d5f2a" stroke-width="1.5" d="M.1-1.5A2.35 2.35 0 0 1 .6.5"/><path stroke="#e6cf9f" stroke-width=".7" d="M-.1-1.7A2.35 2.35 0 0 1 .5.7"/></g>';
 
-  function r1(n) { return Math.round(n * 10) / 10; }
+  // a tenth of a pixel on the page; finer for the small pictures, which are looked at closely
+  var grain = 10;
+  function r1(n) { return Math.round(n * grain) / grain; }
+  function fine(on) { grain = on ? 100 : 10; }
   // the same small "chance" every time: leaves never jump on a redraw
   function seeded(s) {
     return function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -48,7 +51,8 @@
     for (i = 0; i < n - 1; i++) {
       var a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
       for (k = 0; k < m || (i === n - 2 && k === m); k++) {
-        var u = k / m, q = [0, 1].map(function (j) {
+        // closer together towards the tip, where the line runs out
+        var u = i === n - 2 ? 1 - Math.pow(1 - k / m, 1.6) : k / m, q = [0, 1].map(function (j) {
           return 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u +
             (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u);
         });
@@ -59,7 +63,9 @@
       var f = out[Math.max(0, j - 1)], g = out[Math.min(out.length - 1, j + 1)];
       var l = Math.hypot(g.x - f.x, g.y - f.y) || 1;
       p.tx = (g.x - f.x) / l; p.ty = (g.y - f.y) / l;
+      p.s = j ? f.s + Math.hypot(p.x - f.x, p.y - f.y) : 0;
     });
+    out.forEach(function (p) { p.left = out[out.length - 1].s - p.s; });
     return out;
   }
   function smooth(q, first) {
@@ -86,14 +92,22 @@
   // note 96
   function stem(pal, pts, o) {
     var rim = o.w0 > 4 ? 0.45 : o.w0 > 2.5 ? 0.35 : 0.2, w0 = o.w0 / 2, w1 = o.w1 / 2, knots = o.knots || [];
+    var run = o.run || 4 * o.w1 + 3;
+    // how much of its width is left: a stem runs out to a point, or to the neck of the bud it carries
+    function thin(p) {
+      var v = (o.end || 0) + (1 - (o.end || 0)) * Math.pow(Math.min(1, p.left / run), 0.72);
+      return o.start ? v * Math.pow(Math.min(1, p.s / o.start), 0.72) : v;
+    }
     function h(p) {
       var w = w1 + (w0 - w1) * Math.pow(1 - p.t, o.pow || 1.3);
       knots.forEach(function (k) { w += 0.9 * (w0 / 4.5) * Math.exp(-Math.pow((p.t - k) / 0.018, 2)); });
-      return w;
+      if (o.collar) { w += o.collar * Math.exp(-p.s / 3.2); }
+      return w * thin(p);
     }
+    function edge(p) { return h(p) + rim * thin(p); }
     function shade(p) { return -p.ty * 0.5 + p.tx * 0.87; }   // above 0: this side is turned from the light
     function k(v) { return Math.max(0, v); }
-    var s = fill(ribbon(pts, function (p) { return h(p) + rim; }, function (p) { return -h(p) - rim; }), pal.edge);
+    var s = fill(ribbon(pts, edge, function (p) { return -edge(p); }), pal.edge);
     s += fill(ribbon(pts, h, function (p) { return -h(p); }), o.w0 > 4 ? pal.body : pal.flat);
     if (o.w0 > 2) {   // a card's little sprigs are too fine to show it
       s += fill(ribbon(pts, h, function (p) { return h(p) * (1 - 1.05 * k(shade(p))); }) +
@@ -102,12 +116,12 @@
     if (o.w0 > 4) {
       s += fill(ribbon(pts, h, function (p) { return h(p) * (1 - 0.42 * k(shade(p))); }) +
         ribbon(pts, function (p) { return -h(p); }, function (p) { return -h(p) * (1 - 0.42 * k(-shade(p))); }), pal.dark, ".3");
-      var rnd = seeded(o.seed || 7), t = (o.from || 0) + 0.02, last = pts[pts.length - 1].t;
+      var rnd = seeded(o.seed || 7), t = (o.from || 0) + 0.02;
       while (t < 0.86) {
-        var len = 0.05 + rnd() * 0.07, off = -0.62 + rnd() * 1.24, a = t, b = t + len;
+        var len = 0.05 + rnd() * 0.07, off = -0.62 + rnd() * 1.24, a = t, b = t + len, tint = rnd() > 0.42 ? pal.dark : pal.lit;
         var part = pts.filter(function (p) { return p.t >= a && p.t <= b; });
-        if (part.length > 2 && a >= pts[0].t && b <= last) {
-          s += hair(smooth(offset(part, function (p) { return off * h(p) * (1 - 0.25 * Math.sin((p.t - a) / len * 3.14)); }), "M"), rnd() > 0.42 ? pal.dark : pal.lit, 0.45, ".6");
+        if (part.length > 1) {
+          s += hair(smooth(offset(part, function (p) { return off * h(p) * (1 - 0.25 * Math.sin((p.t - a) / len * 3.14)); }), "M"), tint, 0.45, ".6");
         }
         t += 0.024 + rnd() * 0.03;
       }
@@ -127,12 +141,26 @@
   function use(id, x, y, deg, sx, sy, extra) {
     return '<use href="#' + id + '" transform="translate(' + r1(x) + " " + r1(y) + ") rotate(" + r1(deg) + ") scale(" + Math.round(sx * 1000) / 1000 + (sy === sx ? "" : " " + Math.round(sy * 1000) / 1000) + ')"' + (extra || "") + "/>";
   }
-  function tendril(pal, x, y, deg, len, flip) {
-    var c = curve([[0, 0], [6, 0.6], [11, -2.6], [12.4, -7.4], [9.2, -10.4], [5.9, -8.6], [6.5, -5.6], [8.6, -5.8]], 3);
-    var s = len / 13;
-    return '<g transform="translate(' + r1(x) + " " + r1(y) + ") rotate(" + r1(deg) + ") scale(" + r1(s * 100) / 100 + " " + (flip ? -1 : 1) * r1(s * 100) / 100 + ')">' +
-      fill(ribbon(c, function (p) { return 0.62 - 0.36 * p.t; }, function (p) { return -0.62 + 0.36 * p.t; }), pal.flat) +
-      '<circle cx="8.6" cy="-5.8" r="1.25" fill="url(#orn-bead-g)" stroke="#7d5f2a" stroke-width=".25"/></g>';
+  // one curl, drawn large: it leaves a line at the line's own width, winds up tighter and tighter, and ends in a bead
+  var CURL = { w: 40, h: 0 };
+  DEFS += (function () {
+    var x = 0, y = 0, pts = [], i, n = 34, far = 0, high = 0;
+    for (i = 0; i <= n; i++) {
+      var a = -8.3 * Math.pow(i / n, 1.75) + 0.5 * Math.sin(i / n * 5.2) * (1 - i / n), step = 1 - 0.68 * i / n;
+      pts.push({ x: x, y: y, tx: Math.cos(a), ty: Math.sin(a), t: i / n });
+      far = Math.max(far, x); high = Math.min(high, y);
+      x += Math.cos(a) * step; y += Math.sin(a) * step;
+    }
+    pts.forEach(function (p) { p.x *= 40 / far; p.y *= 40 / far; });
+    CURL.h = -high * 40 / far;
+    var tip = pts[n], w = function (p) { return 2 - 1.35 * p.t; };
+    return '<g id="ft-tn">' + fill(ribbon(pts, w, function (p) { return -w(p); }), "currentColor") +
+      '<circle cx="' + r1(tip.x) + '" cy="' + r1(tip.y) + '" r="3.3" fill="url(#orn-bead-g)" stroke="#7d5f2a" stroke-width=".7"/></g>' +
+      // where a trunk narrows to the line that meets a card
+      '<path id="ft-nd" fill="currentColor" d="M-.9-7C-.9-3-1.9-2.6-1.9-.4-1.9 1.4-.7 2.2-.6 6.5H.6C.7 2.2 1.9 1.4 1.9-.4 1.9-2.6.9-3 .9-7z"/>';
+  })();
+  function tendril(pal, x, y, deg, len, flip, ink) {
+    return use("ft-tn", x, y, deg, len / 40, flip ? -len / 40 : len / 40, ' color="' + (ink || pal.flat) + '"');
   }
 
   // note 97
@@ -144,9 +172,16 @@
       var deg = Math.atan2(dy, dx) * 57.3, s = len / 40, away = it[5] === undefined ? 2 : it[5];
       var e = st.h(p) * 0.7, bx = p.x - p.ty * side * e, by = p.y + p.tx * side * e;
       var x = bx + dx * away, y = by + dy * away;
+      // what ends a stem is seated on it: a bud a little way down over the neck, a curl straight on
+      if (it[0] === 1 && kind === "tendril") { return tendril(pal, p.x - dx * 0.8, p.y - dy * 0.8, deg, len, side < 0 !== (it[6] === 1)); }
+      if (it[0] === 1 && (kind === "bud" || kind === "tip")) { return use(pal[kind], p.x - dx * len * 0.06, p.y - dy * len * 0.06, deg + 90, len / 20, len / 20); }
       if (kind === "tendril") { return tendril(pal, bx, by, deg, len, side < 0 !== (it[6] === 1)); }
       var reach = kind === "bloom" || kind === "jas" ? away : away + 1;
-      var stalk = away ? hair("M" + r1(p.x) + " " + r1(p.y) + "Q" + r1(bx + p.tx * away * 0.45) + " " + r1(by + p.ty * away * 0.45) + " " + r1(bx + dx * reach) + " " + r1(by + dy * reach), pal.edge, len > 15 ? 1 : 0.8) : "";
+      // the stalk leaves the bark with a wide foot and thins to the leaf
+      var foot = Math.min(1.7, 0.5 + len * 0.06), ex = bx + dx * reach, ey = by + dy * reach, mx = bx + dx * reach * 0.45, my = by + dy * reach * 0.45;
+      function pt(a, b) { return r1(a) + " " + r1(b); }
+      var stalk = away > 0 ? fill("M" + pt(bx - p.tx * foot, by - p.ty * foot) + "Q" + pt(mx + dy * 0.45, my - dx * 0.45) + " " + pt(ex + dy * 0.3, ey - dx * 0.3) +
+        "L" + pt(ex - dy * 0.3, ey + dx * 0.3) + "Q" + pt(mx - dy * 0.45, my + dx * 0.45) + " " + pt(bx + p.tx * foot, by + p.ty * foot) + "Z", pal.stalk) : "";
       if (kind === "bloom") { return stalk + use(pal.bloom, x, y, it[6] || 0, len / 34, len / 34); }
       if (kind === "jas") { return stalk + use("orn-ja", x, y, it[6] || 0, len / 34, len / 34); }
       if (kind === "bud" || kind === "tip") { return stalk + use(pal[kind], x, y, deg + 90, len / 20, len / 20); }
@@ -170,13 +205,16 @@
   function sprig(pal, P, w0, w1, items, more) {
     var o = more || {};
     o.w0 = w0; o.w1 = w1;
-    var st = stem(pal, curve(P, o.m || (w0 > 2 ? 6 : 3)), o);
-    return grow(pal, st, items) + st.art;
+    function caps(it) { return it[0] === 1 && /bud|tip|jas|bloom|tendril/.test(it[4]); }
+    var top = items.filter(caps), side = items.filter(function (it) { return !caps(it); });
+    if (top.length && o.end === undefined) { o.end = top[0][4] === "tendril" ? 0.95 : 0.7; }
+    var st = stem(pal, curve(P, o.m || (w0 > 2 ? 6 : 4)), o);
+    return grow(pal, st, side) + st.art + grow(pal, st, top);
   }
 
   // ---- the same leaves as pictures for a stylesheet ----
   var SMALL = '<g id="orn-ls"><path fill="#a9bbd1" d="' + UP + '"/><path fill="#40587a" d="' + DOWN + '"/><path fill="none" stroke="#40587a" stroke-width="1.1" stroke-linejoin="round" d="M0 0C6.4-6.6 17.6-9 40-1 25 6.8 8.6 7.8 0 0z"/></g>' +
-    '<g id="orn-bs"><path fill="#fffdf9" stroke="#40587a" stroke-width="1.1" d="M0-1C-5-5-5.4-12-.8-17.8 4-14.4 5.6-6 0-1z"/><path fill="#40587a" d="M0 2C-5 .8-5.4-4-4.6-8.4L0-3.6 4.6-7.4C5.4-3 4.4 1 0 2z"/></g>' +
+    '<g id="orn-bs"><path fill="#fffdf9" stroke="#40587a" stroke-width="1.1" d="M0-1C-5-5-5.4-12-.8-17.8 4-14.4 5.6-6 0-1z"/><path fill="#a9bbd1" d="M0-1C5.6-6 4-14.4-.8-17.8 1.6-12 1.6-6 0-1z"/><path fill="none" stroke="#7d95b5" stroke-width=".8" d="M-1-15.5c-2 4.5-2 8 .2 11.5"/><path fill="#40587a" d="M0 2C-5 .8-5.4-4-4.6-8.4L0-3.6 4.6-7.4C5.4-3 4.4 1 0 2z"/></g>' +
     '<g id="orn-fs"><g fill="#fdf8ef" stroke="#40587a" stroke-width="1.1"><path id="a" d="M0-1C-3-5-9-8-8.4-14c.6-4.4 5-5.4 8-3 2.8-2.8 7.8-1.4 8.4 3.4C8.4-8 3-5 0-1z"/><use href="#a" transform="rotate(72)"/><use href="#a" transform="rotate(144)"/><use href="#a" transform="rotate(216)"/><use href="#a" transform="rotate(288)"/></g><circle r="3.8" fill="#cfae78" stroke="#7d5f2a" stroke-width=".8"/></g>';
   var FOIL = '<linearGradient id="f" gradientUnits="userSpaceOnUse" x2="60" y2="60" spreadMethod="reflect"><stop stop-color="#9c7638"/><stop offset=".22" stop-color="#cfae78"/><stop offset=".42" stop-color="#f6e7c4"/><stop offset=".58" stop-color="#c9a56c"/><stop offset=".8" stop-color="#a07a3e"/><stop offset="1" stop-color="#d9bd8a"/></linearGradient>';
   var BEAD = '<radialGradient id="orn-bead-g" cx=".35" cy=".3" r=".8"><stop stop-color="#fbf0d4"/><stop offset=".45" stop-color="#cfae78"/><stop offset="1" stop-color="#7d5f2a"/></radialGradient>';
@@ -202,7 +240,7 @@
   }
 
   return {
-    NAVY: NAVY, GOLD: GOLD, UP: UP, DOWN: DOWN, DEFS: DEFS, r1: r1, seeded: seeded, curve: curve, stem: stem,
+    NAVY: NAVY, GOLD: GOLD, UP: UP, DOWN: DOWN, DEFS: DEFS, CURL: CURL, r1: r1, fine: fine, smooth: smooth, offset: offset, fill: fill, seeded: seeded, curve: curve, stem: stem,
     use: use, tendril: tendril, grow: grow, svg: svg, sprig: sprig, picture: picture
   };
 });

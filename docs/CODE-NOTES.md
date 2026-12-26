@@ -306,21 +306,29 @@ Every byte on the invitation page is sent to a phone, and the page has a first-l
 
 Everything the drawn tree wears: card frames, sprigs, bands, the trunk, the opened sheets, the growing-in. It is fetched with the drawings, after the first load (note 99). Without it the plain cards of index.html stand.
 
-- `border-image:none`, and backgrounds with places but no picture: the pictures come from js/family-art.js, which adds its own rules straight after this file
+- `border-image:none`, and backgrounds with places but no picture: the pictures come from js/family-frames.js, which adds its own rules straight after this file
 - `.ft-on .flow-link path`: the plain legs still mark where the branches end; the drawn trunk covers them
 - `.ft-whole .ft-margin`: the whole-family view fills the width, so the margin branches step aside
+- `.cn-person::before` and its phone sizes: the frame and the corner sprays shrink together, so a spray always sits on the frame's own corner
+- `.ft-grow`: trunk, then parents, then the lines with the children, then the opened sheets as one piece. The lines never stand alone
+- `@media (forced-colors:active)`: every picture comes off the cards and sheets, the borders stay. The cards' see-through frame borders would turn solid there, so the frames are not drawn at all
 
 ## js/family-pen.js
 
 - note 95, at `var NS = "http://www.w3.org/2000/svg";`: the two inks and the gold twins of the kit's leaves. Fetched with js/family-art.js, never on first load
-- note 96, at `function stem(pal, pts, o) {`: a tapered stem: a soft edge, the body, a shaded side and a lit side. Knots swell it where a twig leaves
-- note 97, at `function grow(pal, st, items) {`: sets leaves, buds and flowers along a stem: place, side, angle, length, kind, bend
+- note 96, at `function stem(pal, pts, o) {`: a tapered stem: a soft edge, the body, a shaded side and a lit side. Knots swell it where a twig leaves. It thins to a point over its last few pixels (`end` keeps some width for a bud, `start` thins the other end too, `collar` widens the foot of a twig)
+- note 97, at `function grow(pal, st, items) {`: sets leaves, buds and flowers along a stem: place, side, angle, length, kind, bend. A stalk starts at the bark, so draw what this returns before the stem. A bud, flower or curl at the very end sits on the tip
+- `CURL`: one curl for every line end, drawn at 40 units and tinted with `color`
 
 ## js/family-art.js
 
 - note 98, at `function trunk(container) {`: the trunk under the couple: two stems, navy and gold, that twist once and part. Drawn in real pixels from where the cards stand, and only again when those change
-- note 100, at `function chart(el, lines) {`: leaves, blossom and tendrils on a family's lines. The lines themselves are never moved. Every piece is tried against the cards, the captions and the other lines first, and left out if it would touch. The order is fixed, so a redraw puts back the same leaves
-- note 101, at `function ready(home) {`: the pictures for the frames, made once, before the tap. Safari spends about 4 ms opening each of the thirty; opened ahead of time the tree appears in a quarter of the time. `dress` then adds the sprigs and margin branches, once per drawing of the tree. It grows in once per visit to the page
+- note 100, at `function chart(el, lines) {`: leaves, blossom and tendrils on a family's lines. The lines themselves are never moved. Every piece is tried against the cards, the captions and the other lines first, and left out if it would touch. Two trunks close together take turns with small upright leaves, and a very long chart is leafed more thinly. The order is fixed, so a redraw puts back the same leaves
+- note 101, at `function ready(home) {`: once, before the tap: the shapes the drawings share, and the card frames. `dress` then adds the sprigs and margin branches, once per drawing of the tree. It grows in once per visit to the page
+
+## js/family-frames.js
+
+- note 102, at `var NAVY = Pen.NAVY`: the card frames, bands and corner sprigs, sent to the stylesheet as pictures. Safari spends about 4 ms opening each of the thirty, so they are opened one by one before the tap. The couple's own are on at once; the families' are switched on when all have been opened, so a tap in the first half second shows the tree without waiting for them. Keep each corner sprig inside its picture, and each frame's corner inside the cut of its border picture: what crosses the edge is chopped or stretched
 
 ## js/family-plan.js
 

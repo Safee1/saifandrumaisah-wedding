@@ -8,23 +8,24 @@
 #family .cn-name{font-size:clamp(1.2rem,5.2vw,1.65rem);line-height:1.25}
 #family .cn-heart{width:22px;height:22px}
 .cn-person::before,.cn-person::after,.p-node::before,.p-node::after,.k-node::before,.k-node::after{content:"";position:absolute;pointer-events:none}
-.cn-person::before{inset:11px 4px 4px;border:12px solid transparent;border-image:none 12/12px stretch}
-.cn-person::after{--cs:29px 24.6px;inset:0;background:center 0/16px 9px repeat-x,3px 12px/var(--cs) no-repeat,calc(100% - 3px) calc(100% - 3px)/var(--cs) no-repeat}
-.p-node::before{inset:8px 3px 3px;border:7px solid transparent;border-image:none 7/7px stretch}
-.p-node::after{inset:0;background:center 0/12px 7px repeat-x,1px 100%/30px 20px no-repeat,calc(100% - 1px) 100%/30px 20px no-repeat}
-.k-node::before{inset:5px 2px 2px;border:7px solid transparent;border-image:none 7/7px stretch}
-.k-node::after{inset:0;background:center 0/6px 4px repeat-x,calc(100% - 1px) 100%/20px 13px no-repeat}
-.k-node:nth-child(even)::after{background-position:center 0,1px 100%}
+.cn-person::before{inset:13.25px 4.75px 4.75px;border:10.5px solid transparent;border-image:none 14/10.5px stretch}
+#family .t2 .cn-name{transform:translateX(-2.5px)}
+.cn-person::after{--cs:31.5px 25.5px;inset:0;background:0 0/16px 10px round no-repeat,1px 11px/var(--cs) no-repeat,calc(100% - 1px) calc(100% - 1px)/var(--cs) no-repeat}
+.p-node::before{inset:8px 3px 3px;border:9px solid transparent;border-image:none 9/9px stretch}
+.p-node::after{inset:0;background:0 0/12px 7px round no-repeat,0 100%/32px 20px no-repeat,100% 100%/32px 20px no-repeat}
+.k-node::before{inset:5px 2px 2px;border:9px solid transparent;border-image:none 9/9px stretch}
+.k-node::after{inset:0;background:0 0/6px 4px round no-repeat,calc(100% - 1px) 100%/20px 13px no-repeat}
+.k-node:nth-child(even)::after{background-position:0 0,1px 100%}
 #family .is-anchor{border-color:#a07a3e;border-width:3px 1.5px 1.5px;box-shadow:0 0 0 2px var(--bg),0 0 0 3px #b99668,0 5px 14px rgba(90,70,60,.12)}
-.is-anchor.is-anchor::after{background:center 0/6px 4px repeat-x,0 100%/40px 20px no-repeat,100% 100%/40px 20px no-repeat}
+.is-anchor.is-anchor::after{background:0 0/6px 4px round no-repeat,0 100%/40px 20px no-repeat,100% 100%/40px 20px no-repeat}
 .ft-on .fu-rootdot,.ft-on .loners-cap{background:none;box-shadow:none}
 .ft-on .side-label{margin-bottom:1.1rem}
 .ft-on .side-label::after{width:92px;height:14px;margin-top:.2rem;background:center/92px 14px no-repeat}
 .ft-hers{position:absolute;left:50%;top:-39px;margin-left:-30px;overflow:visible;pointer-events:none}
-@media (min-width:640px){.cn-person::after{--cs:40px 34px}.ft-hers{display:none}.tree-full .ft-hers{display:block}}
+@media (min-width:640px){.cn-person::after{--cs:42px 34px}.cn-person::before{inset:14px 6px 6px;border-width:14px;border-image-width:14px}.ft-hers{display:none}.tree-full .ft-hers{display:block}}
 #family .fold-card{isolation:isolate;border-radius:3px;background:linear-gradient(180deg,rgba(230,213,196,.5),rgba(246,239,228,.3) 7px,rgba(236,225,208,.75) 8px,rgba(255,255,255,0) 22px),var(--fibre),linear-gradient(172deg,#fffefb,var(--card) 46%,#fbf6ec);box-shadow:inset 0 0 0 1px rgba(185,150,104,.45),0 1px 1px rgba(90,70,60,.1),0 12px 30px rgba(90,70,60,.14)}
 #family .tree-full .fold-card,#family .fold[data-inflow] .fold-card,#family .fold[data-keep-open] .fold-card{padding:1.5rem .5rem 1.4rem;box-shadow:inset 0 0 0 1px rgba(185,150,104,.45),0 1px 1px rgba(90,70,60,.1),0 8px 22px rgba(90,70,60,.08)}
-#family .fold-card::after{inset:4px;border:1px solid transparent;border-radius:0;border-image:none 36/36px stretch}
+#family .fold-card::after{inset:4px;border:1px solid transparent;border-radius:0;border-image:none 40/40px stretch}
 .ft-on .fold-card .tw-title{padding:0 34px;line-height:1.5;text-wrap:balance}
 .ft-on .fold-card .tw-title::after{content:"";display:block;height:14px;margin-top:.25rem;background:center/92px 14px no-repeat}
 #family .fold-caret{top:-9px;width:14px;height:14px;margin-left:-7px;border:1px solid #b99668;border-radius:0 85% 0 85%;background:linear-gradient(45deg,#fbf3e2 46%,#b99668 46% 54%,#ecdab6 54%)}
@@ -32,13 +33,20 @@
 .ft-margin,.ft-inner{position:absolute;left:0;z-index:-1;pointer-events:none;display:none;opacity:.1}
 .ft-right.ft-right{left:auto;right:0;transform:scaleX(-1)}
 @media (min-width:1080px){.ft-margin{display:block;top:17rem;width:calc(50% - 480px);max-width:190px;height:auto}.ft-whole .ft-margin{display:none}}
-@media (min-width:768px){.tree-full .ft-wide .ft-inner{display:block;left:5px;bottom:5px;width:160px;height:min(100% - 34px,440px)}.tree-full .ft-wide .ft-right{left:auto;right:5px}}
+@media (min-width:768px){.tree-full .ft-wide .ft-inner{display:block;left:10px;bottom:10px;width:var(--ft-side);height:min(100% - 20px,600px)}.tree-full .ft-wide .ft-right{left:auto;right:10px}}
 @keyframes ftStem{from{opacity:0;transform:scaleY(.2)}}
 @keyframes ftLeaf{from{opacity:0;transform:translateY(-4px)}}
 @keyframes ftCard{from{opacity:0;transform:translateY(6px)}}
-.ft-grow .ft-stem{transform-origin:50% 0;animation:ftStem .7s cubic-bezier(.22,.8,.36,1) backwards}
-.ft-grow .ft-late{animation:ftLeaf .5s cubic-bezier(.22,.8,.36,1) .4s backwards}
-.ft-grow .ft-leaves{animation:ftLeaf .5s cubic-bezier(.22,.8,.36,1) .55s backwards}
-.ft-grow .p-node{animation:ftCard .5s cubic-bezier(.22,.8,.36,1) .35s backwards}
-.ft-grow .k-node{animation:ftCard .5s cubic-bezier(.22,.8,.36,1) .5s backwards}
+@keyframes ftShow{from{opacity:0}}
+.ft-grow :is(.ft-stem,.ft-late,.ft-leaves,.p-node,.k-node,.lines,.fu-cap,.fold-card){animation:ftCard .5s cubic-bezier(.22,.8,.36,1) backwards}
+.ft-grow .ft-stem{transform-origin:50% 0;animation-name:ftStem;animation-duration:.7s}
+.ft-grow .ft-late{animation-name:ftLeaf;animation-delay:.38s}
+.ft-grow .ft-leaves{animation-name:ftLeaf;animation-delay:.5s}
+.ft-grow .p-node{animation-delay:.12s}
+.ft-grow :is(.lines,.fu-cap){animation-name:ftShow;animation-delay:.2s}
+.ft-grow .k-node{animation-delay:.24s}
+.ft-grow .fold-card{animation-name:ftShow;animation-delay:.36s}
+.ft-grow .fold-card :is(.p-node,.k-node,.lines,.fu-cap,.ft-late){animation:none}
 @media (max-width:340px){#family .k-node{padding-bottom:.75rem}#family .k-node .tag{letter-spacing:.02em}}
+
+@media (forced-colors:active){#family :is(.cn-person,.p-node,.k-node,.fold-card){background:Canvas;border-color:CanvasText}#family .fold-card{border:1px solid CanvasText}#family :is(.cn-person,.p-node,.k-node)::before,#family :is(.cn-person,.p-node,.k-node,.fold-card)::after,.ft-margin.ft-margin,.fold-card .ft-inner.ft-inner{display:none}}

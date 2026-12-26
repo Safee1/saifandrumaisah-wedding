@@ -20,7 +20,7 @@ test("the tree drawings wait for the unlock button, exist and carry the shared s
   assert.ok(list, "the unlock button names its drawings");
   const shared = html.match(/js\/tree-gate\.js\?v=(\d+)/)[1];
   const files = (list[1] || list[2]).split(" ");
-  assert.strictEqual(files.length, 3);
+  assert.strictEqual(files.length, 4);   // one stylesheet; the pen, the card frames and the tree itself
   for (const f of files) {
     const [name, stamp] = f.split("?v=");
     assert.strictEqual(stamp, shared, name + " has another stamp");
