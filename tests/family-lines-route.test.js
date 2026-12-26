@@ -63,3 +63,16 @@ test("every coordinate is a finite number", () => {
   const r = L.routeRows([row(200, [100, 220, 340]), row(300, [100, 220]), row(400, [160])], 220, 120);
   r.paths.forEach((p) => xsOf(p.d).forEach((n) => assert.ok(Number.isFinite(n))));
 });
+
+test("a trunk only a few pixels beside the last lone box sways across to it, with no kink of a bar", () => {
+  const first = { top: 200, xs: [100], lx: 60, boxes: [{ x: 60, w: 80 }] };   // no gap: trunk at 52
+  const at = (x) => L.routeRows([first, row(300, [x])], 100, 120);
+  const swayed = at(55);
+  assert.equal(swayed.paths.filter((p) => p.cls === "ln-bar").length, 1, "only the first row has a bar");
+  const n = xsOf(swayed.paths[swayed.paths.length - 1].d);
+  assert.deepEqual(n.slice(0, 2), [52, 286], "it starts where the trunk ends");
+  assert.deepEqual(n.slice(2, 4), [55, 300], "it lands on the middle of the box");
+  assert.deepEqual(n.slice(-2), [52, 286], "and is drawn all the way back to the trunk");
+  assert.deepEqual(swayed.dot, { x: 100, y: 186 }, "the flower keeps its place");
+  assert.equal(at(80).paths.filter((p) => p.cls === "ln-bar").length, 2, "a real step still has its bar");
+});

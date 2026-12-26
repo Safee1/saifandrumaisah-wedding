@@ -104,6 +104,14 @@
         maxX = Math.max(maxX, nextTrunk);
       }
       out.push({ cls: "ln-spine", d: "M" + trunkX + " " + prevBarY + " L" + trunkX + " " + barY });
+      // note: sway
+      if (idx && row.xs.length === 1 && nextTrunk === null && maxX - minX > 0.5 && maxX - minX < 7) {
+        var x = row.xs[0];
+        out.push({ cls: "ln-tick", d: "M" + trunkX + " " + barY + " M" + x + " " + row.top +
+          " C" + x + " " + (barY + 8) + " " + trunkX + " " + (barY + 9) + " " + trunkX + " " + (barY + 4) + " L" + trunkX + " " + barY });
+        prevBarY = barY;
+        return;
+      }
       if (maxX - minX > 0.5) {
         out.push({ cls: "ln-bar", d: "M" + minX + " " + barY + " L" + maxX + " " + barY });
       }
