@@ -198,7 +198,11 @@
     for (var i = units.length - 1; i >= 0; i--) {
       if (units[i].offsetWidth) { drawUnit(units[i], chart, svg); }
     }
+    if (art()) { art().chart(chart, svg); }
   }
+
+  // the leaves and flowers (js/family-art.js) arrive with the tree; without them the lines still stand
+  function art() { return typeof self !== "undefined" && self.FamilyArt; }
 
   function drawAll(scope) {
     var charts = scope.querySelectorAll(".chart");
@@ -230,6 +234,7 @@
       var y = (r.top + (heading ? heading.offsetTop : 0) - 8 - frame.top) / sy;
       leg.setAttribute("d", stacked ? "M60 2 L60 " + y : "M60 2 L60 22 L" + x + " 22 L" + x + " " + y);
     });
+    if (art()) { art().trunk(scope); }
   }
 
   return { drawFlow: drawFlow, draw: draw, drawAll: drawAll, routeRows: routeRows, nearestGap: nearestGap };

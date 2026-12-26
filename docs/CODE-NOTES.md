@@ -263,6 +263,7 @@ Every byte on the invitation page is sent to a phone, and the page has a first-l
 - note 31, at `function syncControls(keepStill) {`: the hint and "see the whole family" only show when they can do something. keepStill: the hint sits above the tree, so hold the tree where it is
 - note 32, at `FamilyFolds.afterPaint(function () {`: bring the top of the tree back into view either way, once it has been redrawn: Safari drops a smooth scroll that the redraw interrupts
 - note 33, at `function unlock(auto) {`: No tree data is fetched until "see our family tree" is tapped — nothing about the tree, kids included, goes over the network on page load. The one exception: this tab has opened it already. auto: that return visit, which must not move the page or the focus
+- note 99, at `var art = null;`: The drawings are no part of the first load: they are fetched as the unlock button comes into view, or on the tap. FamilyArt only exists once the styles and both scripts are here, so if one is lost or slow (2.5 s) the plain tree is shown, and dressed later if they still arrive
 
 ## js/family-tree.js
 
@@ -300,6 +301,26 @@ Every byte on the invitation page is sent to a phone, and the page has a first-l
 - note 59, at `svg.style.display = "none";`: and take it out of the layout while measuring: Safari otherwise keeps the old, wider scroll area after a phone is turned back upright
 - note 60, at `var units = chart.querySelectorAll(".fu");`: deepest families first, so a nested couple has settled over its own children before its parents' bar is measured through it
 - note 61, at `function drawFlow(scope) {`: The couple's two branches: each leg ends over the middle of its side, just above the side's heading. Stacked sides (phones) get one short stem down the middle instead. Measured from the laid-out page.
+
+## css/family-art.css
+
+Everything the drawn tree wears: card frames, sprigs, bands, the trunk, the opened sheets, the growing-in. It is fetched with the drawings, after the first load (note 99). Without it the plain cards of index.html stand.
+
+- `border-image:none`, and backgrounds with places but no picture: the pictures come from js/family-art.js, which adds its own rules straight after this file
+- `.ft-on .flow-link path`: the plain legs still mark where the branches end; the drawn trunk covers them
+- `.ft-whole .ft-margin`: the whole-family view fills the width, so the margin branches step aside
+
+## js/family-pen.js
+
+- note 95, at `var NS = "http://www.w3.org/2000/svg";`: the two inks and the gold twins of the kit's leaves. Fetched with js/family-art.js, never on first load
+- note 96, at `function stem(pal, pts, o) {`: a tapered stem: a soft edge, the body, a shaded side and a lit side. Knots swell it where a twig leaves
+- note 97, at `function grow(pal, st, items) {`: sets leaves, buds and flowers along a stem: place, side, angle, length, kind, bend
+
+## js/family-art.js
+
+- note 98, at `function trunk(container) {`: the trunk under the couple: two stems, navy and gold, that twist once and part. Drawn in real pixels from where the cards stand, and only again when those change
+- note 100, at `function chart(el, lines) {`: leaves, blossom and tendrils on a family's lines. The lines themselves are never moved. Every piece is tried against the cards, the captions and the other lines first, and left out if it would touch. The order is fixed, so a redraw puts back the same leaves
+- note 101, at `function ready(home) {`: the pictures for the frames, made once, before the tap. Safari spends about 4 ms opening each of the thirty; opened ahead of time the tree appears in a quarter of the time. `dress` then adds the sprigs and margin branches, once per drawing of the tree. It grows in once per visit to the page
 
 ## js/family-plan.js
 

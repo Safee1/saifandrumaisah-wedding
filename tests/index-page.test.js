@@ -15,6 +15,20 @@ test("every js/ and css/ reference on the page carries the same ?v= stamp", () =
   assert.strictEqual(new Set(stamps).size, 1, "stamps differ: " + stamps.join(","));
 });
 
+test("the tree drawings wait for the unlock button, exist and carry the shared stamp", () => {
+  const list = html.match(/id="unlockFamily"[^>]*data-art="([^"]+)"|data-art="([^"]+)"[^>]*id="unlockFamily"/);
+  assert.ok(list, "the unlock button names its drawings");
+  const shared = html.match(/js\/tree-gate\.js\?v=(\d+)/)[1];
+  const files = (list[1] || list[2]).split(" ");
+  assert.strictEqual(files.length, 3);
+  for (const f of files) {
+    const [name, stamp] = f.split("?v=");
+    assert.strictEqual(stamp, shared, name + " has another stamp");
+    assert.ok(fs.existsSync(path.join(root, name)), name + " is missing");
+    assert.ok(!html.includes('src="' + name) && !html.includes('href="' + name), name + " must not be part of the first load");
+  }
+});
+
 test("every stamped js/ and css/ file exists in the repo", () => {
   const files = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)\?v=\d+"/g)].map((m) => m[1]);
   for (const f of files) {

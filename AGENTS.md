@@ -35,8 +35,9 @@ A small wedding website for Saif & Rumaisah.
   - `js/family-plan.js` — pure tree planning (graph, crown couple, side layout). No DOM.
   - `js/family-folds.js` — how a tucked-away family opens and closes (attachFoldToggle, KEEP_OPEN, floating vs in-page placement, full-view mode). About 380 lines.
   - `js/family-tree.js` — DOM rendering of the box-chart tree and its cards (buildMiniFold/buildSiblingFold, exports setFullView); depends on FamilyPlan and FamilyFolds. The unlock gate itself is `js/tree-gate.js` (behaviour) and `index.html` (markup and `.unlock-btn` styles), not here.
-  - `js/tree-gate.js` — the home page's wiring for the tree: unlock button, hint and whole-family button, return visit, family code. Loaded after `js/family-tree.js`; uses `revealOnScroll` from `index.html`'s inline script. About 190 lines.
+  - `js/tree-gate.js` — the home page's wiring for the tree: unlock button, hint and whole-family button, return visit, family code, fetching the tree drawings. Loaded after `js/family-tree.js`; uses `revealOnScroll` from `index.html`'s inline script. About 240 lines.
   - `js/family-lines.js` — draws the SVG connector lines (marriage/spine/children bar) between rendered boxes. Pure DOM measurement, no data knowledge.
+  - `js/family-pen.js`, `js/family-art.js`, `css/family-art.css` — the drawn tree: trunk, leaves on the lines, card frames, opened sheets. Fetched by `js/tree-gate.js` as the unlock button comes into view, from the `data-art` list on `#unlockFamily` (stamped like every other file: bump it too). Art only: the tree must still work without them. About 220 and 370 lines.
   - `js/tree-data.js`, `js/rsvp-data.js`, `js/blessings-data.js` — Supabase REST access.
   - `js/countdown.js` — countdown logic.
   - `js/rsvp-copy.js` — the "Copy my reply" panel on rsvp.html, shown when a reply will not send. It stores nothing on the device (a reply can hold health details). About 95 lines.
@@ -45,7 +46,7 @@ A small wedding website for Saif & Rumaisah.
   - `js/travel.js` — travel checklist logic (reply-by = date − 3 months, passport-until = date + 2 weeks + 6 months, checklist copy, localStorage ticks). Guests book and pay their own travel — no copy may imply otherwise (tested).
   - `js/addressee.js` — cleans the `?to=` envelope name and picks its size.
   - `js/opening.js` — when the intro plays (first visit, or a new `?to=` name), keeping the page behind it out of reach, fitting the envelope name under the seal, and clearing the hidden scene away afterwards. About 95 lines.
-  - `css/family-tree.css` — the close button on an in-page family card, the phone stem under the couple, and smaller long names on very small screens. About 25 lines.
+  - `css/family-tree.css` — the close button on an in-page family card, the height of the phone stem under the couple, and smaller long names on very small screens. About 25 lines.
   - `css/envelope.css` — the intro envelope, its liner and the wax seal (moved out of `index.html`'s inline `<style>`; the rest of the intro's CSS is still inline). Decorative textures are inline SVG data URIs, no image files.
   - `css/story-figures.css` — the two walking figures in the intro story: silhouette styles, the walk to the centre and the walk cycle (legs, arms, coat, gown, veil). Limb and cloth pivots are user-unit `transform-origin`s that match the SVG in `index.html`; change the art and the pivots together. The two `url(#...)` gradient fills stay inline in `index.html` on purpose (`tests/story-figures.test.js`).
   - `css/facts-closing.css` — the "Good to know" lines and the closing picture. The picture's coat and gown are painted with the `#g-coat` / `#g-gown` gradients defined in the opening's SVG in `index.html`; do not remove or rename them. About 30 lines.

@@ -1,7 +1,9 @@
 /* notes: docs/CODE-NOTES.md */
 .flow-link.is-stem{height:30px}
 .fold-close{display:none}
-.fold[data-inflow="1"] .fold-close,.fold[data-keep-open="1"] .fold-close{display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:2;min-height:44px;margin:.9rem auto 0;padding:.6rem 1.15rem;box-sizing:border-box;cursor:pointer;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--side);background:var(--card);border:1px solid rgba(185,150,104,.75);border-radius:999px}
+.fold[data-inflow="1"] .fold-close,.fold[data-keep-open="1"] .fold-close{display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:2;min-height:44px;margin:.9rem auto 0;padding:.6rem 1.15rem;box-sizing:border-box;cursor:pointer;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--side);background:var(--card);border:1px solid rgba(160,122,62,.85);border-radius:4px;box-shadow:inset 0 0 0 2.5px var(--card),inset 0 0 0 3.2px rgba(185,150,104,.6),0 1px 1px rgba(90,70,60,.1)}
 .tree-full .fold .fold-close{display:none}
 .fold-close:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
-@media (max-width:340px){div.k-node,div.p-node{padding-left:.2rem;padding-right:.2rem}p.node-name.is-mid{font-size:.82rem;letter-spacing:0}p.node-name.is-long{font-size:.73rem;letter-spacing:0}}
+@media (max-width:340px){.p-node .node-name{padding:0 5px}#family .k-node::before{inset:5px 0 2px}div.k-node,div.p-node{padding-left:.2rem;padding-right:.2rem}p.node-name.is-mid{font-size:.82rem;letter-spacing:0}p.node-name.is-long{font-size:.73rem;letter-spacing:0}}
+.family-section{isolation:isolate}
+#family .rv,#family .rv-draw{transition-property:none}

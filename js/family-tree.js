@@ -47,7 +47,7 @@
     var pb = makeEl("div", "cn-person " + (TINTS[b.side] || "t1"));
     pb.appendChild(makeEl("p", "cn-name", b.name));
     wrap.appendChild(pa);
-    wrap.appendChild(svgUse("cn-heart", "0 0 24 24", "#heart-shape", 18));
+    wrap.appendChild(svgUse("cn-heart", "0 0 24 24", "#orn-heart", 18));
     wrap.appendChild(pb);
     return wrap;
   }
@@ -313,6 +313,7 @@
     });
     container.appendChild(sides);
 
+    if (typeof self !== "undefined" && self.FamilyArt) { self.FamilyArt.dress(container); }
     FamilyLines.drawAll(container);
     FamilyLines.drawFlow(container);
     // web fonts change name widths — redraw once they land, and on resize

@@ -142,6 +142,38 @@
     line.textContent = text;
   }
 
+  // note 99
+  var art = null;
+  function loadArt() {
+    art = art || new Promise(function (done) {
+      setTimeout(done, 2500);
+      function lost() { art = null; done(); }
+      function lay(tag, set, then) {
+        var el = document.createElement(tag), sheet = tag === "link" && document.querySelector('link[href*="family-tree.css"]');
+        el.onerror = lost;
+        el.onload = then;
+        set(el);
+        document.head.insertBefore(el, sheet ? sheet.nextSibling : null);
+      }
+      // a missing piece leaves the plain tree: the drawing starts only when all three are here
+      var files = unlockBtn.getAttribute("data-art").split(" "), left = files.length;
+      function here() {
+        left -= 1;
+        if (left) { return; }
+        window.FamilyArt = window.FamilyArtKit;
+        FamilyArt.ready(unlockBtn.closest(".family-section"));
+        // came later than the tree: dress what is already standing
+        if (container.querySelector(".sides")) { FamilyArt.dress(container); FamilyTree.redraw(container); }
+        done();
+      }
+      files.forEach(function (file) {
+        if (/\.css/.test(file)) { lay("link", function (el) { el.rel = "stylesheet"; el.href = file; }, here); }
+        else { lay("script", function (el) { el.async = false; el.src = file; }, here); }
+      });
+    });
+    return art;
+  }
+
   // note 33
   function unlock(auto) {
     if (loading) { return; }
@@ -149,8 +181,11 @@
     unlockBtn.disabled = true;
     treeLine("status", "unlocking the families…");
 
-    Promise.resolve().then(function () { return TreeData.fetchApprovedTree(); }).then(function (data) {
-      paint(data);
+    var drawn = loadArt();
+    Promise.resolve().then(function () { return TreeData.fetchApprovedTree(); }).then(function (rows) {
+      return drawn.then(function () { return rows; });
+    }).then(function (rows) {
+      paint(rows);
       try { sessionStorage.setItem("treeOpen", "1"); } catch (e) {}
       wireToggle();
       if (!auto) {
@@ -173,6 +208,13 @@
     });
   }
   unlockBtn.addEventListener("click", function () { unlock(false); });
+  // fetched as the button comes into view, so the tap does not wait for them
+  if ("IntersectionObserver" in window) {
+    var near = new IntersectionObserver(function (seen) {
+      if (seen.some(function (e) { return e.isIntersecting; })) { near.disconnect(); loadArt(); }
+    }, { rootMargin: "200px" });
+    near.observe(unlockBtn);
+  }
 
   // "Back to the tree" from another page: open it again in the same tab
   var seen = null;
