@@ -10,7 +10,7 @@
   var SUPABASE_URL = "https://rfopieelzxvnmfhdvqqf.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmb3BpZWVsenh2bm1maGR2cXFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3NDA4MDcsImV4cCI6MjEwMjMxNjgwN30.B7QgmJbG4CC457U4KP3OtCjrveJ7kpFjk2y2GtL5b24";
 
-  // note 14
+  // note: net-fallback
   var globalRoot = typeof self !== "undefined" ? self : this;
   var Net = (globalRoot && globalRoot.Net) || (typeof require === "function" ? require("./net.js") : null);
   function guarded(run, ms) {
@@ -45,7 +45,7 @@
     });
   }
 
-  // note 15
+  // note: check
   function check(row) {
     var name = (row.name || "").trim();
     var message = (row.message || "").trim();
@@ -56,7 +56,7 @@
     if (message.length > 280) { return { field: "message", text: "Please keep it under 280 letters — short and sweet." }; }
     if (email) {
       if (email.length > 200) { return { field: "email", text: "That email is a little long." }; }
-      // note 16
+      // note: email-rule
       if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) { return { field: "email", text: "That email doesn't look quite right — or just leave it blank." }; }
     }
     return null;
@@ -73,7 +73,7 @@
     return problem ? problem.field : null;
   }
 
-  // note 17
+  // note: short-name
   var FAMILY_WORD = /^(auntie|aunty|aunt|uncle|khala|khalu|khalo|chacha|chachu|chachi|mamu|mamoo|mumani|phupho|phupo|phuppo|phupha|phuppa|tayi|masi|massi|mausi|baji|bhabi|bhabhi|cousin)$/i;
   // the same in Arabic and Urdu script, compared without vowel marks
   var FAMILY_WORD_ARABIC = /^(خالة|خاله|خالہ|خالتو|خالو|خال|عمة|عمه|عمتو|عمو|عم|آنٹی|انکل|چچا|چاچا|چاچو|چچی|چاچی|ماموں|مامو|مامی|ممانی|پھوپھو|پھوپھی|پھپھو|پھوپھا|تایا|تائی|ماسی|باجی|بھابھی|بھابی)$/;
@@ -123,7 +123,7 @@
     });
   }
 
-  // note 18
+  // note: same-id
   var pending = null;
   function idFor(body) {
     var key = JSON.stringify([body.name, body.message, body.email || ""]);
@@ -131,7 +131,7 @@
     return pending.id;
   }
 
-  // note 19
+  // note: saved-or-not
   function submit(row) {
     var problem = validate(row);
     if (problem) { return Promise.reject(new Error(problem)); }
@@ -159,7 +159,7 @@
       });
     }).then(function () {
       pending = null;
-      // note 20
+      // note: same-thanks
       notify({ kind: "blessing_submitted", summary: "New blessing from " + name });
       if (email) {
         notify({ kind: "blessing_thanks", email: email, name: name, message: message });
@@ -168,7 +168,7 @@
     });
   }
 
-  // note 21
+  // note: notify
   function notify(payload) {
     try {
       guarded(function (signal) {

@@ -26,7 +26,8 @@
   .n::before, .s::after { width: 336px; } .n::after, .s::before { width: 364px; }
   .n::before, .s::before { background-position: 100% 0; }
   .side { position: absolute; width: 12px; height: 56px; opacity: 0.72; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='14' viewBox='0 0 6 14'%3E%3CradialGradient id='b' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fbf0d4'/%3E%3Cstop offset='.45' stop-color='%23cfae78'/%3E%3Cstop offset='1' stop-color='%237d5f2a'/%3E%3C/radialGradient%3E%3Cg transform='translate(6 0) rotate(90)'%3E%3Cpath d='M5.4 .7L1 3L5.4 3Z' fill='%23dcc08e'/%3E%3Cpath d='M5.4 .7L9.8 3L5.4 3Z' fill='%239c7638'/%3E%3Cpath d='M5.4 5.3L9.8 3L5.4 3Z' fill='%23cfae78'/%3E%3Cpath d='M5.4 5.3L1 3L5.4 3Z' fill='%23f6e7c4'/%3E%3Cpath d='M1 3L5.4 .7L9.8 3L5.4 5.3Z' fill='none' stroke='%237d5f2a' stroke-width='.3'/%3E%3Cpath d='M1.7 3L5.4 4.9' stroke='%23fffaf0' stroke-width='.3'/%3E%3Ccircle cx='12.1' cy='3' r='1.15' fill='url(%23b)' stroke='%237d5f2a' stroke-width='.15'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 12px 28px repeat-y; }
-  .w { left: 21px; top: 307px; } .e { right: 21px; top: 207px; }
+  /* a bead next to the star, whichever way the pieces run */
+  .w { left: 21px; top: 307px; background-position: 0 -20px; } .e { right: 21px; top: 207px; }
   p { margin: 0; position: absolute; left: 0; right: 0; white-space: nowrap; }
   .pre { top: 72px; font-size: 21px; letter-spacing: 0.34em; text-transform: uppercase; color: #636c7c; }
   .name { font-size: 94px; line-height: 1; }
@@ -46,6 +47,8 @@
       <rect x="35.848" y="35.848" width="1068.304" height="498.304" fill="none" stroke="#7d95b5" stroke-opacity="0.65" stroke-width="1.6"/>
       <use href="#orn-star8" width="34" height="34" transform="translate(553 10)"/><use href="#orn-star8" width="34" height="34" transform="translate(553 526)"/>
       <use href="#orn-star8" width="34" height="34" transform="translate(10 268)"/><use href="#orn-star8" width="34" height="34" transform="translate(1096 268)"/>
+      <!-- where a full spray leaves room for one bead only -->
+      <g fill="url(#orn-bead-g)" stroke="#7d5f2a" stroke-width=".3" opacity=".72"><circle cx="27" cy="259" r="2.3"/><circle cx="1113" cy="311" r="2.3"/></g>
       <use href="#orn-spray-corner" width="110" height="150" transform="translate(17 17) scale(1.52)"/>
       <use href="#orn-spray-corner" width="110" height="150" transform="translate(1123 553) rotate(180) scale(1.52)"/>
       <use href="#orn-spray-light" width="90" height="120" transform="translate(1123 17) scale(-1.52 1.52)"/>

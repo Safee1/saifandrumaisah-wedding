@@ -1,7 +1,4 @@
-/* The walk on wide screens (min-width: 1100px only). There is more ground to cover
-   here, so the same walk takes ten steps and eases less sharply, or the feet would
-   skate. Contacts sit on the odd twentieths, the legs pass on the even ones; pivots,
-   rest pose and the reduced-motion guard are those of css/story-figures.css. */
+/* notes: docs/CODE-NOTES.md */
 .fig-l { animation: walkL var(--walk) cubic-bezier(.4,.2,.4,1) var(--walk-delay) both; }
 .fig-r { animation: walkR var(--walk) cubic-bezier(.4,.2,.4,1) var(--walk-delay) both; }
 .fig-bob { animation: bobW var(--walk) var(--stride) var(--walk-delay) both; }

@@ -1,4 +1,4 @@
-// note 72
+// note: travel
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
   else { root.Travel = factory(); }
@@ -13,7 +13,7 @@
   // "2027-08-23" or a full ISO timestamp -> a date at local midday (no DST edge)
   function parse(iso) {
     if (typeof iso !== "string") { return null; }
-    // note 73
+    // note: whole-date
     var m = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(iso);
     if (!m) { return null; }
     var d = new Date(+m[1], +m[2] - 1, +m[3], 12);
@@ -52,7 +52,7 @@
     return d ? addMonths(addDays(d, TRIP_DAYS), PASSPORT_MONTHS_AFTER) : null;
   }
 
-  // note 74
+  // note: checklist
   function items(weddingIso, destination, country) {
     var reply = replyBy(weddingIso);
     var until = passportUntil(weddingIso);

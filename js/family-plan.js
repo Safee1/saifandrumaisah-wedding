@@ -7,7 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // note 62
+  // note: pure-plan
 
   function buildGraph(people, relationships) {
     var byId = {};
@@ -16,7 +16,7 @@
     var index = Object.create(null);
     people.forEach(function (p, i) { index[p.id] = i; });
     function byIndex(x, y) { return index[x] - index[y]; }
-    // note 63
+    // note: row-order
     function TYPE_RANK(t) { return t === "parent_of" ? 0 : t === "spouse_of" ? 1 : t === "sibling_of" ? 2 : 3; }
     var rows = relationships.filter(function (r) { return byId[r.from_person] && byId[r.to_person]; }).sort(function (r1, r2) {
       return (TYPE_RANK(r1.type) - TYPE_RANK(r2.type)) || (index[r1.from_person] - index[r2.from_person]) || (index[r1.to_person] - index[r2.to_person]);
@@ -50,7 +50,7 @@
       return false;
     }
 
-    // note 64
+    // note: spouses
     var partners = Object.create(null);
     function addPartner(a, b) {
       (partners[a] = partners[a] || []).push(b);
@@ -61,7 +61,7 @@
       if (r.type === "parent_of") {
         // guests can approve the same fact twice — keep one copy
         if (childSet[r.from_person][r.to_person]) { return; }
-        // note 65
+        // note: no-loops
         if (reaches(r.to_person, r.from_person)) { return; }
         childSet[r.from_person][r.to_person] = true;
         childrenOf[r.from_person].push(r.to_person);
@@ -89,7 +89,7 @@
     return { byId: byId, parentsOf: parentsOf, childrenOf: childrenOf, spouseOf: spouseOf, siblingsOf: siblingsOf };
   }
 
-  // note 66
+  // note: crown-couple
   function findCrownCouple(relationships, byId) {
     var best = null, bestKey = null;
     relationships.forEach(function (r) {
@@ -103,7 +103,7 @@
     return best;
   }
 
-  // note 67
+  // note: plan-side
   function planSide(sidePeople, graph, crownPersonId) {
     var sideIds = {};
     var orderIndex = {};
@@ -117,7 +117,7 @@
         graph.spouseOf[id] != null || graph.siblingsOf[id].length > 0;
     }
 
-    // note 68
+    // note: roots
     function isRoot(id) {
       if (parentsOnSide(id).length) { return false; }
       var s = spouseOnSide(id);
@@ -128,7 +128,7 @@
     var loners = sidePeople.filter(function (p) { return !hasAnyRelationship(p.id); });
     var rootPeople = sidePeople.filter(function (p) { return hasAnyRelationship(p.id) && isRoot(p.id); });
 
-    // note 69
+    // note: no-root
     if (!rootPeople.length) {
       rootPeople = sidePeople.filter(function (p) { return hasAnyRelationship(p.id); }).slice(0, 1);
     }
@@ -159,7 +159,7 @@
     });
     if (!primary && households.length) { primary = households[0]; }
 
-    // note 70
+    // note: cross-marriage
     var boughs = [];
     var extras = [];
     households.forEach(function (members) {
@@ -198,7 +198,7 @@
     };
   }
 
-  // note 71
+  // note: bloodline-first
   function orderForAnchor(graph, members, anchorId) {
     function rank(m) { return graph.siblingsOf[m.id].indexOf(anchorId) !== -1 ? 0 : 1; }
     return members.slice().sort(function (a, b) { return rank(a) - rank(b); });

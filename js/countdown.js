@@ -26,7 +26,7 @@
     return n < 10 ? "0" + n : String(n);
   }
 
-  // note 13
+  // note: attach
   function attach(targetIso, deps) {
     if (!targetIso) { return null; }
     var targetMs = Date.parse(targetIso);

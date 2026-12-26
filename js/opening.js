@@ -1,9 +1,9 @@
-// note 1
+// note: opening-rules
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
   else { root.Opening = factory(); }
 }(typeof self !== "undefined" ? self : this, function () {
-  // note 2
+  // note: should-play
   function shouldPlay(seen, name, lastName, hash) {
     if (/^#(family|travel|blessings)$/.test(hash || "")) { return false; }
     return !seen || (!!name && name !== lastName);
@@ -17,7 +17,7 @@
     try { localStorage.setItem("introFor", name); } catch (e) {}
   }
 
-  // note 3
+  // note: keep-out
   function guard(doc, story) {
     var win = doc.defaultView;
     var behind = doc.querySelectorAll("main, footer");
@@ -52,7 +52,7 @@
     return done;
   }
 
-  // note 4
+  // note: fit-name
   var SMALLEST = 8;       // px; only a name made of the widest letters gets near
   var ONE_LINE = 0.82;    // a name that only just runs over may shrink this far to stay on one line
   function fitName(label, seal) {

@@ -1,4 +1,4 @@
-// note 29
+// note: way-in
 (function () {
   var container = document.getElementById("treeContainer");
   var calm = function () { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; };
@@ -16,7 +16,7 @@
   var codeStatus = document.getElementById("familyCodeStatus");
   var full = false, wired = false;
 
-  // note 30
+  // note: any-shut
   function familiesClosed() {
     var shut = container.querySelectorAll('.has-fold[aria-expanded="false"]');
     for (var i = 0; i < shut.length; i++) {
@@ -25,7 +25,7 @@
     }
     return false;
   }
-  // note 31
+  // note: controls
   function syncControls(keepStill) {
     var closed = familiesClosed();
     var sides = container.querySelector(".sides");
@@ -92,7 +92,7 @@
       FamilyTree.setFullView(container, full);
       toggle.textContent = full ? "back to the picture" : "see the whole family";
       syncControls(false);
-      // note 32
+      // note: back-to-top
       FamilyFolds.afterPaint(function () {
         container.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
       });
@@ -142,7 +142,7 @@
     line.textContent = text;
   }
 
-  // note 99
+  // note: fetch-art
   var art = null;
   function loadArt() {
     art = art || new Promise(function (done) {
@@ -174,7 +174,7 @@
     return art;
   }
 
-  // note 33
+  // note: no-early-load
   function unlock(auto) {
     if (loading) { return; }
     loading = true;

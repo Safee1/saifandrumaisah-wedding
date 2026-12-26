@@ -12,7 +12,8 @@
   var r1 = Pen.r1, seeded = Pen.seeded, curve = Pen.curve, stem = Pen.stem, use = Pen.use, tendril = Pen.tendril;
   var grow = Pen.grow, svg = Pen.svg, sprig = Pen.sprig;
 
-  // note 98
+  // the trunk under the couple: two stems, navy and gold, that twist once and part. Drawn in
+  // real pixels from where the cards stand, and only again when those change
   function trunk(container) {
     container.closest(".family-section").classList.toggle("ft-whole", container.classList.contains("tree-full"));
     var couple = container.querySelector(".couple-node"), sides = container.querySelectorAll(".side");
@@ -112,7 +113,13 @@
       grow(GOLD, B.g, [[1, -1, 6, 12, "bud", 0]]) + "</g>" + bow(cx, base + 17, 17);
   }
 
-  // note 100
+  // leaves, blossom and tendrils on a family's lines. The lines themselves are never moved.
+  // Every piece is tried against the cards, the captions and the other lines first, and left
+  // out if it would touch. Two trunks close together take turns with small upright leaves, and
+  // a very long chart is leafed more thinly. The order is fixed, so a redraw puts back the
+  // same leaves. On an opened sheet the pieces also keep 3px clear of its frame; a trunk close
+  // beside the frame takes the inner side rules away (`ft-snug`), and pale sprays fill the
+  // sides, or the space beside the couple, wherever there is real room (`ft-wide`)
   function chart(el, lines) {
     var gold = !!el.closest(".side-rumaisah"), pal = gold ? GOLD : NAVY, W = lines.width.baseVal.value;
     var solid = [], cards = el.querySelectorAll(".k-node, .p-node, .fu-cap, .fu-rootdot"), runs = [], caps = [], art = "", count = 0;
@@ -320,7 +327,9 @@
     return el;
   }
 
-  // note 101
+  // once, before the tap: the shapes the drawings share, and the card frames. `dress` then
+  // adds the sprigs and margin branches, once per drawing of the tree. It grows in once per
+  // visit to the page
   function ready(home) {
     if (!document.getElementById("ft-defs")) {
       var d = svg("", 0, 0, "", "<defs>" + DEFS + '<g id="ft-br">' + branch() + '</g><g id="ft-sp">' + spray() + "</g></defs>");

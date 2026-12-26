@@ -7,7 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function (FamilyLines) {
   "use strict";
 
-  // note 43
+  // note: folds
 
   function makeEl(tag, className, text) {
     var el = document.createElement(tag);
@@ -16,7 +16,7 @@
     return el;
   }
 
-  // note 44
+  // note: icon-size
   function svgUse(className, viewBox, href, size) {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", className);
@@ -46,10 +46,10 @@
   }
 
   var foldSeq = 0;
-  // note 45
+  // note: full-mode
   var fullMode = false;
 
-  // note 46
+  // note: gold-plus
   var KEEP_OPEN = ["arisha", "tayyibah"];
   // fired on a card (it bubbles) whenever it opens or closes
   var TOGGLE_EVENT = "familytree:toggle";
@@ -62,7 +62,7 @@
     return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
   }
 
-  // note 47
+  // note: land-on
   function landOn(node) {
     node.foldQuietUntil = Date.now() + 500;   // not a hover: don't peek it open again
     try { node.focus({ preventScroll: true }); } catch (e) { node.focus(); }
@@ -93,7 +93,7 @@
   }
   var escapeWired = false;
 
-  // note 48
+  // note: can-float
   function canFloat(wrap) { return !!wrap.foldOwner && !fullMode && !wrap.getAttribute("data-keep-open"); }
   function isSunk(wrap) { return wrap.getAttribute("data-inflow") === "1"; }
   function sink(wrap) { wrap.setAttribute("data-inflow", "1"); wrap.style.top = ""; }
@@ -122,7 +122,7 @@
     }
     return true;
   }
-  // note 49
+  // note: settle
   function settle(side, opened) {
     if (!side || !side.offsetHeight) { return; }
     var open = side.querySelectorAll(".fold:not([hidden])");
@@ -193,7 +193,7 @@
     node.setAttribute("aria-controls", wrap.id);
     node.setAttribute("title", label.title);
     var name = node.querySelector(".node-name");
-    // note 50
+    // note: own-name
     var ownName = name && name.firstChild && name.firstChild.nodeType === 3 ? name.firstChild.nodeValue : (name ? name.textContent : "");
     var keepOpen = !!name && KEEP_OPEN.indexOf(ownName.trim().toLowerCase()) !== -1;
     // the spoken name starts with the words on the box, so voice control can say them
@@ -214,7 +214,7 @@
     card.appendChild(closeBtn);
 
     function isInFlow() { return isSunk(wrap); }
-    // note 51
+    // note: show-start
     function showInFlow() {
       var top = wrap.getBoundingClientRect().top;
       if (top <= window.innerHeight * 0.6) { return; }

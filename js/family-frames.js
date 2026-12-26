@@ -8,7 +8,14 @@
 })(typeof self !== "undefined" ? self : this, function (Pen) {
   "use strict";
 
-  // note 102
+  // the card frames, bands and corner sprigs, sent to the stylesheet as pictures. Safari
+  // spends about 4 ms opening each of the forty or so, so they are opened one by one before
+  // the tap. The couple's own are on at once; the families' are switched on when all have been
+  // opened, so a tap in the first half second shows the tree without waiting for them. Keep
+  // each corner sprig inside its picture, and each frame's corner inside the cut of its border
+  // picture: what crosses the edge is chopped or stretched. Frame inks are solid and a whole
+  // pixel wide, because Safari laps the slices and anything see-through shows a dark tick
+  // there. At 340px and under the children's frames have no side rules
   var NAVY = Pen.NAVY, GOLD = Pen.GOLD, r1 = Pen.r1, use = Pen.use, sprig = Pen.sprig, uri = Pen.picture;
 
   // ---- art for the stylesheet: the same leaves, sent as pictures ----

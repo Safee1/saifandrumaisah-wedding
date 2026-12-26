@@ -26,8 +26,8 @@
 .figure .leg, .figure .shin, .figure .arm, .figure .step, .figure .coat-sway, .figure .coat-tail, .figure .gown-sway, .figure .gown-train, .figure .veil-sway { transform-box: view-box; animation-duration: var(--walk); animation-timing-function: var(--stride); animation-delay: var(--walk-delay); animation-fill-mode: backwards; }
 .fig-l .leg-lead { transform-origin: 34.8px 50px; animation-name: legLead; }
 .fig-l .leg-trail { transform-origin: 31.2px 50px; animation-name: legTrail; }
-.fig-l .leg-lead .shin { transform-origin: 37.1px 70px; animation-name: kneeLead; }
-.fig-l .leg-trail .shin { transform-origin: 28.9px 70px; animation-name: kneeTrail; }
+.fig-l .leg-lead .shin { transform-origin: 36.1px 70px; animation-name: kneeLead; }
+.fig-l .leg-trail .shin { transform-origin: 29.9px 70px; animation-name: kneeTrail; }
 @keyframes legLead { 0% { transform:rotate(0deg) } 8.33% { transform:rotate(1deg) } 16.67% { transform:rotate(6deg) } 25% { transform:rotate(22deg) } 41.67% { transform:rotate(-16deg) } 58.33% { transform:rotate(19deg) } 75% { transform:rotate(1deg) } 91.67% { transform:rotate(6deg) } 100% { transform:rotate(0deg) } }
 @keyframes legTrail { 0% { transform:rotate(0deg) } 8.33% { transform:rotate(-1deg) } 16.67% { transform:rotate(-6deg) } 25% { transform:rotate(-22deg) } 41.67% { transform:rotate(16deg) } 58.33% { transform:rotate(-19deg) } 75% { transform:rotate(-1deg) } 91.67% { transform:rotate(-6deg) } 100% { transform:rotate(0deg) } }
 @keyframes kneeLead { 0% { transform:rotate(0deg) } 4% { transform:rotate(12deg) } 8.33% { transform:rotate(0deg) } 25% { transform:rotate(2deg) } 33.33% { transform:rotate(24deg) } 41.67% { transform:rotate(0deg) } 58.33% { transform:rotate(2deg) } 66.67% { transform:rotate(18deg) } 75% { transform:rotate(0deg) } 100% { transform:rotate(0deg) } }

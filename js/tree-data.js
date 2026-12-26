@@ -4,7 +4,7 @@
   var SUPABASE_URL = "https://rfopieelzxvnmfhdvqqf.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmb3BpZWVsenh2bm1maGR2cXFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3NDA4MDcsImV4cCI6MjEwMjMxNjgwN30.B7QgmJbG4CC457U4KP3OtCjrveJ7kpFjk2y2GtL5b24";
 
-  // note 22
+  // note: tree-net
   var Net = root.Net || (typeof require === "function" ? require("./net.js") : null);
   function guarded(run, ms) {
     return Net ? Net.withTimeout(run, ms) : Promise.resolve().then(function () { return run(undefined); });
@@ -40,7 +40,7 @@
     });
   }
 
-  // note 23
+  // note: insert
   function restInsert(table, row) {
     return guarded(function (signal) {
       return fetch(SUPABASE_URL + "/rest/v1/" + table, {
@@ -71,7 +71,7 @@
     });
   }
 
-  // note 24
+  // note: public-tree
   function fetchApprovedTree() {
     return rpc("public_tree", {}).then(function (data) {
       if (!data || !Array.isArray(data.people) || !Array.isArray(data.relationships)) {
@@ -81,7 +81,7 @@
     });
   }
 
-  // note 25
+  // note: family-code
   function fetchFamilyTree(code) {
     return rpc("family_tree", { code: String(code == null ? "" : code) }).then(function (data) {
       // the hardened function answers {error:"wrong_code"|"locked"} instead of raising
@@ -127,17 +127,17 @@
     }).then(function () { return { id: id }; });
   }
 
-  // note 26
+  // note: invite-door
   function submitWithInvite(code, person, rel) {
     return rpc("submit_with_invite", { code: code, person: person, rel: rel || null });
   }
 
-  // note 27
+  // note: open-door
   function submitOpen(person, rel) {
     return rpc("submit_to_tree", { person: person, rel: rel || null });
   }
 
-  // note 28
+  // note: tree-notify
   function notify(kind, summary) {
     try {
       guarded(function (signal) {

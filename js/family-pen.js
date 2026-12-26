@@ -8,7 +8,8 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // note 95
+  // the two inks and the gold twins of the kit's leaves. Fetched with js/family-art.js, never
+  // on first load
   var NS = "http://www.w3.org/2000/svg";
   var NAVY = { edge: "#1b2740", body: "url(#ft-nv)", dark: "#16213a", lit: "#b9c9dd", vein: "#d5deea", flat: "#40587a", line: "#5b7ba3", stalk: "#34507a",
     leaf: "orn-lf", small: "orn-ls", curl: "orn-lc", bud: "orn-bu", tip: "orn-bs", bloom: "orn-fs" };
@@ -94,7 +95,9 @@
     return '<path fill="none" stroke-linecap="round" stroke="' + paint + '" stroke-width="' + w + '"' + (op ? ' stroke-opacity="' + op + '"' : "") + ' d="' + d + '"/>';
   }
 
-  // note 96
+  // a tapered stem: a soft edge, the body, a shaded side and a lit side. Knots swell it where
+  // a twig leaves. It thins to a point over its last few pixels (`end` keeps some width for a
+  // bud, `start` thins the other end too, `collar` widens the foot of a twig)
   function stem(pal, pts, o) {
     var rim = o.w0 > 4 ? 0.45 : o.w0 > 2.5 ? 0.35 : 0.2, w0 = o.w0 / 2, w1 = o.w1 / 2, knots = o.knots || [];
     var run = o.run || 4 * o.w1 + 3;
@@ -169,7 +172,9 @@
     return use("ft-tn", x, y, deg, len / 40, flip ? -len / 40 : len / 40, ' color="' + (ink || pal.flat) + '"');
   }
 
-  // note 97
+  // sets leaves, buds and flowers along a stem: place, side, angle, length, kind, bend. A
+  // stalk starts at the bark, so draw what this returns before the stem. A bud, flower or curl
+  // at the very end sits on the tip
   function grow(pal, st, items) {
     return items.map(function (it) {
       var p = st.pts.reduce(function (best, q) { return Math.abs(q.t - it[0]) < Math.abs(best.t - it[0]) ? q : best; });

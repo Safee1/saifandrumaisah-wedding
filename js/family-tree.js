@@ -7,7 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function (FamilyPlan, FamilyLines, FamilyFolds) {
   "use strict";
 
-  // note 34
+  // note: family-units
 
   var TINTS = { saif: "t1", rumaisah: "t2" };
   var SIDE_LABELS = { saif: "Saif's side", rumaisah: "Rumaisah's side" };
@@ -21,7 +21,7 @@
     return svgUse("kid-star", "0 0 24 24", "#star-shape", 10);
   }
 
-  // note 35
+  // note: one-person
   function buildNode(person, crown, big, isAnchor) {
     var node = makeEl("div", (big ? "p-node" : "k-node") + " " + (TINTS[person.side] || "t1") + (isAnchor ? " is-anchor" : ""));
     node.setAttribute("data-person-id", person.id);
@@ -39,7 +39,7 @@
     return node;
   }
 
-  // note 36
+  // note: couple
   function buildCoupleNode(a, b) {
     var wrap = makeEl("div", "couple-node rv");
     var pa = makeEl("div", "cn-person " + (TINTS[a.side] || "t1"));
@@ -52,7 +52,7 @@
     return wrap;
   }
 
-  // note 37
+  // note: two-branches
   function buildFlowLink() {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "flow-link rv-draw");
@@ -112,7 +112,7 @@
       return { spouseId: spouseId, kidIds: kidIds };
     }
 
-    // note 38
+    // note: family-unit
     var onPath = {};   // people on the way down: a loop in the data must never recurse into them
     function buildUnit(members, kidIds, opts) {
       opts = opts || {};
@@ -178,7 +178,7 @@
       return shell.wrap;
     }
 
-    // note 39
+    // note: sibling-branch
     function buildSiblingFold(anchor, boughs) {
       var shell = foldShell("fold-twigs");
       var title = anchor.name + "'s brothers & sisters";
@@ -202,7 +202,7 @@
           kids.appendChild(buildNode(anchor, crown, false, true));
           return;
         }
-        // note 40
+        // note: own-sibling-first
         var members = FamilyPlan.orderForAnchor(graph, e.bough.members, anchor.id);
         kids.appendChild(buildUnit(members, plan.childrenOfHousehold(members), {}));
         (e.bough.anchors || []).forEach(function (other) {
@@ -239,7 +239,7 @@
       attachFoldToggle(f.node, f.fold, f.label);
     });
 
-    // note 41
+    // note: both-branches
     if (plan.boughs.length) {
       var groups = [];
       var groupByAnchor = {};
@@ -333,7 +333,7 @@
     if (typeof options.onRendered === "function") { options.onRendered(container); }
   }
 
-  // note 42
+  // note: whole-family
   function setFullView(container, on) {
     var fullMode = !!on;
     FamilyFolds.setFullMode(fullMode);

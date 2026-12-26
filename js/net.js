@@ -1,4 +1,4 @@
-// note 10
+// note: time-limit
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
   else { root.Net = factory(); }
@@ -7,7 +7,7 @@
 
   var DEFAULT_MS = 15000;
 
-  // note 11
+  // note: with-timeout
   function withTimeout(run, ms) {
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     return new Promise(function (resolve, reject) {
@@ -26,7 +26,7 @@
 
   function isTimeout(error) { return !!(error && error.timeout === true); }
 
-  // note 12
+  // note: offline
   function isOffline() {
     return typeof navigator !== "undefined" && !!navigator && navigator.onLine === false;
   }

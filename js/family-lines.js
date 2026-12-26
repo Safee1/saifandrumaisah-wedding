@@ -7,7 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // note 52
+  // note: lines
 
   var NS = "http://www.w3.org/2000/svg";
   var BAR_GAP = 14;   // px between the children's bar and their boxes
@@ -28,7 +28,7 @@
     return out;
   }
 
-  // note 53
+  // note: anchor-box
   function anchorBox(el) {
     if (el.classList.contains("fu")) {
       var couple = children(el, ".fu-couple")[0];
@@ -74,7 +74,7 @@
     el.style.left = (cur + dx) + "px";
   }
 
-  // note 54
+  // note: nearest-gap
   function nearestGap(row, x) {
     var b = (row.boxes || []).slice().sort(function (p, q) { return p.x - q.x; });
     var best = null, bestD = Infinity;
@@ -88,7 +88,7 @@
     return best;
   }
 
-  // note 55
+  // note: routes
   function routeRows(rows, startX, startY) {
     var out = [], dotAt = null, trunkX = startX, prevBarY = startY;
     rows.forEach(function (row, idx) {
@@ -127,7 +127,7 @@
     if (!g) { return; }
 
     var kids = kidsEl ? children(kidsEl, ".k-node, .fu") : [];
-    // note 56
+    // note: rows
     var rows = [];
     kids.forEach(function (k) {
       if (!k.offsetWidth) { return; }   // folded away (e.g. a family shown elsewhere)
@@ -180,20 +180,20 @@
       chart.insertBefore(svg, chart.firstChild);
     }
     while (svg.firstChild) { svg.removeChild(svg.firstChild); }
-    // note 57
+    // note: old-nudges
     var nudged = chart.querySelectorAll(".fu-couple, .fu-cap");
     for (var n = 0; n < nudged.length; n++) { nudged[n].style.left = ""; }
-    // note 58
+    // note: shrink-first
     svg.setAttribute("width", 0);
     svg.setAttribute("height", 0);
-    // note 59
+    // note: safari-width
     svg.style.display = "none";
     var w = chart.scrollWidth, h = chart.scrollHeight;
     svg.setAttribute("width", w);
     svg.setAttribute("height", h);
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     svg.style.display = "";
-    // note 60
+    // note: deepest-first
     var units = chart.querySelectorAll(".fu");
     for (var i = units.length - 1; i >= 0; i--) {
       if (units[i].offsetWidth) { drawUnit(units[i], chart, svg); }
@@ -209,7 +209,7 @@
     for (var i = 0; i < charts.length; i++) { draw(charts[i]); }
   }
 
-  // note 61
+  // note: two-legs
   function drawFlow(scope) {
     var svg = scope.querySelector("svg.flow-link");
     var cols = scope.querySelectorAll(".side");
