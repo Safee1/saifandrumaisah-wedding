@@ -23,21 +23,23 @@
 .mo-glint{fill:#dcc08e}
 .mo0{stroke:#7a5236}
 .mo1{fill:#f0d2b8;stroke-width:.14;stroke:#7a5236}
-.mo2{stroke-width:.34}
 .mo3{stroke-dasharray:0 3.4}
-.mo5{stroke:#58719a}
-.mo6{stop-color:#1b2740}
-.mo7{stop-color:#6d87aa}
-.mo8{stroke-opacity:.45}
-.mo9{stroke-opacity:.45;stroke-width:.17;stroke:#7a5236}
-.moa{fill-opacity:.85}
-.moc{fill-opacity:.32}
-.mod{stroke-dasharray:.24 1}
-.moe{stroke-width:.17}
-.mof{stroke-width:.42}
-.mog{stroke-width:.56;stroke:#7a5236}
-.moh{stroke-dasharray:.24 1.35}
-.moi{fill:#b3c3d7}
+.mo4{stroke-width:.34}
+.mo5{fill-opacity:.85}
+.mo7{fill-opacity:.32}
+.mo8{stroke-width:.17}
+.mo9{stroke:#58719a}
+.moa{stop-color:#1b2740}
+.mob{stop-color:#6d87aa}
+.moc{stroke-opacity:.45;stroke-width:.17;stroke:#7a5236}
+.mod{fill-opacity:.95}
+.moe{stroke-opacity:.42}
+.mof{stroke-opacity:.45}
+.mog{stroke-width:.18}
+.moh{stroke-width:.62}
+.moi{fill-opacity:.65}
+.moj{stroke-width:.16;stroke:#58719a}
+.mok{fill:#b3c3d7}
 .close-names{font-family:'Pinyon Script',cursive;font-size:clamp(1.9rem,7vw,2.4rem);color:var(--ink);margin:1rem 0 0}
 .close-line{font-style:italic;color:var(--muted);font-size:clamp(.95rem,3.8vw,1.05rem);margin:.35rem auto 0;max-width:30rem}
 .moment.rv{transform:translateY(18px) scale(.98)}

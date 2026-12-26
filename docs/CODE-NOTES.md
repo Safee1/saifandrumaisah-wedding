@@ -244,7 +244,7 @@ Every byte on the invitation page is sent to a phone, and the page has a first-l
 - note 18, at `var pending = null;`: A retry after a timeout reuses the id of the try that may already have been saved, so the database can tell it is the same blessing (a 409 on that id then counts as saved). Different wording gets a new id, and the id is forgotten once a save succeeds.
 - note 19, at `function submit(row) {`: Pending rows aren't visible under the public SELECT policy, so we generate the id client-side and skip RETURNING (same pattern as tree-data.js). A saved row answers 201 (or 204); any other 2xx is not a save. 409 + code 23505 means this very id is already stored.
 - note 20, at `notify({ kind: "blessing_submitted", summary: "New blessing from " + name });`: Server-side moderation decides held vs auto-approved; the guest never learns which — same warm message either way.
-- note 21, at `function notify(payload) {`: Fire-and-forget email calls; activity_log is already written server-side by a DB trigger regardless of this call, so a failure here is harmless and never blocks or fails the guest's own submission.
+- note 21, at `function notify(payload) {`: Fire-and-forget email calls; activity_log is already written server-side by a DB trigger regardless of this call, so a failure here does no harm and never blocks or fails the guest's own submission.
 
 ## js/tree-data.js
 
