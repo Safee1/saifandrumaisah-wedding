@@ -1,13 +1,9 @@
-// Rules for the opening (the story over the invitation): when it plays, what
-// sits out of reach behind it, and what happens when it has gone. The first
-// part is pure logic for node tests; index.html drives the rest.
+// note 1
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
   else { root.Opening = factory(); }
 }(typeof self !== "undefined" ? self : this, function () {
-  // Should the story play? A link to a part of the page never does. Otherwise
-  // it plays on a first visit, and again when the link carries a name this
-  // device has not opened an envelope for.
+  // note 2
   function shouldPlay(seen, name, lastName, hash) {
     if (/^#(family|travel|blessings)$/.test(hash || "")) { return false; }
     return !seen || (!!name && name !== lastName);
@@ -21,10 +17,7 @@
     try { localStorage.setItem("introFor", name); } catch (e) {}
   }
 
-  // While the story covers the page, keyboard and screen reader stay out of
-  // what is behind it. Reduced motion hides the story by CSS alone, so ask
-  // what is really on screen instead of assuming there is an overlay.
-  // Returns done(): the story has gone; free the page and move to the names.
+  // note 3
   function guard(doc, story) {
     var win = doc.defaultView;
     var behind = doc.querySelectorAll("main, footer");
@@ -59,10 +52,7 @@
     return done;
   }
 
-  // The name on the envelope has two lines between the wax seal and the foot of
-  // the paper. A size class cannot know how wide a name really is, so step the
-  // type down from the stylesheet's size until this one fits. Layout offsets are
-  // used, which the envelope's flight and the seal's pulse do not change.
+  // note 4
   var SMALLEST = 8;       // px; only a name made of the widest letters gets near
   var ONE_LINE = 0.82;    // a name that only just runs over may shrink this far to stay on one line
   function fitName(label, seal) {

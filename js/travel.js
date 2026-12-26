@@ -1,7 +1,4 @@
-// The travel checklist for an abroad wedding: pure date maths and the
-// checklist copy, no DOM, so it runs in node tests. index.html renders it.
-// Guests' ticks live only in their own browser (localStorage) — nothing
-// is sent anywhere and no personal details are asked for.
+// note 72
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
   else { root.Travel = factory(); }
@@ -16,8 +13,7 @@
   // "2027-08-23" or a full ISO timestamp -> a date at local midday (no DST edge)
   function parse(iso) {
     if (typeof iso !== "string") { return null; }
-    // the date part must be the whole date: "2027-08-23" or "2027-08-23T..."
-    // ("2027-08-231" or "2027-08-23 soon" are typos, not dates)
+    // note 73
     var m = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(iso);
     if (!m) { return null; }
     var d = new Date(+m[1], +m[2] - 1, +m[3], 12);
@@ -56,9 +52,7 @@
     return d ? addMonths(addDays(d, TRIP_DAYS), PASSPORT_MONTHS_AFTER) : null;
   }
 
-  // The checklist. `destination` is optional ("Bali"); `country` is the name
-  // GOV.UK files it under ("Indonesia") and falls back to the destination.
-  // Dates are filled in once the wedding date is set, general terms until then.
+  // note 74
   function items(weddingIso, destination, country) {
     var reply = replyBy(weddingIso);
     var until = passportUntil(weddingIso);

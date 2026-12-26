@@ -7,12 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // ---------------------------------------------------------------
-  // Pure planning for the family tree — no DOM. Turns the database
-  // rows (people / relationships) into a graph, finds the crown
-  // couple, and lays out one side of the tree. Rendering lives in
-  // js/family-tree.js; node tests cover this module directly.
-  // ---------------------------------------------------------------
+  // note 62
 
   function buildGraph(people, relationships) {
     var byId = {};
@@ -21,9 +16,7 @@
     var index = Object.create(null);
     people.forEach(function (p, i) { index[p.id] = i; });
     function byIndex(x, y) { return index[x] - index[y]; }
-    // Rows are processed in a canonical order (by people[] position, then type) so the
-    // result never depends on the order the database happens to return them in.
-    // parent_of rows first, so the spouse check below can see every ancestor line
+    // note 63
     function TYPE_RANK(t) { return t === "parent_of" ? 0 : t === "spouse_of" ? 1 : t === "sibling_of" ? 2 : 3; }
     var rows = relationships.filter(function (r) { return byId[r.from_person] && byId[r.to_person]; }).sort(function (r1, r2) {
       return (TYPE_RANK(r1.type) - TYPE_RANK(r2.type)) || (index[r1.from_person] - index[r2.from_person]) || (index[r1.to_person] - index[r2.to_person]);
@@ -57,9 +50,7 @@
       return false;
     }
 
-    // spouse rows are collected first and paired afterwards in people[] order, so the
-    // pairing never depends on the (unspecified) order the database returns rows in,
-    // spouseOf is always symmetric and nobody is left half-married
+    // note 64
     var partners = Object.create(null);
     function addPartner(a, b) {
       (partners[a] = partners[a] || []).push(b);
@@ -70,8 +61,7 @@
       if (r.type === "parent_of") {
         // guests can approve the same fact twice — keep one copy
         if (childSet[r.from_person][r.to_person]) { return; }
-        // a bad approved row that would make someone their own ancestor is skipped:
-        // one loop would otherwise recurse forever in the renderer (or hide people)
+        // note 65
         if (reaches(r.to_person, r.from_person)) { return; }
         childSet[r.from_person][r.to_person] = true;
         childrenOf[r.from_person].push(r.to_person);
@@ -99,9 +89,7 @@
     return { byId: byId, parentsOf: parentsOf, childrenOf: childrenOf, spouseOf: spouseOf, siblingsOf: siblingsOf };
   }
 
-  // The crown couple is the one married pair that bridges both sides —
-  // they get the large avatars up top, and ALSO appear as ordinary
-  // small avatars in their own side's sibling row.
+  // note 66
   function findCrownCouple(relationships, byId) {
     var best = null, bestKey = null;
     relationships.forEach(function (r) {
@@ -115,18 +103,7 @@
     return best;
   }
 
-  // ---------------------------------------------------------------
-  // planSide — lay out one side.
-  // Returns:
-  //   primary : the household the crown person grew up in (or the
-  //             first household when that can't be determined)
-  //   boughs  : [{ anchor, members }] households whose head is a
-  //             brother/sister of someone in the primary household
-  //   extras  : any other root households (kept as stacked families)
-  //   loners  : people with no recorded relationships at all
-  // Members and children everywhere follow the people[] array order,
-  // so the database's sort_order flows through the whole layout.
-  // ---------------------------------------------------------------
+  // note 67
   function planSide(sidePeople, graph, crownPersonId) {
     var sideIds = {};
     var orderIndex = {};
@@ -140,9 +117,7 @@
         graph.spouseOf[id] != null || graph.siblingsOf[id].length > 0;
     }
 
-    // A root is a person with no recorded parents on this side, who isn't
-    // simply the married-in spouse of someone who does have parents here
-    // (that person belongs folded under their spouse instead).
+    // note 68
     function isRoot(id) {
       if (parentsOnSide(id).length) { return false; }
       var s = spouseOnSide(id);
@@ -153,8 +128,7 @@
     var loners = sidePeople.filter(function (p) { return !hasAnyRelationship(p.id); });
     var rootPeople = sidePeople.filter(function (p) { return hasAnyRelationship(p.id) && isRoot(p.id); });
 
-    // a bad approved row (parent cycle) can make everyone non-root;
-    // degrade to showing the first connected person rather than a blank side
+    // note 69
     if (!rootPeople.length) {
       rootPeople = sidePeople.filter(function (p) { return hasAnyRelationship(p.id); }).slice(0, 1);
     }
@@ -185,9 +159,7 @@
     });
     if (!primary && households.length) { primary = households[0]; }
 
-    // a household may hang from MORE than one primary member — a
-    // cross-marriage (mum's brother married dad's sister) belongs in
-    // both parents' folds
+    // note 70
     var boughs = [];
     var extras = [];
     households.forEach(function (members) {
@@ -226,10 +198,7 @@
     };
   }
 
-  // A cross-married household appears in both parents' folds; in each fold
-  // the parent's OWN sibling must come first (the bloodline, left), the
-  // married-in spouse second — otherwise Kashif's fold looks like it hangs
-  // off Sheine's brother instead of Kashif's sister.
+  // note 71
   function orderForAnchor(graph, members, anchorId) {
     function rank(m) { return graph.siblingsOf[m.id].indexOf(anchorId) !== -1 ? 0 : 1; }
     return members.slice().sort(function (a, b) { return rank(a) - rank(b); });

@@ -7,13 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // ---------------------------------------------------------------
-  // Draws the branches of a family chart: a marriage line between a
-  // couple, a spine dropping from them, a bar across each row of their
-  // children and a tick down to each child. Reads layout positions (offset*,
-  // so grow-in transforms don't skew it) and paints into one SVG
-  // overlay per .chart. Pure DOM measurement — no data knowledge.
-  // ---------------------------------------------------------------
+  // note 52
 
   var NS = "http://www.w3.org/2000/svg";
   var BAR_GAP = 14;   // px between the children's bar and their boxes
@@ -34,8 +28,7 @@
     return out;
   }
 
-  // the box a line attaches to: a node is its own box, or for a nested
-  // family unit, the blood child's box (first in its couple)
+  // note 53
   function anchorBox(el) {
     if (el.classList.contains("fu")) {
       var couple = children(el, ".fu-couple")[0];
@@ -81,8 +74,7 @@
     el.style.left = (cur + dx) + "px";
   }
 
-  // The middle of the gap between two neighbouring boxes of a row that is
-  // closest to x, or null if the row has no real gap (one box, or touching).
+  // note 54
   function nearestGap(row, x) {
     var b = (row.boxes || []).slice().sort(function (p, q) { return p.x - q.x; });
     var best = null, bestD = Infinity;
@@ -96,12 +88,7 @@
     return best;
   }
 
-  // Works out every line for one family's children, with no DOM: a spine
-  // from the couple to the first bar, one bar per row with a tick to each
-  // child, and, when siblings wrap onto more rows, a short trunk that drops
-  // through the gap between two boxes to the next bar (so the lines make one
-  // tidy ladder instead of a big C down the margin). A row with no gap falls
-  // back to a trunk beside its left edge. Returns [{ cls, d }] plus the dot.
+  // note 55
   function routeRows(rows, startX, startY) {
     var out = [], dotAt = null, trunkX = startX, prevBarY = startY;
     rows.forEach(function (row, idx) {
@@ -140,9 +127,7 @@
     if (!g) { return; }
 
     var kids = kidsEl ? children(kidsEl, ".k-node, .fu") : [];
-    // group children into rows (siblings wrap to fit the screen). Ticks meet
-    // the blood child's box, but the trunk between rows must clear the whole
-    // of each child's family, so rows remember the full width of every child.
+    // note 56
     var rows = [];
     kids.forEach(function (k) {
       if (!k.offsetWidth) { return; }   // folded away (e.g. a family shown elsewhere)
@@ -195,26 +180,20 @@
       chart.insertBefore(svg, chart.firstChild);
     }
     while (svg.firstChild) { svg.removeChild(svg.firstChild); }
-    // start from the plain layout: a nudge left over from a wider screen
-    // (before a resize or a turned phone) must not widen what we measure
+    // note 57
     var nudged = chart.querySelectorAll(".fu-couple, .fu-cap");
     for (var n = 0; n < nudged.length; n++) { nudged[n].style.left = ""; }
-    // shrink the overlay before measuring: its own previous width/height
-    // attributes would otherwise still be part of chart.scrollWidth/Height,
-    // so every redraw could only ever grow, never shrink back down once
-    // something (a since-collapsed fold, a font swap) had made it wider
+    // note 58
     svg.setAttribute("width", 0);
     svg.setAttribute("height", 0);
-    // and take it out of the layout while measuring: Safari otherwise keeps
-    // the old, wider scroll area after a phone is turned back upright
+    // note 59
     svg.style.display = "none";
     var w = chart.scrollWidth, h = chart.scrollHeight;
     svg.setAttribute("width", w);
     svg.setAttribute("height", h);
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     svg.style.display = "";
-    // deepest families first, so a nested couple has settled over its
-    // own children before its parents' bar is measured through it
+    // note 60
     var units = chart.querySelectorAll(".fu");
     for (var i = units.length - 1; i >= 0; i--) {
       if (units[i].offsetWidth) { drawUnit(units[i], chart, svg); }
@@ -226,9 +205,7 @@
     for (var i = 0; i < charts.length; i++) { draw(charts[i]); }
   }
 
-  // The couple's two branches: each leg ends over the middle of its side,
-  // just above the side's heading. Stacked sides (phones) get one short
-  // stem down the middle instead. Measured from the laid-out page.
+  // note 61
   function drawFlow(scope) {
     var svg = scope.querySelector("svg.flow-link");
     var cols = scope.querySelectorAll(".side");

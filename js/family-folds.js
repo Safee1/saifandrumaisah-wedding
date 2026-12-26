@@ -7,12 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function (FamilyLines) {
   "use strict";
 
-  // ---------------------------------------------------------------
-  // How a tucked-away family opens and closes: the plus by a name,
-  // where its card sits (floating, or in the page), and the
-  // whole-family view. js/family-tree.js draws the boxes and cards
-  // and hands each pair to attachFoldToggle.
-  // ---------------------------------------------------------------
+  // note 43
 
   function makeEl(tag, className, text) {
     var el = document.createElement(tag);
@@ -21,8 +16,7 @@
     return el;
   }
 
-  // size is a safety net: an explicit width/height attribute keeps the
-  // glyph sane even if the page's CSS hasn't caught up (stale cache)
+  // note 44
   function svgUse(className, viewBox, href, size) {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", className);
@@ -52,19 +46,10 @@
   }
 
   var foldSeq = 0;
-  // "see the whole family": every fold opens inline and the popover
-  // behaviours (hover-close, tap-away, Escape) stand down
+  // note 45
   var fullMode = false;
 
-  // A small gold plus by someone's name that unfolds a tucked-away
-  // card just beneath their row. A mouse hover peeks (it folds away
-  // again when the cursor moves on); a tap, click or Enter pins it
-  // open until the next tap. Touch devices skip the hover peek
-  // entirely — iOS cancels the tap's click when a hover handler
-  // mutates the page, which would leave the fold unpinned.
-  // A little caret on the card points back at its owner.
-  // families that stay unfolded from the start — a tap on the owner
-  // still folds them away, but tapping elsewhere or Escape won't
+  // note 46
   var KEEP_OPEN = ["arisha", "tayyibah"];
   // fired on a card (it bubbles) whenever it opens or closes
   var TOGGLE_EVENT = "familytree:toggle";
@@ -77,8 +62,7 @@
     return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
   }
 
-  // after an in-page card shuts: its owner's box back on screen and focused,
-  // with no animated travel (Safari otherwise leaves the page far down)
+  // note 47
   function landOn(node) {
     node.foldQuietUntil = Date.now() + 500;   // not a hover: don't peek it open again
     try { node.focus({ preventScroll: true }); } catch (e) { node.focus(); }
@@ -109,9 +93,7 @@
   }
   var escapeWired = false;
 
-  // Where an open card sits: floating just beneath its owner, or in the page.
-  // A card too tall for its own side of the tree would cover whatever follows,
-  // and a floating card must never sit on another open family
+  // note 48
   function canFloat(wrap) { return !!wrap.foldOwner && !fullMode && !wrap.getAttribute("data-keep-open"); }
   function isSunk(wrap) { return wrap.getAttribute("data-inflow") === "1"; }
   function sink(wrap) { wrap.setAttribute("data-inflow", "1"); wrap.style.top = ""; }
@@ -140,10 +122,7 @@
     }
     return true;
   }
-  // place every open card on a side; `opened` has just been asked for. All that
-  // may float start in the page, then lift one at a time, each only if the whole
-  // side is still clear. One already in the page stays there until it is shut or
-  // the window changes width, so nothing jumps up from under a finger
+  // note 49
   function settle(side, opened) {
     if (!side || !side.offsetHeight) { return; }
     var open = side.querySelectorAll(".fold:not([hidden])");
@@ -214,10 +193,7 @@
     node.setAttribute("aria-controls", wrap.id);
     node.setAttribute("title", label.title);
     var name = node.querySelector(".node-name");
-    // .node-name can carry a trailing relation-tag <span> (e.g. "sibling")
-    // appended as a sibling DOM node — only the leading text node is the
-    // person's own name, so read that instead of the whole textContent
-    // (which would wrongly concatenate the tag's text, e.g. "Arishasibling").
+    // note 50
     var ownName = name && name.firstChild && name.firstChild.nodeType === 3 ? name.firstChild.nodeValue : (name ? name.textContent : "");
     var keepOpen = !!name && KEEP_OPEN.indexOf(ownName.trim().toLowerCase()) !== -1;
     // the spoken name starts with the words on the box, so voice control can say them
@@ -238,8 +214,7 @@
     card.appendChild(closeBtn);
 
     function isInFlow() { return isSunk(wrap); }
-    // an in-page card opens below the whole chart, often off the screen:
-    // if so, bring its start up so the tap visibly did something
+    // note 51
     function showInFlow() {
       var top = wrap.getBoundingClientRect().top;
       if (top <= window.innerHeight * 0.6) { return; }

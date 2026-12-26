@@ -4,8 +4,7 @@
   var SUPABASE_URL = "https://rfopieelzxvnmfhdvqqf.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmb3BpZWVsenh2bm1maGR2cXFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3NDA4MDcsImV4cCI6MjEwMjMxNjgwN30.B7QgmJbG4CC457U4KP3OtCjrveJ7kpFjk2y2GtL5b24";
 
-  // Every network call gets a time limit (js/net.js). If a page has not
-  // loaded net.js, fall back to the plain call so nothing breaks.
+  // note 22
   var Net = root.Net || (typeof require === "function" ? require("./net.js") : null);
   function guarded(run, ms) {
     return Net ? Net.withTimeout(run, ms) : Promise.resolve().then(function () { return run(undefined); });
@@ -41,10 +40,7 @@
     });
   }
 
-  // Pending rows aren't visible under the public SELECT policy, so an
-  // INSERT ... RETURNING (Prefer: return=representation) would itself get
-  // rejected by RLS. We generate the id client-side and skip RETURNING.
-  // A saved row answers 201 (or 204); any other 2xx is not a save.
+  // note 23
   function restInsert(table, row) {
     return guarded(function (signal) {
       return fetch(SUPABASE_URL + "/rest/v1/" + table, {
@@ -75,13 +71,7 @@
     });
   }
 
-  // Public tree data now comes from a single SECURITY DEFINER RPC. Direct
-  // REST reads of people/relationships are blocked at the DB (no more
-  // public SELECT policy) so kids' real names never appear in a network
-  // response — public_tree() returns "Little one" for is_kid rows instead.
-  // The shape is checked here so a proxy page or a changed function answers
-  // with one plain error the page already handles, not a crash inside the
-  // renderer.
+  // note 24
   function fetchApprovedTree() {
     return rpc("public_tree", {}).then(function (data) {
       if (!data || !Array.isArray(data.people) || !Array.isArray(data.relationships)) {
@@ -91,8 +81,7 @@
     });
   }
 
-  // The same tree with the children's real names, for someone who knows the
-  // family code. A wrong code is a 400 ("wrong code"), reported as err.status.
+  // note 25
   function fetchFamilyTree(code) {
     return rpc("family_tree", { code: String(code == null ? "" : code) }).then(function (data) {
       // the hardened function answers {error:"wrong_code"|"locked"} instead of raising
@@ -138,24 +127,17 @@
     }).then(function () { return { id: id }; });
   }
 
-  // The gated door onto the tree: person + optional relationship in a
-  // single RPC that checks the invite code server-side. Direct table
-  // inserts (submitPerson/submitRelationship) are refused by the DB now.
+  // note 26
   function submitWithInvite(code, person, rel) {
     return rpc("submit_with_invite", { code: code, person: person, rel: rel || null });
   }
 
-  // The open door: same person + relationship shape, no invite code. Still
-  // lands as 'pending' under RLS — Saif/Rumaisah approve it in tree-admin
-  // same as anything else. The invite-code path above still works too.
+  // note 27
   function submitOpen(person, rel) {
     return rpc("submit_to_tree", { person: person, rel: rel || null });
   }
 
-  // Fire-and-forget ops notification. The activity_log row is already
-  // written server-side by a DB trigger regardless of this call — this
-  // just tries to also email the couple if notifications are configured.
-  // Never awaited by callers, never allowed to affect their own flow.
+  // note 28
   function notify(kind, summary) {
     try {
       guarded(function (signal) {

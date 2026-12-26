@@ -7,18 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function (FamilyPlan, FamilyLines, FamilyFolds) {
   "use strict";
 
-  // ---------------------------------------------------------------
-  // Renders the live database as one drawn family tree with the
-  // couple large at its heart. Every family is a "unit": the couple
-  // side by side joined by a marriage line, a spine dropping to a bar
-  // across their children, a tick to each child — drawn by
-  // js/family-lines.js from the laid-out DOM. The main picture holds
-  // the two immediate families; everyone beyond lives behind a small
-  // gold plus: a married sibling unfolds their own unit, a parent
-  // unfolds the branch of their brothers & sisters — themselves
-  // highlighted among them, each sibling with spouse and children.
-  // Pure planning lives in js/family-plan.js (node-tested).
-  // ---------------------------------------------------------------
+  // note 34
 
   var TINTS = { saif: "t1", rumaisah: "t2" };
   var SIDE_LABELS = { saif: "Saif's side", rumaisah: "Rumaisah's side" };
@@ -32,10 +21,7 @@
     return svgUse("kid-star", "0 0 24 24", "#star-shape", 10);
   }
 
-  // one person: a bordered box carrying their name (+ little-one star,
-  // groom/bride tag, or their kinship label — everyone beyond the
-  // immediate family wears one). big = a parent's box; isAnchor = the
-  // person whose branch this fold belongs to, ringed in gold.
+  // note 35
   function buildNode(person, crown, big, isAnchor) {
     var node = makeEl("div", (big ? "p-node" : "k-node") + " " + (TINTS[person.side] || "t1") + (isAnchor ? " is-anchor" : ""));
     node.setAttribute("data-person-id", person.id);
@@ -53,8 +39,7 @@
     return node;
   }
 
-  // the couple, always the tree's centre: two boxes joined by a marriage
-  // line, larger and gold-bordered to stand apart from everyone else
+  // note 36
   function buildCoupleNode(a, b) {
     var wrap = makeEl("div", "couple-node rv");
     var pa = makeEl("div", "cn-person " + (TINTS[a.side] || "t1"));
@@ -67,8 +52,7 @@
     return wrap;
   }
 
-  // the couple's box splits into two square branches, one to each
-  // family — a plain right-angle T, matching the tree's own connectors
+  // note 37
   function buildFlowLink() {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "flow-link rv-draw");
@@ -128,11 +112,7 @@
       return { spouseId: spouseId, kidIds: kidIds };
     }
 
-    // A family unit: the couple (blood relative first), then their
-    // children beneath — a child with their own family becomes a
-    // nested unit, so the branches keep going.
-    // opts.foldKids: in the main picture a married child gets a plus
-    // and a popover instead of an inline subtree (collected in opts.folds)
+    // note 38
     var onPath = {};   // people on the way down: a loop in the data must never recurse into them
     function buildUnit(members, kidIds, opts) {
       opts = opts || {};
@@ -198,9 +178,7 @@
       return shell.wrap;
     }
 
-    // a parent's brothers & sisters as one branch: an unnamed root
-    // above, the siblings on one bar (the parent highlighted among
-    // them), each married sibling with spouse and children beneath
+    // note 39
     function buildSiblingFold(anchor, boughs) {
       var shell = foldShell("fold-twigs");
       var title = anchor.name + "'s brothers & sisters";
@@ -224,8 +202,7 @@
           kids.appendChild(buildNode(anchor, crown, false, true));
           return;
         }
-        // this parent's own sibling leads the couple; a cross-married household
-        // is a full member of BOTH folds, so it is never dimmed — just cross-noted
+        // note 40
         var members = FamilyPlan.orderForAnchor(graph, e.bough.members, anchor.id);
         kids.appendChild(buildUnit(members, plan.childrenOfHousehold(members), {}));
         (e.bough.anchors || []).forEach(function (other) {
@@ -262,8 +239,7 @@
       attachFoldToggle(f.node, f.fold, f.label);
     });
 
-    // each parent with sibling households gets their own branch fold;
-    // a cross-married household belongs to both parents' branches
+    // note 41
     if (plan.boughs.length) {
       var groups = [];
       var groupByAnchor = {};
@@ -356,8 +332,7 @@
     if (typeof options.onRendered === "function") { options.onRendered(container); }
   }
 
-  // the whole family at once — every fold unfolded into the picture,
-  // the couple still at its heart
+  // note 42
   function setFullView(container, on) {
     var fullMode = !!on;
     FamilyFolds.setFullMode(fullMode);

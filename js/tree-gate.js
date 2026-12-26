@@ -1,6 +1,4 @@
-// The way into the family tree on the home page: the unlock button, the hint
-// and whole-family button, the return visit and the family code. Page-only
-// wiring over TreeData and FamilyTree; revealOnScroll comes from index.html.
+// note 29
 (function () {
   var container = document.getElementById("treeContainer");
   var calm = function () { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; };
@@ -18,8 +16,7 @@
   var codeStatus = document.getElementById("familyCodeStatus");
   var full = false, wired = false;
 
-  // is any family still shut? One that starts open counts as open, even
-  // before the first frame has unfolded it
+  // note 30
   function familiesClosed() {
     var shut = container.querySelectorAll('.has-fold[aria-expanded="false"]');
     for (var i = 0; i < shut.length; i++) {
@@ -28,8 +25,7 @@
     }
     return false;
   }
-  // the hint and "see the whole family" only show when they can do something.
-  // keepStill: the hint sits above the tree, so hold the tree where it is
+  // note 31
   function syncControls(keepStill) {
     var closed = familiesClosed();
     var sides = container.querySelector(".sides");
@@ -96,8 +92,7 @@
       FamilyTree.setFullView(container, full);
       toggle.textContent = full ? "back to the picture" : "see the whole family";
       syncControls(false);
-      // bring the top of the tree back into view either way, once it has been
-      // redrawn: Safari drops a smooth scroll that the redraw interrupts
+      // note 32
       FamilyFolds.afterPaint(function () {
         container.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
       });
@@ -147,10 +142,7 @@
     line.textContent = text;
   }
 
-  // No tree data is fetched until "see our family tree" is tapped —
-  // nothing about the tree, kids included, goes over the network on
-  // page load. The one exception: this tab has opened it already.
-  // auto: that return visit, which must not move the page or the focus
+  // note 33
   function unlock(auto) {
     if (loading) { return; }
     loading = true;

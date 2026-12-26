@@ -26,14 +26,7 @@
     return n < 10 ? "0" + n : String(n);
   }
 
-  // deps: {
-  //   getNow: () => ms epoch,
-  //   setIntervalFn: (fn, ms) => id,
-  //   pastText: string shown once the date has passed,
-  //   elements: { wrap, fallback, days, hours, minutes, seconds }
-  // }
-  // Returns the interval id, or null when targetIso is empty/invalid
-  // (in which case nothing is touched and the fallback stays visible).
+  // note 13
   function attach(targetIso, deps) {
     if (!targetIso) { return null; }
     var targetMs = Date.parse(targetIso);
