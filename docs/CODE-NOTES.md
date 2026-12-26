@@ -192,7 +192,7 @@ Every byte on the invitation page is sent to a phone, and the page has a first-l
 - `.fig-l .coat-sway`: ---------- cloth ----------
 - `.fig-l .coat-sway`: coat and gown lean a touch with each step; a tail trails and tucks in at the stop
 - `.fig-r .gown-sway`: the under-layer of her hem trails and settles back under the gown
-- `.fig-r .veil-sway`: the veil runs 1.5s past the walk, which ends at 69.39%, and settles
+- `.fig-r .veil-sway`: the veil hangs from the pin above her bun, and turns about it; it runs 1.5s past the walk, which ends at 69.39%, and settles
 - `@media (prefers-reduced-motion: reduce)`: the page hides the story; leave the couple standing where the walk ends
 
 ## css/story-figures-wide.css
@@ -364,5 +364,5 @@ Everything the drawn tree wears: card frames, sprigs, bands, the trunk, the open
 - note: opening-art, at `<linearGradient id=orn-skin x1=1 x2=0 y2=1><stop stop-color=#dcb592 />`: the opening: the two houses and their gardens, the couple, sky and land, and the doves. Every house part is drawn once, flat, and laid on each wall or roof at its own angle. #dove-shape is the kit's bird put together so that its wings can beat
 - note: closing-art, at `<linearGradient id=mo-k href=#orn-skin gradientUnits=userSpaceOnUse x1`: the closing picture: the parts it repeats, the outlines its shading is clipped to, and the feather's two shades
 - note: seal-art, at `<radialGradient id="w-body" cx=.34 cy=.28 r=.86><stop class=q34 offset`: the wax seal: poured edge, folds, stamped wall, pressed field and gold monogram. #seal-art is the full drawing; #seal-mini is the plain one for about 32px
-- note: ankles, at `<ellipse class=ko cx=35.4 cy=12 rx=5 ry=6.4 /><path class="qu q2i" d="`: each ankle line has a mid point because WebKit pixel-snaps a two-point path. The shoes ride on the ankle groups and land on the same line as his
+- note: ankles, at `<g class="step step-trail"><path class="thin" d="M27.5 84 L 27.5 8`: each ankle line has a mid point because WebKit pixel-snaps a two-point path. The shoes ride on the ankle groups and land on the same line as his
 - note: closing-order, at `<use href=#mo-a transform=translate(8.4,4.4)scale(.96,.98) fill=url(#o`: behind them, the arch and its flowers; then him, her, and his hand under hers with the one ring

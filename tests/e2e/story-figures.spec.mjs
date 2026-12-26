@@ -105,7 +105,7 @@ test.describe("intro story: the walking figures", () => {
       coat: "view-box | 33px 20px",
       gown: "view-box | 33.5px 18.4px",
       hip: "view-box | 34.8px 50px",
-      veil: "view-box | 34px 3px"
+      veil: "view-box | 27.4px 9.8px"
     });
   });
 
