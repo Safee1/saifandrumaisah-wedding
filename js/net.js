@@ -1,9 +1,4 @@
-// A time limit for network calls. Every form and the tree load used to wait
-// for ever if the server never answered (a stalled phone connection, a
-// paused database): the button stayed on "Sending..." until a reload lost the
-// guest's typing. withTimeout() gives each call a ceiling and rejects with
-// an error whose .timeout flag is true so the page can say something kind.
-// Pure logic, no DOM, so it runs in node tests.
+// note: time-limit
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
   else { root.Net = factory(); }
@@ -12,9 +7,7 @@
 
   var DEFAULT_MS = 15000;
 
-  // run(signal) starts the request and returns a promise; the signal (or
-  // undefined on very old browsers) lets the request itself be cancelled.
-  // Anything that throws synchronously inside run() becomes a rejection.
+  // note: with-timeout
   function withTimeout(run, ms) {
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     return new Promise(function (resolve, reject) {
@@ -33,8 +26,7 @@
 
   function isTimeout(error) { return !!(error && error.timeout === true); }
 
-  // True only when the browser itself says there is no connection. "Online"
-  // is never a promise the server can be reached, so only false means anything.
+  // note: offline
   function isOffline() {
     return typeof navigator !== "undefined" && !!navigator && navigator.onLine === false;
   }

@@ -10,8 +10,7 @@
   var SUPABASE_URL = "https://rfopieelzxvnmfhdvqqf.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmb3BpZWVsenh2bm1maGR2cXFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3NDA4MDcsImV4cCI6MjEwMjMxNjgwN30.B7QgmJbG4CC457U4KP3OtCjrveJ7kpFjk2y2GtL5b24";
 
-  // Every network call gets a time limit (js/net.js). If a page has not
-  // loaded net.js, fall back to the plain call so nothing breaks.
+  // note: net-fallback
   var globalRoot = typeof self !== "undefined" ? self : this;
   var Net = (globalRoot && globalRoot.Net) || (typeof require === "function" ? require("./net.js") : null);
   function guarded(run, ms) {
@@ -46,8 +45,7 @@
     });
   }
 
-  // Pure validation, shared with tests: null when fine, otherwise the box
-  // that is wrong and a human sentence naming the problem.
+  // note: check
   function check(row) {
     var name = (row.name || "").trim();
     var message = (row.message || "").trim();
@@ -58,8 +56,7 @@
     if (message.length > 280) { return { field: "message", text: "Please keep it under 280 letters — short and sweet." }; }
     if (email) {
       if (email.length > 200) { return { field: "email", text: "That email is a little long." }; }
-      // Same rule as the DB check on blessings.email, so a guest gets this
-      // message instead of the whole blessing failing server-side.
+      // note: email-rule
       if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) { return { field: "email", text: "That email doesn't look quite right — or just leave it blank." }; }
     }
     return null;
@@ -76,12 +73,7 @@
     return problem ? problem.field : null;
   }
 
-  // What the wall calls someone. A plain name shows the first word only.
-  // A family word keeps the word after it ("Auntie Nasreen"). A formal title
-  // keeps the next word only when a further name follows ("Dr Ahmed Khan" is
-  // "Dr Ahmed", "Dr Khan, Leeds" is "Dr"), also after a family word ("Uncle
-  // Dr Ahmed"). It goes by the words alone, so "Dr Khan Leeds" still passes.
-  // Words that can also be first names (Nana, Mama, Taya) are left off.
+  // note: short-name
   var FAMILY_WORD = /^(auntie|aunty|aunt|uncle|khala|khalu|khalo|chacha|chachu|chachi|mamu|mamoo|mumani|phupho|phupo|phuppo|phupha|phuppa|tayi|masi|massi|mausi|baji|bhabi|bhabhi|cousin)$/i;
   // the same in Arabic and Urdu script, compared without vowel marks
   var FAMILY_WORD_ARABIC = /^(خالة|خاله|خالہ|خالتو|خالو|خال|عمة|عمه|عمتو|عمو|عم|آنٹی|انکل|چچا|چاچا|چاچو|چچی|چاچی|ماموں|مامو|مامی|ممانی|پھوپھو|پھوپھی|پھپھو|پھوپھا|تایا|تائی|ماسی|باجی|بھابھی|بھابی)$/;
@@ -131,10 +123,7 @@
     });
   }
 
-  // A retry after a timeout reuses the id of the try that may already have
-  // been saved, so the database can tell it is the same blessing (a 409 on
-  // that id then counts as saved). Different wording gets a new id, and the
-  // id is forgotten once a save succeeds.
+  // note: same-id
   var pending = null;
   function idFor(body) {
     var key = JSON.stringify([body.name, body.message, body.email || ""]);
@@ -142,10 +131,7 @@
     return pending.id;
   }
 
-  // Pending rows aren't visible under the public SELECT policy, so we
-  // generate the id client-side and skip RETURNING (same pattern as
-  // tree-data.js). A saved row answers 201 (or 204); any other 2xx is not
-  // a save. 409 + code 23505 means this very id is already stored.
+  // note: saved-or-not
   function submit(row) {
     var problem = validate(row);
     if (problem) { return Promise.reject(new Error(problem)); }
@@ -173,8 +159,7 @@
       });
     }).then(function () {
       pending = null;
-      // Server-side moderation decides held vs auto-approved; the guest
-      // never learns which — same warm message either way.
+      // note: same-thanks
       notify({ kind: "blessing_submitted", summary: "New blessing from " + name });
       if (email) {
         notify({ kind: "blessing_thanks", email: email, name: name, message: message });
@@ -183,9 +168,7 @@
     });
   }
 
-  // Fire-and-forget email calls; activity_log is already written server-side
-  // by a DB trigger regardless of this call, so a failure here is harmless
-  // and never blocks or fails the guest's own submission.
+  // note: notify
   function notify(payload) {
     try {
       guarded(function (signal) {

@@ -1,17 +1,14 @@
-/* Printing the invitation: the card, the facts and the closing picture, as
-   they look once everything has finished arriving. */
-.story, .petal, .family-section, .bless-section, .travel-section, .replay-wrap, .treelink { display: none !important; }
-.hero { min-height: 0 !important; padding: 0 !important; }
-.card, .st, .name, .amp, .rv, .floral, .floral .bud, .heart, .reveal-country, .reveal-month {
-  opacity: 1 !important; animation: none !important; transition: none !important; transform: none !important; filter: none !important;
-}
-.fl-br { transform: rotate(180deg) !important; }
-.card { box-shadow: none !important; break-inside: avoid; }
-.border-svg rect, .floral path, .floral circle { animation: none !important; stroke-dashoffset: 0 !important; }
-.divider-line { animation: none !important; transform: none !important; }
-/* papers usually drop backgrounds, so nothing may be white on a colour */
-.redact-day { background: none !important; color: var(--ink) !important; border: 1px solid var(--gold); }
-.redact-bar::before { display: none !important; }
-.rsvp-cta { background: none !important; color: var(--ink) !important; border: 1.5px solid var(--ink); border-radius: 14px !important; box-shadow: none !important; }
-.rsvp-cta::after { content: "saifandrumaisah.com/rsvp.html"; display: block; font-size: 0.85rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
-.facts-section, .close-section { break-inside: avoid; padding-top: 1.5rem; }
+/* notes: docs/CODE-NOTES.md */
+.story,.petal,.family-section,.bless-section,.travel-section,.replay-wrap,.treelink{display:none!important}
+.hero{min-height:0!important;padding:0!important}
+.card,.st,.name,.amp,.rv,.floral,.floral .bud,.cd-band,.heart,.reveal-country,.reveal-month{opacity:1!important;animation:none!important;transition:none!important;transform:none!important;filter:none!important}
+.fl-br{transform:rotate(180deg)!important}
+.card{box-shadow:none!important;break-inside:avoid}
+.border-svg rect,.floral path{animation:none!important;stroke-dashoffset:0!important}
+.divider-line{opacity:1!important;animation:none!important;transform:none!important}
+.redact-day{background:none!important;color:var(--ink)!important;border:3px double var(--gold);box-shadow:none!important;text-shadow:none!important}
+.redact-bar::before{display:none!important}
+.rsvp-cta{background:none!important;color:var(--ink)!important;min-height:0!important;padding:.35rem .9rem .45rem!important;line-height:1.25;border:1px solid var(--ink);border-radius:3px!important;box-shadow:none!important}
+.rsvp-cta::before{display:none}
+.rsvp-cta::after{content:"saifandrumaisah.com/rsvp.html";display:block;font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none}
+.facts-section,.close-section{break-inside:avoid;padding-top:1.5rem}

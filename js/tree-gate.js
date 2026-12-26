@@ -1,6 +1,4 @@
-// The way into the family tree on the home page: the unlock button, the hint
-// and whole-family button, the return visit and the family code. Page-only
-// wiring over TreeData and FamilyTree; revealOnScroll comes from index.html.
+// note: way-in
 (function () {
   var container = document.getElementById("treeContainer");
   var calm = function () { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; };
@@ -18,8 +16,7 @@
   var codeStatus = document.getElementById("familyCodeStatus");
   var full = false, wired = false;
 
-  // is any family still shut? One that starts open counts as open, even
-  // before the first frame has unfolded it
+  // note: any-shut
   function familiesClosed() {
     var shut = container.querySelectorAll('.has-fold[aria-expanded="false"]');
     for (var i = 0; i < shut.length; i++) {
@@ -28,8 +25,7 @@
     }
     return false;
   }
-  // the hint and "see the whole family" only show when they can do something.
-  // keepStill: the hint sits above the tree, so hold the tree where it is
+  // note: controls
   function syncControls(keepStill) {
     var closed = familiesClosed();
     var sides = container.querySelector(".sides");
@@ -96,8 +92,7 @@
       FamilyTree.setFullView(container, full);
       toggle.textContent = full ? "back to the picture" : "see the whole family";
       syncControls(false);
-      // bring the top of the tree back into view either way, once it has been
-      // redrawn: Safari drops a smooth scroll that the redraw interrupts
+      // note: back-to-top
       FamilyFolds.afterPaint(function () {
         container.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
       });
@@ -147,18 +142,50 @@
     line.textContent = text;
   }
 
-  // No tree data is fetched until "see our family tree" is tapped —
-  // nothing about the tree, kids included, goes over the network on
-  // page load. The one exception: this tab has opened it already.
-  // auto: that return visit, which must not move the page or the focus
+  // note: fetch-art
+  var art = null;
+  function loadArt() {
+    art = art || new Promise(function (done) {
+      setTimeout(done, 2500);
+      function lost() { art = null; done(); }
+      function lay(tag, set, then) {
+        var el = document.createElement(tag), sheet = tag === "link" && document.querySelector('link[href*="family-tree.css"]');
+        el.onerror = lost;
+        el.onload = then;
+        set(el);
+        document.head.insertBefore(el, sheet ? sheet.nextSibling : null);
+      }
+      // a missing piece leaves the plain tree: the drawing starts only when all three are here
+      var files = unlockBtn.getAttribute("data-art").split(" "), left = files.length;
+      function here() {
+        left -= 1;
+        if (left) { return; }
+        window.FamilyArt = window.FamilyArtKit;
+        FamilyArt.ready(unlockBtn.closest(".family-section"));
+        // came later than the tree: dress what is already standing
+        if (container.querySelector(".sides")) { FamilyArt.dress(container); FamilyTree.redraw(container); }
+        done();
+      }
+      files.forEach(function (file) {
+        if (/\.css/.test(file)) { lay("link", function (el) { el.rel = "stylesheet"; el.href = file; }, here); }
+        else { lay("script", function (el) { el.async = false; el.src = file; }, here); }
+      });
+    });
+    return art;
+  }
+
+  // note: no-early-load
   function unlock(auto) {
     if (loading) { return; }
     loading = true;
     unlockBtn.disabled = true;
     treeLine("status", "unlocking the families…");
 
-    Promise.resolve().then(function () { return TreeData.fetchApprovedTree(); }).then(function (data) {
-      paint(data);
+    var drawn = loadArt();
+    Promise.resolve().then(function () { return TreeData.fetchApprovedTree(); }).then(function (rows) {
+      return drawn.then(function () { return rows; });
+    }).then(function (rows) {
+      paint(rows);
       try { sessionStorage.setItem("treeOpen", "1"); } catch (e) {}
       wireToggle();
       if (!auto) {
@@ -181,6 +208,13 @@
     });
   }
   unlockBtn.addEventListener("click", function () { unlock(false); });
+  // fetched as the button comes into view, so the tap does not wait for them
+  if ("IntersectionObserver" in window) {
+    var near = new IntersectionObserver(function (seen) {
+      if (seen.some(function (e) { return e.isIntersecting; })) { near.disconnect(); loadArt(); }
+    }, { rootMargin: "200px" });
+    near.observe(unlockBtn);
+  }
 
   // "Back to the tree" from another page: open it again in the same tab
   var seen = null;

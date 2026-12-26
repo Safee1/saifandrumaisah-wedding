@@ -51,10 +51,10 @@ for (const page of sharePages) {
   test(`${page} has Open Graph and Twitter card tags with an image`, () => {
     assert.match(head, /<meta property="og:title" content="[^"]+"/, "missing og:title");
     assert.match(head, /<meta property="og:description" content="[^"]+"/, "missing og:description");
-    assert.match(head, /<meta property="og:image" content="https:\/\/saifandrumaisah\.com\/og-image-v2\.png">/, "missing/wrong og:image");
+    assert.match(head, /<meta property="og:image" content="https:\/\/saifandrumaisah\.com\/og-image-v3\.png">/, "missing/wrong og:image");
     assert.match(head, /<meta property="og:url" content="https:\/\/saifandrumaisah\.com\/[^"]*">/, "missing og:url");
     assert.match(head, /<meta name="twitter:card" content="summary_large_image">/, "missing twitter:card");
-    assert.match(head, /<meta name="twitter:image" content="https:\/\/saifandrumaisah\.com\/og-image-v2\.png">/, "missing/wrong twitter:image");
+    assert.match(head, /<meta name="twitter:image" content="https:\/\/saifandrumaisah\.com\/og-image-v3\.png">/, "missing/wrong twitter:image");
   });
 }
 
@@ -63,8 +63,8 @@ test("og-image.png exists and is a real file", () => {
   assert.ok(stat.size > 1000, "og-image.png looks empty/too small");
 });
 
-test("og-image-v2.png is 1200x630 and small enough for chat apps", () => {
-  const png = fs.readFileSync(path.join(root, "og-image-v2.png"));
+test("og-image-v3.png is 1200x630 and small enough for chat apps", () => {
+  const png = fs.readFileSync(path.join(root, "og-image-v3.png"));
   assert.strictEqual(png.toString("ascii", 1, 4), "PNG");
   assert.strictEqual(png.readUInt32BE(16), 1200);
   assert.strictEqual(png.readUInt32BE(20), 630);

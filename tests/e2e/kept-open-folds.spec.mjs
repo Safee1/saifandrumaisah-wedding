@@ -19,6 +19,16 @@ async function boxesFor(page, selector) {
   );
 }
 
+// Opening the tree scrolls the page smoothly to it. Boxes read one selector at
+// a time only compare once that has come to rest.
+async function atRest(page) {
+  await page.waitForFunction(() => {
+    const still = window.__y === window.scrollY;
+    window.__y = window.scrollY;
+    return still;
+  }, null, { polling: 300 });
+}
+
 test.describe("kept-open folds render in flow, not as floating popovers", () => {
   for (const state of ["full-view-off", "full-view-on"]) {
     test(`kept-open fold boxes never overlap the buttons/caption below, or any card (${state})`, async ({ page }) => {
@@ -31,6 +41,7 @@ test.describe("kept-open folds render in flow, not as floating popovers", () => 
       await toggle.click();
       }
       await page.waitForTimeout(250);
+      await atRest(page);
 
       const keptOpenFolds = await boxesFor(page, '.fold[data-keep-open="1"]:not([hidden])');
       expect(keptOpenFolds.length).toBeGreaterThan(0);

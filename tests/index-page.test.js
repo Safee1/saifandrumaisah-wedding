@@ -15,6 +15,20 @@ test("every js/ and css/ reference on the page carries the same ?v= stamp", () =
   assert.strictEqual(new Set(stamps).size, 1, "stamps differ: " + stamps.join(","));
 });
 
+test("the tree drawings wait for the unlock button, exist and carry the shared stamp", () => {
+  const list = html.match(/id="unlockFamily"[^>]*data-art="([^"]+)"|data-art="([^"]+)"[^>]*id="unlockFamily"/);
+  assert.ok(list, "the unlock button names its drawings");
+  const shared = html.match(/js\/tree-gate\.js\?v=(\d+)/)[1];
+  const files = (list[1] || list[2]).split(" ");
+  assert.strictEqual(files.length, 4);   // one stylesheet; the pen, the card frames and the tree itself
+  for (const f of files) {
+    const [name, stamp] = f.split("?v=");
+    assert.strictEqual(stamp, shared, name + " has another stamp");
+    assert.ok(fs.existsSync(path.join(root, name)), name + " is missing");
+    assert.ok(!html.includes('src="' + name) && !html.includes('href="' + name), name + " must not be part of the first load");
+  }
+});
+
 test("every stamped js/ and css/ file exists in the repo", () => {
   const files = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)\?v=\d+"/g)].map((m) => m[1]);
   for (const f of files) {
@@ -116,4 +130,29 @@ test("facts and closing-picture styles live in css/facts-closing.css, not inline
   for (const sel of [".facts-section", ".facts a", ".moment {", ".mo-", ".close-names"]) {
     assert.ok(!inline.includes(sel), sel + " still inline");
   }
+});
+
+// What is in the page itself: no styles, scripts or comments.
+const markup = html.replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, "");
+const ids = [...markup.matchAll(/\sid=(?:"([^"]+)"|([^\s">]+))/g)].map((m) => m[1] || m[2]);
+
+test("no id is used twice", () => {
+  // a second shape with a taken id is never drawn: the browser uses the first
+  const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+  assert.ok(ids.length > 200, "expected the drawings' ids, found " + ids.length);
+  assert.deepStrictEqual(twice, []);
+});
+
+test("every shape, paint and mask a drawing asks for is in the page", () => {
+  const asked = [...markup.matchAll(/href="?#([\w-]+)|url\(#([\w-]+)\)/g)].map((m) => m[1] || m[2]);
+  assert.ok(asked.length > 500, "expected the drawings' references, found " + asked.length);
+  assert.deepStrictEqual([...new Set(asked)].filter((id) => !ids.includes(id)), []);
+});
+
+test("the flap keeps its two leafy scrolls", () => {
+  // they are drawn in place, so nothing refers to them; once lost in a tidy-up
+  const half = markup.match(/<g id=ev-g4h>([\s\S]*?)<\/g><\/g><\/g>/);
+  assert.ok(half, "the half of the flap's ornament that is mirrored");
+  assert.match(half[1], /M1016 466c/);
+  assert.match(markup, /<use href=#ev-g4h transform=matrix\(-1,/);
 });

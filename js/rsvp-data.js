@@ -142,7 +142,7 @@
   }
 
   // Fire-and-forget email calls; activity_log is already written server-side
-  // by a DB trigger regardless of this call, so a failure here is harmless
+  // by a DB trigger regardless of this call, so a failure here does no harm
   // and never blocks or fails the guest's own RSVP.
   function notify(payload) {
     try {
